@@ -365,7 +365,7 @@
     *{transition:none !important}
   }
 
-  /* ===== 勉強記録・本棚（ブクログ／スタディサプリ風） ===== */
+  /* ===== 勉強記録・本棚（ブクログ／スタディプラス風） ===== */
   .study-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
   .study-stat{background:#f4fbff;border:2px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
   .study-stat b{display:block;font-size:19px;color:var(--navy)} .study-stat span{font-size:11.5px;font-weight:800;color:var(--muted)}
@@ -407,7 +407,7 @@
   .material h4{margin:0 0 5px;font-size:15px;color:var(--navy);line-height:1.5}
   .ref-panel{border-radius:14px;padding:11px 13px;margin:10px 0;font-size:13.5px;line-height:1.65;color:var(--ink);background:#f2f7fc;border:1.5px solid #dcebf7}
   .ref-panel.book{background:#fdf4f7;border-color:#f3d7e1}
-  .ref-panel.sapuri{background:#eef7f5;border-color:#cfe9e2}
+  .ref-panel.studyplus{background:#eef7f5;border-color:#cfe9e2}
   .ref-panel a{font-weight:800;color:var(--navy)}
   .material-stats{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 4px}
   .material-stat{background:#eef6fd;border-radius:12px;padding:7px 11px;font-size:12.5px;color:var(--muted)}
@@ -919,9 +919,9 @@
       </div>
       <div class="booklog-status" id="booklogStatus">記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。ユーザーIDはプロフィールURL「booklog.jp/users/○○」の○○です。取り込んだ「読みたい／いま読んでる／積読」は、目標画面の本棚からタスクにできます。ブクログへ投稿する公式の書き込みAPIはないため、パスワードは預からず、記録時にその本のブクログページ（登録済みなら自分の本のページ、未登録ならISBN直行）を開いて、登録・変更する形にしています。まとめて投稿したい時は、投稿用CSVを書き出してブクログのCSV登録ページで読み込んでください。</div>
     </div>
-    <div class="card" id="sapuriCard"><h3>スタディサプリ連携</h3>
-      <p class="meta"><b>自動同期はできません。</b>スタディサプリには学習記録を取り出す公開APIがないため、パスワードを預かる自動取得はしません。合わせ方は手動です：①スタディサプリで進み具合を見る　②このアプリの目標→問題集・講義に、単元チェック・進捗率・学習時間を記録する。問題集・講義を記録すると、チェックを外さない限りスタディサプリが新しいタブで開きます。</p>
-      <div class="row"><a class="act primary" href="https://studysapuri.jp/" target="_blank" rel="noopener noreferrer" style="flex:1">スタディサプリを開く</a></div>
+    <div class="card" id="studyplusCard"><h3>スタディプラス連携</h3>
+      <p class="meta"><b>自動同期はできません。</b>スタディプラスの連携APIは教材アプリから記録を投稿する事業者向けで、個人の学習記録を取り出す公開APIはありません。パスワードを預かる自動取得もしないため、合わせ方は手動です：①スタディプラスで進み具合を見る　②このアプリの目標→問題集・講義に、単元チェック・進捗率・学習時間を記録する。問題集・講義を記録すると、チェックを外さない限りスタディプラスが新しいタブで開きます。</p>
+      <div class="row"><a class="act primary" href="https://www.studyplus.jp/" target="_blank" rel="noopener noreferrer" style="flex:1">スタディプラスを開く</a></div>
     </div>
     <div class="card"><h3>今日の予定を送る</h3>
       <p class="meta">今日やる1つ、今日が期限のタスク、待ちもの、今日の勉強記録、3日以内の締切から予定文を作ります。プレビューを直してから、スマホの共有シートかコピーで送れます。勝手に送信はしません。</p>
@@ -1029,11 +1029,11 @@ document.addEventListener("click",function(e){
 <!-- 勉強記録モーダル -->
 <div class="modal" id="recordModal"><div class="sheet">
   <h2 id="recordModalTitle">勉強記録</h2>
-  <p class="hint">種別で参照先が変わります。本（哲学書）はブクログ参照、問題集・講義はスタディサプリ参照です。</p>
+  <p class="hint">種別で参照先が変わります。本（哲学書）はブクログ参照、問題集・講義はスタディプラス参照です。</p>
   <div class="row"><button class="act" id="btnBarcodeFromRecord">バーコードで本を登録</button></div>
   <label>目標</label><select id="rGoal"></select>
   <label>種別</label>
-  <select id="rType"><option value="book">本（ブクログ参照）</option><option value="workbook">問題集（スタディサプリ参照）</option><option value="lecture">講義・動画（スタディサプリ参照）</option><option value="other">その他</option></select>
+  <select id="rType"><option value="book">本（ブクログ参照）</option><option value="workbook">問題集（スタディプラス参照）</option><option value="lecture">講義・動画（スタディプラス参照）</option><option value="other">その他</option></select>
   <div class="ref-panel book" id="rRefPanel"></div>
   <label id="rTitleLabel">本の名前・タイトル（手入力できます。著者・表紙がなくても登録できます）</label><input type="text" id="rTitle" placeholder="例: 哲学史の本">
   <div id="rBookFields">
@@ -1042,9 +1042,9 @@ document.addEventListener("click",function(e){
   <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="rBooklogPost" checked style="width:22px;height:22px">記録したら自動でブクログの登録画面へ移動する（新しいタブ。外すと移動しません）</label>
   <p class="meta" id="rBooklogNote">ブクログ側で本を選んで「本棚に登録」を押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。</p>
   </div>
-  <div id="rSapuriFields" hidden>
-  <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="rSapuriOpen" checked style="width:22px;height:22px">記録したらスタディサプリを開く（新しいタブ。外すと開きません）</label>
-  <p class="meta">自動同期はできません（公開APIなし）。スタディサプリで見た進み具合を、単元チェック・進捗率・学習時間としてここに手動で合わせてください。</p>
+  <div id="rStudyplusFields" hidden>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="rStudyplusOpen" checked style="width:22px;height:22px">記録したらスタディプラスを開く（新しいタブ。外すと開きません）</label>
+  <p class="meta">自動同期はできません（記録を取り出す公開APIなし）。スタディプラスで見た進み具合を、単元チェック・進捗率・学習時間としてここに手動で合わせてください。</p>
   </div>
   <label>進捗（自由入力）</label><input type="text" id="rProgress" placeholder="例: 120ページまで／Unit 5まで／第3講まで">
   <label>進捗率（任意・0〜100%）</label><input type="number" id="rPercent" min="0" max="100" step="1" style="width:100%">
@@ -1988,7 +1988,7 @@ function bookStatusSelectHtml(m){
     .map(([v,l])=>'<option value="'+v+'"'+(m.status===v?" selected":"")+">"+l+"</option>").join("");
   return '<label class="meta">状態 <select class="book-status-select" data-bookstatus="'+esc(m.latest.id)+'" aria-label="'+esc(m.title)+'の読書状態">'+opts+"</select></label>";
 }
-const STUDYSAPURI_URL="https://studysapuri.jp/";
+const STUDYPLUS_URL="https://www.studyplus.jp/";
 /* 本棚のブクログ表記は一番上に1つだけ。リンク先は「いま読んでる」本棚（status=2）。ID未設定ならトップ */
 function booklogReadingShelfUrl(){
   const id=normalizeBooklogUserId(db.settings&&db.settings.booklogUserId);
@@ -2005,7 +2005,7 @@ function materialActionsHtml(m){
     (canTask?(task?'<button class="act small" disabled>タスク済み</button>':
       '<button class="act small" data-booktask="'+esc(m.latest.id)+'">'+(doneTask?"もう一度タスクにする":"タスクにする")+"</button>"):"")+
     bookStatusSelectHtml(m)+
-    ((m.type==="workbook"||m.type==="lecture")?'<a class="act small" href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリへ</a>':"")+
+    ((m.type==="workbook"||m.type==="lecture")?'<a class="act small" href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラスへ</a>':"")+
     '<button class="act small" data-recordedit="'+esc(m.latest.id)+'">編集</button></div>';
 }
 function bookCardHtml(m){
@@ -2052,10 +2052,10 @@ function materialListHtml(materials){
   const totalMin=list.reduce((a,m)=>a+m.minutes,0);
   const unitTotal=list.reduce((a,m)=>a+m.units.length,0);
   const unitDone=list.reduce((a,m)=>a+m.units.filter(u=>u.done).length,0);
-  const summary='<div class="ref-panel sapuri"><b>スタディサプリ参照</b>：単元チェック '+
+  const summary='<div class="ref-panel studyplus"><b>スタディプラス参照</b>：単元チェック '+
     unitDone+'/'+unitTotal+'単元／学習時間 '+formatMinutes(totalMin)+
-    '<br>自動同期はできません（公開APIなし）。スタディサプリで進み具合を見て、単元チェック・進捗率・学習時間を手動で合わせてください。'+
-    ' <a href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリを開く</a></div>';
+    '<br>自動同期はできません（記録を取り出す公開APIなし）。スタディプラスで進み具合を見て、単元チェック・進捗率・学習時間を手動で合わせてください。'+
+    ' <a href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラスを開く</a></div>';
   return summary+shown.map(m=>{
     const doneUnits=m.units.filter(u=>u.done).length;
     const units=m.units.length?'<div class="unit-list">'+m.units.map((u,i)=>
@@ -2085,7 +2085,7 @@ function recordTimelineHtml(goalId){
     (r.amount?'／+'+r.amount:"")+' '+starsHtml(r.rating)+'</div>'+
     (r.memo?'<div class="record-memo">'+esc(r.memo)+'</div>':"")+
     '<div class="mini-actions">'+(r.type==="book"?'<a class="act small" href="'+esc(booklogRegisterUrl(r))+'" target="_blank" rel="noopener noreferrer">ブクログ</a>':
-      (r.type==="workbook"||r.type==="lecture")?'<a class="act small" href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリ</a>':"")+
+      (r.type==="workbook"||r.type==="lecture")?'<a class="act small" href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラス</a>':"")+
     '<button class="act small" data-recordedit="'+esc(r.id)+'">編集</button>'+
     '<button class="act small danger" data-recorddelete="'+esc(r.id)+'">削除</button></div>'+
     "</div></div>").join("")+
@@ -2178,7 +2178,7 @@ function renderGoalCard(g){
     goalFoldHtml(g.id,"shelf","本棚",
       books.length?("いま読んでる "+readingCount+"冊／全"+books.length+"冊"):"まだありません",
       bookShelfHtml(materials))+
-    goalFoldHtml(g.id,"materials","問題集・講義（スタディサプリ参照）",
+    goalFoldHtml(g.id,"materials","問題集・講義（スタディプラス参照）",
       mats.length?(mats.length+"件／単元 "+matUnitDone+"/"+matUnitTotal):"まだありません",
       materialListHtml(materials))+
     goalFoldHtml(g.id,"records","勉強記録",recCount?("全"+recCount+"件"):"まだありません",
@@ -2267,9 +2267,9 @@ function exportBooklogCsv(){
   toast(rows.length+"冊分を書き出しました。ブクログのCSV登録ページで読み込んでください");
 }
 function updateRecordTypeUI(){
-  const type=$("#rType").value, isBook=type==="book", isSapuri=type==="workbook"||type==="lecture";
+  const type=$("#rType").value, isBook=type==="book", isStudyplus=type==="workbook"||type==="lecture";
   $("#rBookFields").hidden=!isBook;
-  $("#rSapuriFields").hidden=!isSapuri;
+  $("#rStudyplusFields").hidden=!isStudyplus;
   $("#rImageWrap").hidden=!isBook;
   $("#btnBarcodeFromRecord").hidden=!isBook;
   $("#rUnitFields").hidden=isBook;
@@ -2278,15 +2278,15 @@ function updateRecordTypeUI(){
     :type==="lecture"?"講義・動画の名前（手入力）":"タイトル（手入力）";
   $("#rTitle").placeholder=isBook?"例: 図説・標準 哲学史"
     :type==="workbook"?"例: 公式TOEIC Listening & Reading 問題集"
-    :type==="lecture"?"例: スタディサプリ 英語 第3講":"例: 自由に書けます";
+    :type==="lecture"?"例: 英語 講義 第3講":"例: 自由に書けます";
   $("#rUnitsLabel").textContent=(type==="lecture"?"講義チェック":"単元チェック")+"（手入力・1行に1つ。終わったものは行頭に「✓ 」）";
   const panel=$("#rRefPanel");
-  panel.className="ref-panel "+(isBook?"book":isSapuri?"sapuri":"");
+  panel.className="ref-panel "+(isBook?"book":isStudyplus?"studyplus":"");
   panel.innerHTML=isBook
     ?"<b>本はブクログ参照です。</b>記録するとブクログの登録画面へ自動で移動し、ブクログの本棚は次にアプリを開いた時に自動で入ります。"
-    :isSapuri
-    ?"<b>"+(type==="workbook"?"問題集":"講義・動画")+"はスタディサプリ参照です。</b>自動同期はできません（公開APIなし）。スタディサプリで見た進み具合を手動で合わせてください。記録するとスタディサプリが開きます（下のチェックでOFF可）。 "+
-      '<a href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリを開く</a>'
+    :isStudyplus
+    ?"<b>"+(type==="workbook"?"問題集":"講義・動画")+"はスタディプラス参照です。</b>自動同期はできません（記録を取り出す公開APIなし）。スタディプラスで見た進み具合を手動で合わせてください。記録するとスタディプラスが開きます（下のチェックでOFF可）。 "+
+      '<a href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラスを開く</a>'
     :"<b>その他の記録です。</b>タイトルと進み具合を自由に残せます。";
 }
 let editingRecordId="";
@@ -2350,11 +2350,11 @@ function saveRecordFromModal(){
   log("勉強記録: "+title+(rec.minutes?"（"+formatMinutes(rec.minutes)+"）":""));
   save(); $("#recordModal").classList.remove("open"); $("#rawText").value="";
   const wantBooklog=$("#rBooklogPost").checked&&rec.type==="book";
-  const wantSapuri=$("#rSapuriOpen").checked&&(rec.type==="workbook"||rec.type==="lecture");
-  if(wantSapuri){
-    const win=window.open(STUDYSAPURI_URL,"_blank");
-    toast(win?"記録しました。開いたスタディサプリで進み具合を確認してください、先生"
-             :"記録しました。ポップアップが止められたので、ブラウザでスタディサプリを開いてください");
+  const wantStudyplus=$("#rStudyplusOpen").checked&&(rec.type==="workbook"||rec.type==="lecture");
+  if(wantStudyplus){
+    const win=window.open(STUDYPLUS_URL,"_blank");
+    toast(win?"記録しました。開いたスタディプラスで進み具合を確認してください、先生"
+             :"記録しました。ポップアップが止められたので、ブラウザでスタディプラスを開いてください");
   } else if(wantBooklog){
     if(rec.memo&&navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(rec.memo).catch(()=>{});
