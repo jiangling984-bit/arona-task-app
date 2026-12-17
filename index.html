@@ -779,6 +779,19 @@
   .goal-back-row .act{min-height:48px}
   .goal-back-row .goal-back-title{font-size:15px;font-weight:800;color:var(--navy);min-width:0;overflow-wrap:anywhere}
   @media (prefers-reduced-motion: reduce){ button.goal-summary{transition:none} button.goal-summary:active{transform:none} }
+
+  /* 勉強記録を足す: 目標カードの面に一体化させ、行き先（問題集／本）も同じ面に書く */
+  .record-add-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:12px;
+    padding:8px;border:1px solid var(--hairline);border-radius:16px;background:var(--pc-soft,#f4f9fc)}
+  .card button.act.primary.record-add{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+    gap:1px;width:100%;min-height:56px;padding:9px 16px;border-radius:12px;text-align:left;
+    background:var(--pc-deep,#146c9e);color:#fff;box-shadow:none}
+  .record-add-main{font-size:15.5px;font-weight:800;line-height:1.35}
+  .record-add-sub{font-size:12px;font-weight:700;line-height:1.4;opacity:.92}
+  .record-add-row .barcode-add{justify-self:end;min-height:44px;padding:8px 12px;border-radius:10px;
+    background:transparent;color:var(--pc-deep,#146c9e);box-shadow:none;font-size:13px}
+  .record-add-row .barcode-add:active{transform:scale(.98);box-shadow:none}
+  @media (prefers-reduced-motion: reduce){ .record-add-row .barcode-add:active{transform:none} }
 </style>
 </head>
 <body>
@@ -1898,9 +1911,7 @@ function goalReferenceLine(g,materials,totalMinutes){
   const reading=books.filter(m=>m.status==="reading").length;
   if(ref==="studyplus"){
     const mats=(materials||[]).filter(m=>m.type!=="book");
-    const unitTotal=mats.reduce((a,m)=>a+m.units.length,0);
-    const unitDone=mats.reduce((a,m)=>a+m.units.filter(u=>u.done).length,0);
-    return "スタディプラス参照：問題集・講義 "+mats.length+"件／単元 "+unitDone+"/"+unitTotal+"／学習時間 "+formatMinutes(totalMinutes||0);
+    return "スタディプラス参照：問題集・講義 "+mats.length+"件／学習時間 "+formatMinutes(totalMinutes||0);
   }
   if(ref==="booklog") return "ブクログ参照：本棚 いま読んでる "+reading+"冊／全"+books.length+"冊";
   return "本棚：いま読んでる "+reading+"冊／全"+books.length+"冊";
@@ -2073,14 +2084,10 @@ function materialListHtml(materials){
   if(!list.length) return '<div class="empty">問題集・講義の記録はまだありません。「勉強記録を足す」で種別を問題集・講義にして、名前と単元を手入力すれば、ここに進捗が並びます。</div>';
   const shown=list.slice(0,50);
   const totalMin=list.reduce((a,m)=>a+m.minutes,0);
-  const unitTotal=list.reduce((a,m)=>a+m.units.length,0);
-  const unitDone=list.reduce((a,m)=>a+m.units.filter(u=>u.done).length,0);
-  const summary='<div class="ref-panel studyplus"><b>スタディプラス参照</b>：単元チェック '+
-    unitDone+'/'+unitTotal+'単元／学習時間 '+formatMinutes(totalMin)+
+  const summary='<div class="ref-panel studyplus"><b>スタディプラス参照</b>：学習時間 '+formatMinutes(totalMin)+
     '<br>自動同期はできません（記録を取り出す公開APIなし）。スタディプラスで進み具合を見て、単元チェック・進捗率・学習時間を手動で合わせてください。'+
     ' <a href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラスを開く</a></div>';
   return summary+shown.map(m=>{
-    const doneUnits=m.units.filter(u=>u.done).length;
     const units=m.units.length?'<div class="unit-list">'+m.units.map((u,i)=>
       '<label><input type="checkbox" data-unitcheck="'+esc(m.unitRecordId)+':'+i+'" '+(u.done?"checked":"")+
       '><span class="'+(u.done?"done-unit":"")+'">'+esc(u.name)+'</span></label>').join("")+"</div>":
@@ -2091,7 +2098,6 @@ function materialListHtml(materials){
       (m.progress?'／'+esc(m.progress):"")+(m.amount?'／積み上がり '+m.amount:"")+'</div>'+
       '<div class="material-stats">'+
       '<span class="material-stat"><b>'+m.progressPercent+'%</b>進捗率</span>'+
-      '<span class="material-stat"><b>'+doneUnits+'/'+m.units.length+'</b>単元チェック</span>'+
       '<span class="material-stat"><b>'+formatMinutes(m.minutes)+'</b>学習時間</span></div>'+
       '<div class="progress" role="progressbar" aria-label="進捗率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+m.progressPercent+'"><i style="width:'+m.progressPercent+'%"></i></div>'+units+
       (m.memo?'<div class="record-memo">'+esc(m.memo)+'</div>':"")+materialActionsHtml(m)+"</div>";
@@ -2179,17 +2185,18 @@ function renderGoalCard(g){
   const books=materials.filter(m=>m.type==="book");
   const readingCount=books.filter(m=>m.status==="reading").length;
   const mats=materials.filter(m=>m.type!=="book");
-  const matUnitTotal=mats.reduce((a,m)=>a+m.units.length,0);
-  const matUnitDone=mats.reduce((a,m)=>a+m.units.filter(u=>u.done).length,0);
   const recCount=recordsForGoal(g.id).filter(r=>!((r.source==="booklog"||r.source==="barcode")&&r.minutes===0&&!r.memo)).length;
   const shelfFold=goalFoldHtml(g.id,"shelf",goalReference(g)==="booklog"?"本棚（ブクログ参照）":"本棚",
       books.length?("いま読んでる "+readingCount+"冊／全"+books.length+"冊"):"まだありません",
       bookShelfHtml(materials));
   const materialsFold=goalFoldHtml(g.id,"materials","問題集・講義（スタディプラス参照）",
-      mats.length?(mats.length+"件／単元 "+matUnitDone+"/"+matUnitTotal):"まだありません",
+      mats.length?(mats.length+"件"):"まだありません",
       materialListHtml(materials));
   /* TOEICはスタディプラス側（問題集・講義）を先に、哲学はブクログ側（本棚）を先に見せる */
   const refFolds=goalReference(g)==="studyplus"?materialsFold+shelfFold:shelfFold+materialsFold;
+  const recordRef=goalReference(g);
+  const recordAddSub=recordRef==="studyplus"?"問題集の記録へ・スタディプラスとつながります"
+    :recordRef==="booklog"?"本の記録へ・ブクログとつながります":"目標に合わせて記録します";
   return '<div class="card colored" style="'+colorStyle(gc)+'"><div class="goal-head"><span class="goal-dot"></span><h3>'+esc(g.title)+'</h3></div>'+
     roadmapHtml(g)+
     '<div class="meta">'+esc(g.note||"")+'<br><b>'+goalReferenceLine(g,materials,t.total)+'</b><br>週の目安: '+g.weekTarget+' '+esc(g.unit)+
@@ -2199,8 +2206,11 @@ function renderGoalCard(g){
       '<div class="study-stat"><b>'+formatMinutes(t.week)+'</b><span>今週の学習</span></div>'+
       '<div class="study-stat"><b>'+formatMinutes(t.total)+'</b><span>累計の学習</span></div></div>'+
     '<div class="meta">今週の積み上がり（週の目安に対して）</div><div class="progress" role="progressbar" aria-label="今週の積み上がり" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(Math.min(100,g.weekTarget?Math.min(g.weekTarget,t.weekAmount||0)/g.weekTarget*100:0))+'"><i style="width:'+Math.min(100,g.weekTarget?Math.min(g.weekTarget,t.weekAmount||0)/g.weekTarget*100:0)+'%"></i></div>'+
-    '<div class="row"><button class="act primary" data-recordadd="'+esc(g.id)+'">勉強記録を足す</button>'+
-    '<button class="act" data-barcode-goal="'+esc(g.id)+'">バーコードで本を登録</button></div><div class="row">'+
+    '<div class="record-add-row"><button type="button" class="act primary record-add" data-recordadd="'+esc(g.id)+
+      '" data-recordtype="'+defaultRecordTypeForGoal(g.id)+'">'+
+      '<span class="record-add-main">勉強記録を足す</span>'+
+      '<span class="record-add-sub">'+recordAddSub+'</span></button>'+
+    '<button type="button" class="act barcode-add" data-barcode-goal="'+esc(g.id)+'">バーコードで本を登録</button></div><div class="row">'+
     '<input type="number" min="0" step="1" value="5" id="add-'+esc(g.id)+'">'+
     '<button class="act" data-goaladd="'+esc(g.id)+'">やった分を足す（'+esc(g.unit)+'）</button></div>'+
     '<div class="goal-section-title">直近7日の学習時間</div>'+goalBarsHtml(g.id)+
@@ -2314,12 +2324,17 @@ function updateRecordTypeUI(){
     :"<b>その他の記録です。</b>タイトルと進み具合を自由に残せます。";
 }
 let editingRecordId="";
+function syncRecordModalTitle(){
+  $("#recordModalTitle").textContent=editingRecordId?"勉強記録を編集"
+    :$("#rType").value==="workbook"?"問題集の記録を足す"
+    :$("#rType").value==="book"?"本の記録を足す":"勉強記録を足す";
+}
 function openRecordModal(prefill){
   const p=prefill||{};
   editingRecordId=p.id||"";
-  $("#recordModalTitle").textContent=editingRecordId?"勉強記録を編集":"勉強記録を足す";
   fillGoalSelect($("#rGoal"),p.goalId||defaultGoalId());
   $("#rType").value=p.type||defaultRecordTypeForGoal($("#rGoal").value);
+  syncRecordModalTitle();
   updateRecordTypeUI();
   $("#rTitle").value=p.title||"";
   $("#rAuthor").value=p.author||"";
@@ -2430,12 +2445,12 @@ document.addEventListener("change",e=>{
   }
 });
 $("#btnRecordSave").addEventListener("click",saveRecordFromModal);
-$("#rType").addEventListener("change",updateRecordTypeUI);
+$("#rType").addEventListener("change",()=>{ updateRecordTypeUI(); syncRecordModalTitle(); });
 $("#rGoal").addEventListener("change",e=>{
   if(editingRecordId) return;
   if(goalReference(goalById(e.target.value))){
     $("#rType").value=defaultRecordTypeForGoal(e.target.value);
-    updateRecordTypeUI();
+    updateRecordTypeUI(); syncRecordModalTitle();
   }
 });
 $("#btnRecordDelete").addEventListener("click",()=>{
