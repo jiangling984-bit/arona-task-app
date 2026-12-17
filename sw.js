@@ -1,7 +1,7 @@
 /* アロナのタスク service worker
    版を上げると古いキャッシュを捨てて新しい版に切り替わります。
    アプリを更新したら CACHE_VERSION を上げてください。 */
-const CACHE_VERSION = "v84";
+const CACHE_VERSION = "v85";
 const CACHE_NAME = "arona-task-" + CACHE_VERSION;
 const PRECACHE = [
   "./",
@@ -31,6 +31,20 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+// 怒り通知をタップしたらアプリを開く（開いていれば前面へ）
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || "./";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target);
+    })
+  );
 });
 
 self.addEventListener("fetch", (event) => {
