@@ -780,7 +780,7 @@
   .goal-back-row .goal-back-title{font-size:15px;font-weight:800;color:var(--navy);min-width:0;overflow-wrap:anywhere}
   @media (prefers-reduced-motion: reduce){ button.goal-summary{transition:none} button.goal-summary:active{transform:none} }
 
-  /* 勉強記録を足す: 目標カードの面に一体化させ、行き先（問題集／本）も同じ面に書く */
+  /* 勉強タスク追加: 目標カードの面に一体化させ、行き先（問題集／本）も同じ面に書く */
   .record-add-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:12px;
     padding:8px;border:1px solid var(--hairline);border-radius:16px;background:var(--pc-soft,#f4f9fc)}
   .card button.act.primary.record-add{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
@@ -918,7 +918,7 @@
     </div>
 
     <div class="card" id="booklogCard"><h3>ブクログ連携</h3>
-      <p class="meta"><b>記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。</b><br>①アプリで本を記録 → ブクログの登録画面が自動で開くので、そこで登録　②ブクログの本棚は、アプリを開いた時に裏で取り込んで最新化します（ID設定済みの場合）。今すぐ反映したい時は下のボタンを押してください。同じ本は重複せず、既存の記録は消えません。</p>
+      <p class="meta"><b>ブクログで登録した本は、次にアプリを開いた時に自動で本棚へ入ります。</b><br>本はタスクとして追加して読み、完了すると勉強記録になります。ブクログの本棚は、アプリを開いた時に裏で取り込んで最新化します（ID設定済みの場合）。今すぐ反映したい時は下のボタンを押してください。同じ本は重複せず、本棚の登録は消えません。</p>
       <div class="row"><button class="act primary" id="btnBooklogImport" style="flex:1">ブクログから取り込む</button></div>
       <p class="meta">公開本棚を直接取り込めます。APIではタイトル・表紙・個別ページと読書状況を取り込み、評価・レビュー・読了日はブクログ形式CSVで補完します。同じ本は重複して増えません。</p>
       <label>ブクログのユーザーID</label>
@@ -976,11 +976,11 @@
   <button type="button" class="mic" id="micBtn">押して喋る</button>
   <p class="voice-status" id="voiceStatus" role="status">音声入力が使えるか確認しています…</p>
   <div class="voice-interim" id="voiceInterim" aria-live="polite"></div>
-  <p class="hint" id="voiceHint">例：「お品書き、29日までに作る」／勉強記録は「TOEICの問題集を30分やった」「哲学の本を20ページ読んだ」</p>
+  <p class="hint" id="voiceHint">例：「お品書き、29日までに作る」／勉強もタスクで「TOEICの問題集を30分」「哲学の本を20ページ読む」</p>
   <label>喋った内容（直せます）</label>
   <textarea id="rawText" placeholder="ここに文字起こしが出ます。直接入力もできます"></textarea>
   <div class="row">
-    <button class="act primary" id="btnParse">タスク案／記録案にする</button>
+    <button class="act primary" id="btnParse">タスク案にする</button>
     <button class="act danger" data-close="inputModal">閉じる</button>
   </div>
 </div></div>
@@ -1013,6 +1013,8 @@ document.addEventListener("click",function(e){
     <option>その他</option><option>C109・コミケ</option><option>TOEIC</option>
     <option>大学卒業</option><option>哲学の院試</option><option>買い物・配送</option><option>アプリ・仕組み</option>
   </select>
+  <label>目標（勉強タスクの場合・完了すると記録になります）</label>
+  <select id="fGoal"><option value="">目標なし</option></select>
   <label>優先度</label>
   <select id="fPriority"><option value="normal">ふつう</option><option value="high">高い（急ぎ）</option><option value="low">低め</option></select>
   <label>状態</label>
@@ -1028,7 +1030,7 @@ document.addEventListener("click",function(e){
   <label>繰り返し</label>
   <select id="fRepeat"><option value="">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週</option><option value="monthly">毎月</option></select>
   <label>見積もり時間</label>
-  <select id="fEstimate"><option value="0">未定</option><option value="5">5分</option><option value="15">15分</option><option value="25">25分</option><option value="45">45分</option><option value="90">90分</option></select>
+  <select id="fEstimate"><option value="0">未定</option><option value="5">5分</option><option value="10">10分</option><option value="15">15分</option><option value="20">20分</option><option value="25">25分</option><option value="30">30分</option><option value="45">45分</option><option value="60">60分</option><option value="90">90分</option></select>
   <label>リマインダー（任意）</label><input type="datetime-local" id="fRemind" style="width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:16px;font-size:16px;background:#fff;font-weight:600">
   <label>作業先リンク（任意・1行に1つ、最大3つ。「ラベル | URL」でも書けます）</label><textarea id="fLinks" placeholder="例: 注文状況へ | https://www.melonbooks.co.jp/"></textarea>
   <label>原文</label><div class="orig" id="fOriginal"></div>
@@ -1038,54 +1040,6 @@ document.addEventListener("click",function(e){
   </div>
 </div></div>
 
-
-<!-- 勉強記録モーダル -->
-<div class="modal" id="recordModal"><div class="sheet">
-  <h2 id="recordModalTitle">勉強記録</h2>
-  <p class="hint">目標で参照先が決まります。TOEIC 800点以上はスタディプラス参照（問題集・講義）、哲学の大学院試験合格はブクログ参照（本）です。種別は後から変えられます。</p>
-  <div class="row"><button class="act" id="btnBarcodeFromRecord">バーコードで本を登録</button></div>
-  <label>目標</label><select id="rGoal"></select>
-  <label>種別</label>
-  <select id="rType"><option value="book">本（ブクログ参照）</option><option value="workbook">問題集（スタディプラス参照）</option><option value="lecture">講義・動画（スタディプラス参照）</option><option value="other">その他</option></select>
-  <div class="ref-panel book" id="rRefPanel"></div>
-  <label id="rTitleLabel">本の名前・タイトル（手入力できます。著者・表紙がなくても登録できます）</label><input type="text" id="rTitle" placeholder="例: 哲学史の本">
-  <div id="rBookFields">
-  <label>著者（任意・手入力）</label><input type="text" id="rAuthor" placeholder="例: 著者名">
-  <label>ISBN（任意・分かればブクログ登録が確実になります）</label><input type="text" id="rIsbn" inputmode="numeric" autocomplete="off" placeholder="例: 9784000000000">
-  <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="rBooklogPost" checked style="width:22px;height:22px">記録したら自動でブクログの登録画面へ移動する（新しいタブ。外すと移動しません）</label>
-  <p class="meta" id="rBooklogNote">ブクログ側で本を選んで「本棚に登録」を押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。</p>
-  </div>
-  <div id="rStudyplusFields" hidden>
-  <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="rStudyplusOpen" checked style="width:22px;height:22px">記録したらスタディプラスを開く（新しいタブ。外すと開きません）</label>
-  <p class="meta">自動同期はできません（記録を取り出す公開APIなし）。スタディプラスで見た進み具合を、単元チェック・進捗率・学習時間としてここに手動で合わせてください。</p>
-  </div>
-  <label>進捗（自由入力）</label><input type="text" id="rProgress" placeholder="例: 120ページまで／Unit 5まで／第3講まで">
-  <label>進捗率（任意・0〜100%）</label><input type="number" id="rPercent" min="0" max="100" step="1" style="width:100%">
-  <div id="rUnitFields">
-  <label id="rUnitsLabel">単元チェック（手入力・1行に1つ。終わった単元は行頭に「✓ 」）</label>
-  <textarea id="rUnits" placeholder="例:&#10;✓ Unit 1&#10;Unit 2&#10;Unit 3"></textarea>
-  </div>
-  <label>累計に足す量（任意）</label><input type="number" id="rAmount" min="0" step="1" style="width:100%">
-  <label>日付</label><input type="date" id="rDate">
-  <label>勉強時間（分）</label>
-  <div class="chip-row" style="margin-bottom:8px">
-    <button class="chip" data-recordmin="5">5分</button><button class="chip" data-recordmin="15">15分</button>
-    <button class="chip" data-recordmin="25">25分</button><button class="chip" data-recordmin="45">45分</button>
-  </div>
-  <input type="number" id="rMinutes" min="0" step="1" style="width:100%" placeholder="自由入力もできます">
-  <label>状態</label>
-  <select id="rStatus"><option value="want">読みたい／未着手</option><option value="reading">読んでる／進行中</option><option value="done">読み終わった／完了</option><option value="stacked">積読</option></select>
-  <label>評価（任意）</label>
-  <select id="rRating"><option value="0">評価なし</option><option value="1">★1</option><option value="2">★2</option><option value="3">★3</option><option value="4">★4</option><option value="5">★5</option></select>
-  <label>メモ・レビュー</label><textarea id="rMemo" placeholder="感想、気づき、次にやることなど"></textarea>
-  <div id="rImageWrap"><label>表紙画像URL（任意）</label><input type="text" id="rImage" placeholder="ブクログ取り込み時は自動で入ります"></div>
-  <label>原文</label><div class="orig" id="rOriginal"></div>
-  <div class="row">
-    <button class="act primary" id="btnRecordSave">記録する</button>
-    <button class="act danger" id="btnRecordDelete" hidden>この記録を削除</button>
-    <button class="act danger" data-close="recordModal">やめる</button>
-  </div>
-</div></div>
 
 <div class="modal" id="focusModal"><div class="sheet">
   <h2>集中タイマー</h2>
@@ -1098,12 +1052,6 @@ document.addEventListener("click",function(e){
     <button class="chip" data-focusmin="45">45分</button>
   </div>
 
-  <div class="focus-record" id="focusRecordPanel" hidden>
-    <div class="focus-title">ここまでの時間を、目標の勉強記録に残せます</div>
-    <label>目標</label><select id="focusGoal"></select>
-    <p class="meta" id="focusRecordMeta"></p>
-    <div class="row" style="justify-content:center"><button class="act primary" id="focusSaveRecord">記録として残す</button></div>
-  </div>
   <p class="hint" style="text-align:center;margin-top:12px">終わったら、続けるか止めるか選べます。途中で止めても失敗じゃありません。</p>
   <div class="row" style="justify-content:center">
     <button class="act primary" id="focusStart">始める</button>
@@ -1497,6 +1445,17 @@ function normalize(){
   if(db.settings.morningPreviewShown===undefined) db.settings.morningPreviewShown="";
   db.goals.forEach(g=>{ g.total=+g.total||0; g.weekTarget=+g.weekTarget||0; normalizeMilestones(g); });
   db.records=db.records.map(normalizeRecord);
+  /* 2026-12-17: 勉強記録を一度だけリセット。本棚の登録（本）だけ残し、勉強分は消す。
+     タスク・目標自体は消さない。フラグで二度目は消さない。 */
+  if(!db.studyRecordsReset20261217){
+    db.records=db.records.filter(r=>r.type==="book").map(r=>Object.assign({},r,{
+      minutes:0,amount:0,progress:"",memo:"",units:[],
+      progressPercent:r.status==="done"?100:0,
+      source:(r.source==="booklog"||r.source==="barcode")?r.source:"shelf"
+    }));
+    db.goals.forEach(g=>{ g.total=0; });
+    db.studyRecordsReset20261217=true;
+  }
   const seenGoalIds=new Set(); db.goals.forEach(g=>{ if(!/^[A-Za-z0-9_-]+$/.test(String(g.id||""))||seenGoalIds.has(g.id)) g.id=uid(); seenGoalIds.add(g.id); });
   const seenRecordIds=new Set(); db.records.forEach(r=>{ if(!/^[A-Za-z0-9_-]+$/.test(String(r.id||""))||seenRecordIds.has(r.id)) r.id=uid(); seenRecordIds.add(r.id); });
   const seenIds=new Set();
@@ -1823,30 +1782,37 @@ $("#btnParse").addEventListener("click",()=>{ editingTaskId="";
   const raw=$("#rawText").value.trim();
   if(!raw){ toast("まず喋るか、入力してください"); return; }
   const study=parseStudyText(raw);
-  if(study){ $("#inputModal").classList.remove("open"); openRecordModal(study); return; }
   const p=parseText(raw);
+  if(study){
+    const g=goalById(study.goalId);
+    p.title=study.title+(study.type==="book"?"を読む":"を進める");
+    p.project=projectForGoal(g); p.status="todo"; p.estimate=study.minutes||15;
+    p.links=goalReference(g)==="studyplus"?[{url:"https://www.studyplus.jp/",label:"スタディプラスへ"}]
+      :goalReference(g)==="booklog"?[{url:booklogReadingShelfUrl(),label:"ブクログの本棚へ"}]:p.links;
+  }
   $("#fTitle").value=p.title; $("#fDue").value=p.due; $("#fProject").value=p.project;
   $("#fPriority").value=p.priority; $("#fStatus").value=p.status; $("#fOriginal").textContent=p.original;
   $("#fTags").value=(p.tags||[]).join(", "); $("#fRepeat").value=p.repeat||"";
   $("#fEstimate").value=String(p.estimate||0); $("#fRemind").value=""; $("#fLinks").value=linksToText(p.links); $("#fMode").value=p.mode||"online";
+  fillGoalSelect($("#fGoal"),study?study.goalId:goalIdForProject(p.project),true);
   $("#inputModal").classList.remove("open"); $("#confirmModal").classList.add("open");
 });
 $("#btnRegister").addEventListener("click",()=>{
   const title=$("#fTitle").value.trim(); if(!title){ toast("タイトルを入れてください"); return; }
   if(editingTaskId){
     const t=db.tasks.find(x=>x.id===editingTaskId);
-    if(t){ Object.assign(t,{title,due:$("#fDue").value,project:$("#fProject").value,
+    if(t){ Object.assign(t,{title,due:$("#fDue").value,project:$("#fProject").value,goalId:$("#fGoal").value,
       priority:$("#fPriority").value,status:$("#fStatus").value,mode:$("#fMode").value,
       tags:$("#fTags").value.split(/[,、]/).map(x=>x.trim()).filter(Boolean),
-      repeat:$("#fRepeat").value,estimate:+$("#fEstimate").value||0,
+      repeat:$("#fRepeat").value,estimate:(+$("#fEstimate").value||($("#fGoal").value?15:0)),
       remindAt:$("#fRemind").value,links:parseLinkLines($("#fLinks").value)});
       log("編集: "+title); save(); toast("直しました、先生"); }
     editingTaskId=""; $("#confirmModal").classList.remove("open"); render(); return;
   }
-  db.tasks.push({id:uid(),title,due:$("#fDue").value,project:$("#fProject").value,
+  db.tasks.push({id:uid(),title,due:$("#fDue").value,project:$("#fProject").value,goalId:$("#fGoal").value,
     priority:$("#fPriority").value,status:$("#fStatus").value,mode:$("#fMode").value,
     tags:$("#fTags").value.split(/[,、]/).map(x=>x.trim()).filter(Boolean),
-    repeat:$("#fRepeat").value,estimate:+$("#fEstimate").value||0,subtasks:[],
+    repeat:$("#fRepeat").value,estimate:(+$("#fEstimate").value||($("#fGoal").value?15:0)),subtasks:[],
     remindAt:$("#fRemind").value,links:parseLinkLines($("#fLinks").value),sortOrder:db.tasks.length,
     original:$("#fOriginal").textContent,created:isoDate(new Date())});
   log("登録: "+title); save();
@@ -1897,6 +1863,10 @@ function projectForGoal(g){
   if(/哲学|院試/.test(g.title)) return "哲学の院試";
   if(/大学卒業/.test(g.title)) return "大学卒業";
   return "その他";
+}
+function goalIdForProject(project){
+  const g=activeGoals().find(x=>projectForGoal(x)===project);
+  return g?g.id:"";
 }
 /* 目標ごとの参照先: TOEIC=スタディプラス、哲学の大学院=ブクログ。大学卒業などは現状維持（参照先なし） */
 function goalReference(g){
@@ -2035,12 +2005,11 @@ function materialActionsHtml(m){
   const task=bookTaskFor(m);
   const canTask=m.type==="book"; const doneTask=db.tasks.some(t=>t.booklogKey===m.key&&t.status==="done");
   return '<div class="mini-actions">'+
-    '<button class="act small primary" data-recordadd="'+esc(m.goalId)+'" data-recordtitle="'+esc(m.title)+'" data-recordtype="'+esc(m.type)+'">記録を足す</button>'+
-    (canTask?(task?'<button class="act small" disabled>タスク済み</button>':
-      '<button class="act small" data-booktask="'+esc(m.latest.id)+'">'+(doneTask?"もう一度タスクにする":"タスクにする")+"</button>"):"")+
+    (task?'<button class="act small" disabled>タスク済み</button>':
+      '<button class="act small primary" data-booktask="'+esc(m.latest.id)+'">'+(doneTask?"もう一度タスクにする":"タスクにする")+"</button>")+
     bookStatusSelectHtml(m)+
     ((m.type==="workbook"||m.type==="lecture")?'<a class="act small" href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラスへ</a>':"")+
-    '<button class="act small" data-recordedit="'+esc(m.latest.id)+'">編集</button></div>';
+    '</div>';
 }
 function bookCardHtml(m){
   return '<div class="book-card"><div class="book-cover" style="background:'+coverColor(m.title)+'">'+
@@ -2056,7 +2025,7 @@ function bookCardHtml(m){
 function shelfGridHtml(books){
   const shown=books.slice(0,90);
   return '<div class="shelf">'+shown.map(bookCardHtml).join("")+"</div>"+
-    (books.length>shown.length?'<p class="meta">ほか'+(books.length-shown.length)+'冊は記録済みです。記録を足すと新しい順に前に出ます。</p>':"");
+    (books.length>shown.length?'<p class="meta">ほか'+(books.length-shown.length)+'冊は本棚にあります。</p>':"");
 }
 function bookShelfHtml(materials){
   const books=materials.filter(m=>m.type==="book");
@@ -2081,17 +2050,17 @@ function bookShelfHtml(materials){
 }
 function materialListHtml(materials){
   const list=materials.filter(m=>m.type!=="book");
-  if(!list.length) return '<div class="empty">問題集・講義の記録はまだありません。「勉強記録を足す」で種別を問題集・講義にして、名前と単元を手入力すれば、ここに進捗が並びます。</div>';
+  if(!list.length) return '<div class="empty">問題集・講義はまだありません。勉強はタスクとして追加し、完了するとここに進捗が並びます。</div>';
   const shown=list.slice(0,50);
   const totalMin=list.reduce((a,m)=>a+m.minutes,0);
   const summary='<div class="ref-panel studyplus"><b>スタディプラス参照</b>：学習時間 '+formatMinutes(totalMin)+
-    '<br>自動同期はできません（記録を取り出す公開APIなし）。スタディプラスで進み具合を見て、単元チェック・進捗率・学習時間を手動で合わせてください。'+
+    '<br>自動同期はできません（記録を取り出す公開APIなし）。勉強タスクを完了すると学習時間がここに残ります。'+
     ' <a href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラスを開く</a></div>';
   return summary+shown.map(m=>{
     const units=m.units.length?'<div class="unit-list">'+m.units.map((u,i)=>
       '<label><input type="checkbox" data-unitcheck="'+esc(m.unitRecordId)+':'+i+'" '+(u.done?"checked":"")+
       '><span class="'+(u.done?"done-unit":"")+'">'+esc(u.name)+'</span></label>').join("")+"</div>":
-      '<p class="meta">単元はまだありません。「記録を足す」で単元を手入力できます。</p>';
+      '';
     return '<div class="material"><h4>'+esc(m.title)+'</h4>'+
       '<div class="meta"><span class="tag">'+esc(RECORD_TYPES[m.type])+'</span>'+
       '<span class="status-pill '+m.status+'">'+esc(RECORD_STATUS[m.status])+'</span> '+starsHtml(m.rating)+
@@ -2101,11 +2070,11 @@ function materialListHtml(materials){
       '<span class="material-stat"><b>'+formatMinutes(m.minutes)+'</b>学習時間</span></div>'+
       '<div class="progress" role="progressbar" aria-label="進捗率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+m.progressPercent+'"><i style="width:'+m.progressPercent+'%"></i></div>'+units+
       (m.memo?'<div class="record-memo">'+esc(m.memo)+'</div>':"")+materialActionsHtml(m)+"</div>";
-  }).join("")+(list.length>shown.length?'<p class="meta">ほか'+(list.length-shown.length)+'件は記録済みです。新しい記録を足すと前に出ます。</p>':"");
+  }).join("")+(list.length>shown.length?'<p class="meta">ほか'+(list.length-shown.length)+'件あります。</p>':"");
 }
 function recordTimelineHtml(goalId){
-  const list=recordsForGoal(goalId).filter(r=>!((r.source==="booklog"||r.source==="barcode")&&r.minutes===0&&!r.memo));
-  if(!list.length) return '<div class="empty">勉強記録はまだありません。5分でも、1ページでも残せます。</div>';
+  const list=recordsForGoal(goalId).filter(r=>!(((r.source==="booklog"||r.source==="barcode"||r.source==="shelf"))&&r.minutes===0&&!r.memo));
+  if(!list.length) return '<div class="empty">勉強記録はまだありません。勉強タスクを完了すると、ここに残ります。</div>';
   return list.slice(0,30).map(r=>
     '<div class="record-item"><div class="record-icon">'+RECORD_ICONS[r.type]+'</div><div class="record-main">'+
     '<h4>'+esc(r.title)+'</h4><div class="meta">'+
@@ -2115,7 +2084,7 @@ function recordTimelineHtml(goalId){
     (r.memo?'<div class="record-memo">'+esc(r.memo)+'</div>':"")+
     '<div class="mini-actions">'+(r.type==="book"?'<a class="act small" href="'+esc(booklogRegisterUrl(r))+'" target="_blank" rel="noopener noreferrer">ブクログ</a>':
       (r.type==="workbook"||r.type==="lecture")?'<a class="act small" href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラス</a>':"")+
-    '<button class="act small" data-recordedit="'+esc(r.id)+'">編集</button>'+
+
     '<button class="act small danger" data-recorddelete="'+esc(r.id)+'">削除</button></div>'+
     "</div></div>").join("")+
     (list.length>30?'<p class="meta">新しい30件を表示しています（全'+list.length+'件）。</p>':"");
@@ -2185,7 +2154,7 @@ function renderGoalCard(g){
   const books=materials.filter(m=>m.type==="book");
   const readingCount=books.filter(m=>m.status==="reading").length;
   const mats=materials.filter(m=>m.type!=="book");
-  const recCount=recordsForGoal(g.id).filter(r=>!((r.source==="booklog"||r.source==="barcode")&&r.minutes===0&&!r.memo)).length;
+  const recCount=recordsForGoal(g.id).filter(r=>!(((r.source==="booklog"||r.source==="barcode"||r.source==="shelf"))&&r.minutes===0&&!r.memo)).length;
   const shelfFold=goalFoldHtml(g.id,"shelf",goalReference(g)==="booklog"?"本棚（ブクログ参照）":"本棚",
       books.length?("いま読んでる "+readingCount+"冊／全"+books.length+"冊"):"まだありません",
       bookShelfHtml(materials));
@@ -2195,8 +2164,8 @@ function renderGoalCard(g){
   /* TOEICはスタディプラス側（問題集・講義）を先に、哲学はブクログ側（本棚）を先に見せる */
   const refFolds=goalReference(g)==="studyplus"?materialsFold+shelfFold:shelfFold+materialsFold;
   const recordRef=goalReference(g);
-  const recordAddSub=recordRef==="studyplus"?"問題集の記録へ・スタディプラスとつながります"
-    :recordRef==="booklog"?"本の記録へ・ブクログとつながります":"目標に合わせて記録します";
+  const recordAddSub=recordRef==="studyplus"?"タスクとして追加・完了で記録／スタディプラス参照"
+    :recordRef==="booklog"?"タスクとして追加・完了で記録／ブクログ参照":"タスクとして追加・完了で記録になります";
   return '<div class="card colored" style="'+colorStyle(gc)+'"><div class="goal-head"><span class="goal-dot"></span><h3>'+esc(g.title)+'</h3></div>'+
     roadmapHtml(g)+
     '<div class="meta">'+esc(g.note||"")+'<br><b>'+goalReferenceLine(g,materials,t.total)+'</b><br>週の目安: '+g.weekTarget+' '+esc(g.unit)+
@@ -2206,19 +2175,16 @@ function renderGoalCard(g){
       '<div class="study-stat"><b>'+formatMinutes(t.week)+'</b><span>今週の学習</span></div>'+
       '<div class="study-stat"><b>'+formatMinutes(t.total)+'</b><span>累計の学習</span></div></div>'+
     '<div class="meta">今週の積み上がり（週の目安に対して）</div><div class="progress" role="progressbar" aria-label="今週の積み上がり" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(Math.min(100,g.weekTarget?Math.min(g.weekTarget,t.weekAmount||0)/g.weekTarget*100:0))+'"><i style="width:'+Math.min(100,g.weekTarget?Math.min(g.weekTarget,t.weekAmount||0)/g.weekTarget*100:0)+'%"></i></div>'+
-    '<div class="record-add-row"><button type="button" class="act primary record-add" data-recordadd="'+esc(g.id)+
-      '" data-recordtype="'+defaultRecordTypeForGoal(g.id)+'">'+
-      '<span class="record-add-main">勉強記録を足す</span>'+
+    '<div class="record-add-row"><button type="button" class="act primary record-add" data-goaltaskadd="'+esc(g.id)+'">'+
+      '<span class="record-add-main">勉強をタスクとして追加</span>'+
       '<span class="record-add-sub">'+recordAddSub+'</span></button>'+
-    '<button type="button" class="act barcode-add" data-barcode-goal="'+esc(g.id)+'">バーコードで本を登録</button></div><div class="row">'+
-    '<input type="number" min="0" step="1" value="5" id="add-'+esc(g.id)+'">'+
-    '<button class="act" data-goaladd="'+esc(g.id)+'">やった分を足す（'+esc(g.unit)+'）</button></div>'+
+    '<button type="button" class="act barcode-add" data-barcode-goal="'+esc(g.id)+'">バーコードで本を登録</button></div>'+
     '<div class="goal-section-title">直近7日の学習時間</div>'+goalBarsHtml(g.id)+
     refFolds+
     goalFoldHtml(g.id,"records","勉強記録",recCount?("全"+recCount+"件"):"まだありません",
       recordTimelineHtml(g.id))+
     goalFoldHtml(g.id,"booklog","ブクログ連携","次に開いた時に自動で入ります",
-      '<p class="meta">記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。今すぐこの目標へ反映したい時は下のボタンを押してください。</p>'+
+      '<p class="meta">ブクログで登録した本は、次にアプリを開いた時に自動で本棚へ入ります。今すぐこの目標へ反映したい時は下のボタンを押してください。</p>'+
       '<div class="row"><button class="act primary" data-booklogimport="'+esc(g.id)+'">ブクログから取り込む</button>'+
       '<button class="act" data-gobooklog="'+esc(g.id)+'">ID・取り込み先の設定</button></div>')+"</div>";
 }
@@ -2233,10 +2199,11 @@ function renderGoalTodaySummary(){
     '<div class="study-stat"><b>'+formatMinutes(totalMin)+'</b><span>累計</span></div></div>'+
     '<p class="meta">積み上がった分だけ見ます。今日は5分でも十分です。</p></div>';
 }
-function fillGoalSelect(sel,selected){
+function fillGoalSelect(sel,selected,allowBlank){
   if(!sel) return;
   sel.innerHTML=db.goals.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+"</option>").join("");
-  sel.value=selected&&db.goals.some(g=>g.id===selected)?selected:defaultGoalId();
+  if(allowBlank){ const o=document.createElement("option"); o.value=""; o.textContent="目標なし"; sel.insertBefore(o,sel.firstChild); }
+  sel.value=selected&&db.goals.some(g=>g.id===selected)?selected:(allowBlank?"":defaultGoalId());
 }
 function renderBooklogSettings(){
   const input=$("#booklogUserId");
@@ -2300,110 +2267,6 @@ function exportBooklogCsv(){
   log("ブクログ投稿用CSVを書き出しました（"+rows.length+"冊）"); save();
   toast(rows.length+"冊分を書き出しました。ブクログのCSV登録ページで読み込んでください");
 }
-function updateRecordTypeUI(){
-  const type=$("#rType").value, isBook=type==="book", isStudyplus=type==="workbook"||type==="lecture";
-  $("#rBookFields").hidden=!isBook;
-  $("#rStudyplusFields").hidden=!isStudyplus;
-  $("#rImageWrap").hidden=!isBook;
-  $("#btnBarcodeFromRecord").hidden=!isBook;
-  $("#rUnitFields").hidden=isBook;
-  $("#rTitleLabel").textContent=isBook?"本の名前・タイトル（手入力できます。著者・表紙がなくても登録できます）"
-    :type==="workbook"?"問題集の名前（手入力）"
-    :type==="lecture"?"講義・動画の名前（手入力）":"タイトル（手入力）";
-  $("#rTitle").placeholder=isBook?"例: 哲学史の本"
-    :type==="workbook"?"例: 公式TOEIC Listening & Reading 問題集"
-    :type==="lecture"?"例: 英語 講義 第3講":"例: 自由に書けます";
-  $("#rUnitsLabel").textContent=(type==="lecture"?"講義チェック":"単元チェック")+"（手入力・1行に1つ。終わったものは行頭に「✓ 」）";
-  const panel=$("#rRefPanel");
-  panel.className="ref-panel "+(isBook?"book":isStudyplus?"studyplus":"");
-  panel.innerHTML=isBook
-    ?"<b>本はブクログ参照です。</b>記録するとブクログの登録画面へ自動で移動し、ブクログの本棚は次にアプリを開いた時に自動で入ります。"
-    :isStudyplus
-    ?"<b>"+(type==="workbook"?"問題集":"講義・動画")+"はスタディプラス参照です。</b>自動同期はできません（記録を取り出す公開APIなし）。スタディプラスで見た進み具合を手動で合わせてください。記録するとスタディプラスが開きます（下のチェックでOFF可）。 "+
-      '<a href="'+STUDYPLUS_URL+'" target="_blank" rel="noopener noreferrer">スタディプラスを開く</a>'
-    :"<b>その他の記録です。</b>タイトルと進み具合を自由に残せます。";
-}
-let editingRecordId="";
-function syncRecordModalTitle(){
-  $("#recordModalTitle").textContent=editingRecordId?"勉強記録を編集"
-    :$("#rType").value==="workbook"?"問題集の記録を足す"
-    :$("#rType").value==="book"?"本の記録を足す":"勉強記録を足す";
-}
-function openRecordModal(prefill){
-  const p=prefill||{};
-  editingRecordId=p.id||"";
-  fillGoalSelect($("#rGoal"),p.goalId||defaultGoalId());
-  $("#rType").value=p.type||defaultRecordTypeForGoal($("#rGoal").value);
-  syncRecordModalTitle();
-  updateRecordTypeUI();
-  $("#rTitle").value=p.title||"";
-  $("#rAuthor").value=p.author||"";
-  $("#rIsbn").value=p.isbn||"";
-  $("#rBooklogPost").checked=!p.booklogUrl;
-  $("#rStudyplusOpen").checked=true;
-  $("#rBooklogNote").textContent=p.booklogUrl?"この本はブクログと連携済みです。チェックすると、ブクログの自分の本のページ（ステータスを変えられる画面）を開きます。":"記録するとその本のブクログページが開きます。「本棚に登録」を押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。";
-  $("#rProgress").value=p.progress||"";
-  $("#rPercent").value=p.progressPercent||"";
-  $("#rAmount").value=p.amount||"";
-  $("#rDate").value=p.date||isoDate(new Date());
-  $("#rMinutes").value=p.minutes||"";
-  $("#rStatus").value=p.status||"reading";
-  $("#rRating").value=String(p.rating||0);
-  $("#rMemo").value=p.memo||"";
-  $("#rUnits").value=(p.units||[]).map(u=>(u.done?"✓ ":"")+u.name).join("\n");
-  $("#rImage").value=p.imageUrl||"";
-  $("#rOriginal").textContent=p.original||"";
-  $("#btnRecordDelete").hidden=!editingRecordId;
-  $("#recordModal").classList.add("open");
-}
-function saveRecordFromModal(){
-  const title=$("#rTitle").value.trim();
-  if(!title){ toast("タイトルを入れてください"); return; }
-  const units=$("#rUnits").value.split(/\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
-    const done=/^(✓|✔|\[x\])/i.test(line);
-    return {name:line.replace(/^(✓|✔|\[x\])\s*/i,""),done};
-  });
-  const old=editingRecordId?db.records.find(r=>r.id===editingRecordId):null;
-  const rec=normalizeRecord(Object.assign({},old||{},{
-    id:old?old.id:uid(), goalId:$("#rGoal").value, type:$("#rType").value, title,
-    progress:$("#rProgress").value.trim(), progressPercent:+$("#rPercent").value||0,
-    amount:+$("#rAmount").value||0, date:$("#rDate").value||isoDate(new Date()),
-    minutes:+$("#rMinutes").value||0, status:$("#rStatus").value, rating:+$("#rRating").value||0,
-    memo:$("#rMemo").value.trim(), units, imageUrl:$("#rImage").value.trim(),
-    author:$("#rAuthor").value.trim(), isbn:$("#rIsbn").value.replace(/[^0-9Xx]/g,"").toUpperCase(),
-    original:$("#rOriginal").textContent, updatedAt:new Date().toISOString()
-  }));
-  if(rec.status!=="done") rec.finishedLocallyAt="";
-  if(rec.type==="book"&&(!old||old.status!==rec.status)){
-    rec.statusManualAt=isoDate(new Date());
-    if(rec.status==="done"){ rec.finishedLocallyAt=rec.statusManualAt; if(!rec.finishedDate) rec.finishedDate=rec.statusManualAt; rec.progressPercent=100; }
-  }
-  if(old) db.records[db.records.indexOf(old)]=rec; else db.records.push(rec);
-  if(rec.type==="book"&&rec.statusManualAt){
-    const key=materialKey(rec);
-    for(const r of db.records){ if(r!==rec&&r.type==="book"&&materialKey(r)===key){
-      r.status=rec.status; r.statusManualAt=rec.statusManualAt; r.finishedLocallyAt=rec.finishedLocallyAt;
-      if(rec.status==="done"){ if(!r.finishedDate) r.finishedDate=rec.finishedDate; r.progressPercent=100; }
-      r.updatedAt=rec.updatedAt;
-    } }
-  }
-  log("勉強記録: "+title+(rec.minutes?"（"+formatMinutes(rec.minutes)+"）":""));
-  save(); $("#recordModal").classList.remove("open"); $("#rawText").value="";
-  const wantBooklog=$("#rBooklogPost").checked&&rec.type==="book";
-  const wantStudyplus=$("#rStudyplusOpen").checked&&(rec.type==="workbook"||rec.type==="lecture");
-  if(wantStudyplus){
-    const win=window.open(STUDYPLUS_URL,"_blank");
-    toast(win?"記録しました。開いたスタディプラスで進み具合を確認してください、先生"
-             :"記録しました。ポップアップが止められたので、ブラウザでスタディプラスを開いてください");
-  } else if(wantBooklog){
-    if(rec.memo&&navigator.clipboard&&navigator.clipboard.writeText)
-      navigator.clipboard.writeText(rec.memo).catch(()=>{});
-    const win=window.open(booklogRegisterUrl(rec),"_blank");
-    toast(win?"記録しました。開いたブクログで登録・変更してください、先生"
-             :"記録しました。ポップアップが止められたので、ブラウザでブクログを開いて登録してください");
-  } else toast("記録しました、先生");
-  openGoalDetail(rec.goalId);
-}
 function deleteRecord(id){
   const r=db.records.find(x=>x.id===id); if(!r) return;
   const snapshot=JSON.stringify(db.records);
@@ -2412,25 +2275,37 @@ function deleteRecord(id){
   toast("記録を削除しました",()=>{ db.records=JSON.parse(snapshot); save(); render(); });
 }
 document.addEventListener("click",e=>{
-  const add=e.target.closest("[data-recordadd]"), edit=e.target.closest("[data-recordedit]"),
-        del=e.target.closest("[data-recorddelete]"), mins=e.target.closest("[data-recordmin]"),
-        bookTask=e.target.closest("[data-booktask]");
-  if(add) openRecordModal({goalId:add.dataset.recordadd,title:add.dataset.recordtitle||"",type:add.dataset.recordtype||""});
-  if(edit){ const r=db.records.find(x=>x.id===edit.dataset.recordedit); if(r) openRecordModal(r); }
+  const del=e.target.closest("[data-recorddelete]"),
+        bookTask=e.target.closest("[data-booktask]"), goalTask=e.target.closest("[data-goaltaskadd]");
   if(del) deleteRecord(del.dataset.recorddelete);
-  if(mins) $("#rMinutes").value=mins.dataset.recordmin;
+  if(goalTask){
+    const g=goalById(goalTask.dataset.goaltaskadd); if(!g) return;
+    editingTaskId="";
+    $("#fTitle").value=""; $("#fDue").value=""; $("#fProject").value=projectForGoal(g);
+    $("#fPriority").value="normal"; $("#fStatus").value="todo"; $("#fMode").value="online";
+    $("#fTags").value="勉強"; $("#fRepeat").value=""; $("#fEstimate").value="15"; $("#fRemind").value="";
+    $("#fLinks").value=goalReference(g)==="studyplus"?"スタディプラスへ | https://www.studyplus.jp/"
+      :goalReference(g)==="booklog"?"ブクログの本棚へ | "+booklogReadingShelfUrl():"";
+    $("#fOriginal").textContent=g.title+"の勉強タスク";
+    fillGoalSelect($("#fGoal"),g.id,true);
+    $("#confirmModal").classList.add("open");
+    setTimeout(()=>$("#fTitle").focus(),80);
+    return;
+  }
   if(bookTask){
     const r=db.records.find(x=>x.id===bookTask.dataset.booktask); if(!r) return;
     const key=materialKey(r);
     if(db.tasks.some(t=>t.booklogKey===key&&(t.status==="todo"||t.status==="waiting"))){ toast("もうタスクになっています"); return; }
     const g=goalById(r.goalId);
-    db.tasks.push({id:uid(),title:"『"+r.title+"』を"+(r.status==="reading"?"続きから読む":"読む"),
-      due:"",project:projectForGoal(g),priority:"normal",status:"todo",mode:"online",
-      tags:["読書"],repeat:"",estimate:15,subtasks:[],remindAt:"",
-      links:booklogMyPageUrl(r)?[{url:booklogMyPageUrl(r),label:"ブクログの自分の本のページへ"}]:[],
+    const isBook=r.type==="book";
+    db.tasks.push({id:uid(),title:"『"+r.title+"』を"+(isBook?(r.status==="reading"?"続きから読む":"読む"):"進める"),
+      due:"",project:projectForGoal(g),goalId:r.goalId,priority:"normal",status:"todo",mode:"online",
+      tags:[isBook?"読書":"勉強"],repeat:"",estimate:15,subtasks:[],remindAt:"",
+      links:isBook?(booklogMyPageUrl(r)?[{url:booklogMyPageUrl(r),label:"ブクログの自分の本のページへ"}]:[])
+        :[{url:STUDYPLUS_URL,label:"スタディプラスへ"}],
       guide:"",booklogKey:key,bookRecordId:r.id,bookGoalId:r.goalId,sortOrder:db.tasks.length,
-      original:"ブクログの本棚からタスク化",created:isoDate(new Date())});
-    log("本をタスク化: "+r.title); save();
+      original:isBook?"ブクログの本棚からタスク化":"問題集・講義からタスク化",created:isoDate(new Date())});
+    log("勉強をタスク化: "+r.title); save();
     toast("タスクにしました、先生"); render();
   }
 });
@@ -2444,20 +2319,7 @@ document.addEventListener("change",e=>{
     if(r&&r.units[+i]){ r.units[+i].done=unit.checked; r.updatedAt=new Date().toISOString(); save(); render(); }
   }
 });
-$("#btnRecordSave").addEventListener("click",saveRecordFromModal);
-$("#rType").addEventListener("change",()=>{ updateRecordTypeUI(); syncRecordModalTitle(); });
-$("#rGoal").addEventListener("change",e=>{
-  if(editingRecordId) return;
-  if(goalReference(goalById(e.target.value))){
-    $("#rType").value=defaultRecordTypeForGoal(e.target.value);
-    updateRecordTypeUI(); syncRecordModalTitle();
-  }
-});
-$("#btnRecordDelete").addEventListener("click",()=>{
-  if(editingRecordId){ $("#recordModal").classList.remove("open"); deleteRecord(editingRecordId); }
-});
-
-/* 音声・テキストから勉強記録を読み取る */
+/* 音声・テキストから勉強タスクを読み取る */
 function parseStudyText(raw){
   const text=String(raw||"").trim();
   if(!text) return null;
@@ -2962,16 +2824,12 @@ document.addEventListener("click",e=>{
   if(calDay){ calSelected=calDay.dataset.calday; renderCalendar(); }
   if(gcal){ const t=db.tasks.find(x=>x.id===gcal.dataset.gcal); if(t&&t.due) window.open(gcalUrl(t),"_blank","noopener"); }
   const done=e.target.closest("[data-done]"), today=e.target.closest("[data-today]"),
-        arch=e.target.closest("[data-archive]"), arr=e.target.closest("[data-arrived]"),
-        gadd=e.target.closest("[data-goaladd]");
+        arch=e.target.closest("[data-archive]"), arr=e.target.closest("[data-arrived]");
   if(done){ completeTask(done.dataset.done); }
   if(today){ db.todayId=today.dataset.today; save(); toast("今日やる1つにしました"); go("home"); }
   if(arch){ const t=db.tasks.find(x=>x.id===arch.dataset.archive); const prev=t.status; t.status="archived"; log("アーカイブ: "+t.title); save(); render();
     toast("アーカイブしました",()=>{ t.status=prev; save(); render(); }); }
   if(arr){ const t=db.tasks.find(x=>x.id===arr.dataset.arrived); t.status="todo"; log("待ち解除: "+t.title); save(); toast("やることに移しました"); render(); }
-  if(gadd){ const g=db.goals.find(x=>x.id===gadd.dataset.goaladd);
-    const n=Math.max(0,+document.getElementById("add-"+g.id).value||0);
-    g.total+=n; log(g.title+" に "+n+" "+g.unit+" 追加"); save(); toast("積み上がりました、先生"); render(); }
 });
 
 
@@ -2990,9 +2848,13 @@ function completeTask(id){
   }
   let autoRecord=null;
   if(t.goalId&&t.estimate){
-    autoRecord=normalizeRecord({id:uid(),goalId:t.goalId,type:"other",title:t.title,
-      progress:"実行タスク完了",percent:0,amount:0,date:isoDate(new Date()),
-      minutes:t.estimate,status:"done",rating:0,memo:"目標の実行タスクから自動記録",
+    const doneGoalForRecord=db.goals.find(g=>g.id===t.goalId);
+    const recType=t.bookRecordId?(db.records.find(r=>r.id===t.bookRecordId)||{}).type
+      :goalReference(doneGoalForRecord)==="studyplus"?"workbook"
+      :goalReference(doneGoalForRecord)==="booklog"?"book":"other";
+    autoRecord=normalizeRecord({id:uid(),goalId:t.goalId,type:recType||"other",title:t.title,
+      progress:"タスク完了",percent:0,amount:0,date:isoDate(new Date()),
+      minutes:t.estimate,status:"done",rating:0,memo:"勉強タスクの完了から自動記録",
       units:[],imageUrl:"",isbn:"",source:"task",original:t.original||"",
       registeredDate:isoDate(new Date()),updatedAt:new Date().toISOString()});
     db.records.push(autoRecord);
@@ -3069,47 +2931,29 @@ function drawFocus(){
 function focusElapsedMinutes(){
   return Math.max(1,Math.round((focusTotalSec-focusSec)/60)||Math.round(focusTotalSec/60));
 }
-function showFocusRecord(){
-  const t=db.tasks.find(x=>x.id===focusTaskId);
-  fillGoalSelect($("#focusGoal"),defaultGoalId());
-  $("#focusRecordMeta").textContent=(t?t.title+"／":"")+"約"+focusElapsedMinutes()+"分を記録できます。";
-  $("#focusRecordPanel").hidden=false;
-}
 function openFocus(id){
   const t=db.tasks.find(x=>x.id===id); if(!t) return;
   focusTaskId=id; focusSec=focusTotalSec=(t.estimate||15)*60;
   $("#focusTitle").textContent=t.title; drawFocus();
-  $("#focusRecordPanel").hidden=true;
-  fillGoalSelect($("#focusGoal"),defaultGoalId());
   $("#focusModal").classList.add("open");
 }
 document.addEventListener("click",e=>{
   const fm=e.target.closest("[data-focusmin]");
-  if(fm){ clearInterval(focusTimer); focusTimer=null; focusSec=focusTotalSec=+fm.dataset.focusmin*60; $("#focusRecordPanel").hidden=true; drawFocus(); }
+  if(fm){ clearInterval(focusTimer); focusTimer=null; focusSec=focusTotalSec=+fm.dataset.focusmin*60; drawFocus(); }
 });
 $("#focusStart").addEventListener("click",()=>{
   clearInterval(focusTimer);
   focusEndsAt=Date.now()+focusSec*1000;
   focusTimer=setInterval(()=>{
     focusSec=Math.max(0,Math.round((focusEndsAt-Date.now())/1000)); drawFocus();
-    if(focusSec<=0){ clearInterval(focusTimer); focusTimer=null; focusSec=0; drawFocus(); showFocusRecord();
-      toast("時間です、先生。続けるか止めるか選んでください");
+    if(focusSec<=0){ clearInterval(focusTimer); focusTimer=null; focusSec=0; drawFocus(); toast("時間です、先生。続けるか止めるか選んでください");
       if(window.Notification&&Notification.permission==="granted")
         new Notification("アロナのタスク管理",{body:"集中タイマーが終わりました。続けるか止めるか選んでください。"});
     }
   },1000);
 });
-$("#focusPause").addEventListener("click",()=>{ if(focusTimer) focusSec=Math.max(0,Math.round((focusEndsAt-Date.now())/1000)); clearInterval(focusTimer); focusTimer=null; drawFocus(); if(focusSec<focusTotalSec) showFocusRecord(); });
+$("#focusPause").addEventListener("click",()=>{ if(focusTimer) focusSec=Math.max(0,Math.round((focusEndsAt-Date.now())/1000)); clearInterval(focusTimer); focusTimer=null; drawFocus(); });
 document.addEventListener("click",e=>{ const c=e.target.closest("[data-close]"); if(c&&c.dataset.close==="focusModal"){ if(focusTimer) focusSec=Math.max(0,Math.round((focusEndsAt-Date.now())/1000)); clearInterval(focusTimer); focusTimer=null; } });
-$("#focusSaveRecord").addEventListener("click",()=>{
-  const t=db.tasks.find(x=>x.id===focusTaskId);
-  const goalId=$("#focusGoal").value||defaultGoalId();
-  const type=t&&/問題集|模試|ドリル|過去問/.test(t.title)?"workbook":
-    (t&&/講義|動画|授業/.test(t.title)?"lecture":(t&&/本|読む|文献/.test(t.title)?"book":"other"));
-  $("#focusModal").classList.remove("open");
-  openRecordModal({goalId,type,title:t?t.title:"集中タイマー",minutes:focusElapsedMinutes(),
-    date:isoDate(new Date()),status:"reading",memo:"集中タイマーで進めました。",original:t?t.original:""});
-});
 $("#focusDone").addEventListener("click",()=>{
   clearInterval(focusTimer); focusTimer=null;
   $("#focusModal").classList.remove("open");
@@ -3367,7 +3211,7 @@ function buildTodayMessage(base){
   const overdue=rest.filter(t=>{const d=diffDaysFrom(t.due,now);return d!==null&&d<0;});
   const dueToday=rest.filter(t=>diffDaysFrom(t.due,now)===0);
   const near=rest.filter(t=>{const d=diffDaysFrom(t.due,now);return d!==null&&d>=1&&d<=3;});
-  const study=(db.records||[]).filter(r=>r.date===todayStr&&!(r.source==="booklog"&&!r.minutes&&!r.memo))
+  const study=(db.records||[]).filter(r=>r.date===todayStr&&!((r.source==="booklog"||r.source==="shelf")&&!r.minutes&&!r.memo))
     .sort(recordSort);
   const lines=[head,""];
   let has=false;
@@ -3734,11 +3578,6 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-barcode-goal]");
   if(b) openBarcodeModal(b.dataset.barcodeGoal);
 });
-$("#btnBarcodeFromRecord").addEventListener("click",()=>{
-  const goalId=$("#rGoal").value||defaultGoalId();
-  $("#recordModal").classList.remove("open");
-  openBarcodeModal(goalId);
-});
 $("#btnBarcodeCamera").addEventListener("click",startBarcodeCamera);
 $("#btnBarcodePhoto").addEventListener("click",()=>$("#barcodePhotoFile").click());
 $("#barcodePhotoFile").addEventListener("change",e=>{
@@ -3794,6 +3633,7 @@ document.addEventListener("click",e=>{
     $("#fTags").value=(t.tags||[]).join(", "); $("#fRepeat").value=t.repeat||"";
     $("#fEstimate").value=String(t.estimate||0); $("#fRemind").value=t.remindAt||"";
     $("#fLinks").value=linksToText(t.links); $("#fOriginal").textContent=t.original||"";
+    fillGoalSelect($("#fGoal"),t.goalId||"",true);
     $("#confirmModal").classList.add("open");
   }
   if(rs){
