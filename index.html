@@ -917,7 +917,11 @@
         <a class="act" href="https://booklog.jp/input/file" target="_blank" rel="noopener noreferrer">ブクログのCSV登録ページへ</a>
         <input type="file" id="booklogCsvFile" accept=".csv,text/csv" hidden>
       </div>
-      <div class="booklog-status" id="booklogStatus">記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。ユーザーIDはプロフィールURL「booklog.jp/users/○○」の○○です。取り込んだ「読みたい／いま読んでる／積読」は、目標画面の本棚からワンタップでタスクにできます。ブクログへ投稿する公式の書き込みAPIはないため、パスワードは預からず、記録時にその本のブクログページ（登録済みなら自分の本のページ、未登録ならISBN直行）を開いて、ワンタップで登録・変更する形にしています。まとめて投稿したい時は、投稿用CSVを書き出してブクログのCSV登録ページで読み込んでください。</div>
+      <div class="booklog-status" id="booklogStatus">記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。ユーザーIDはプロフィールURL「booklog.jp/users/○○」の○○です。取り込んだ「読みたい／いま読んでる／積読」は、目標画面の本棚からタスクにできます。ブクログへ投稿する公式の書き込みAPIはないため、パスワードは預からず、記録時にその本のブクログページ（登録済みなら自分の本のページ、未登録ならISBN直行）を開いて、登録・変更する形にしています。まとめて投稿したい時は、投稿用CSVを書き出してブクログのCSV登録ページで読み込んでください。</div>
+    </div>
+    <div class="card" id="sapuriCard"><h3>スタディサプリ連携</h3>
+      <p class="meta"><b>自動同期はできません。</b>スタディサプリには学習記録を取り出す公開APIがないため、パスワードを預かる自動取得はしません。合わせ方は手動です：①スタディサプリで進み具合を見る　②このアプリの目標→問題集・講義に、単元チェック・進捗率・学習時間を記録する。問題集・講義を記録すると、チェックを外さない限りスタディサプリが新しいタブで開きます。</p>
+      <div class="row"><a class="act primary" href="https://studysapuri.jp/" target="_blank" rel="noopener noreferrer" style="flex:1">スタディサプリを開く</a></div>
     </div>
     <div class="card"><h3>今日の予定を送る</h3>
       <p class="meta">今日やる1つ、今日が期限のタスク、待ちもの、今日の勉強記録、3日以内の締切から予定文を作ります。プレビューを直してから、スマホの共有シートかコピーで送れます。勝手に送信はしません。</p>
@@ -1037,6 +1041,10 @@ document.addEventListener("click",function(e){
   <label>ISBN（任意・分かればブクログ登録が確実になります）</label><input type="text" id="rIsbn" inputmode="numeric" autocomplete="off" placeholder="例: 9784000000000">
   <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="rBooklogPost" checked style="width:22px;height:22px">記録したら自動でブクログの登録画面へ移動する（新しいタブ。外すと移動しません）</label>
   <p class="meta" id="rBooklogNote">ブクログ側で本を選んで「本棚に登録」を押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。</p>
+  </div>
+  <div id="rSapuriFields" hidden>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="rSapuriOpen" checked style="width:22px;height:22px">記録したらスタディサプリを開く（新しいタブ。外すと開きません）</label>
+  <p class="meta">自動同期はできません（公開APIなし）。スタディサプリで見た進み具合を、単元チェック・進捗率・学習時間としてここに手動で合わせてください。</p>
   </div>
   <label>進捗（自由入力）</label><input type="text" id="rProgress" placeholder="例: 120ページまで／Unit 5まで／第3講まで">
   <label>進捗率（任意・0〜100%）</label><input type="number" id="rPercent" min="0" max="100" step="1" style="width:100%">
@@ -1943,31 +1951,17 @@ function coverColor(title){
 function bookTaskFor(m){
   return db.tasks.find(t=>t.booklogKey===m.key&&(t.status==="todo"||t.status==="waiting"));
 }
-/* 本棚の本から作ったタスク（booklogKeyで紐付け）を完了したら、その本を読み終わったへ移す。
-   ブクログ側は書き込みAPIがないため、完了ポップからその本のブクログページへ誘導する。
-   finishedLocallyAtが付いた本は、ブクログ側で読了に変えるまで自動取り込みで戻さない。 */
+/* 本棚の本から作ったタスク（booklogKeyで紐付け）を完了しても、アプリ側の本の状態は変えない。
+   ブクログ側へ実際には反映されないため、完了ポップからその本のブクログページへ誘導するだけにする。 */
 function bookRecordsForTask(t){
   if(!t||!t.booklogKey) return [];
   return db.records.filter(r=>r.type==="book"&&materialKey(r)===t.booklogKey);
 }
-function finishBookForTask(t){
+function bookForTask(t){
   const recs=bookRecordsForTask(t);
   if(!recs.length) return null;
-  const today=isoDate(new Date());
-  const prev=recs.map(r=>({r,status:r.status,finishedDate:r.finishedDate,
-    finishedLocallyAt:r.finishedLocallyAt||"",progressPercent:r.progressPercent,updatedAt:r.updatedAt}));
-  for(const r of recs){
-    r.status="done";
-    if(!r.finishedDate) r.finishedDate=today;
-    r.finishedLocallyAt=today;
-    r.progressPercent=100;
-    r.updatedAt=new Date().toISOString();
-  }
   const main=recs.find(r=>r.booklogUrl)||recs[0];
-  return {title:main.title,url:booklogRegisterUrl(main),
-    undo(){ for(const p of prev){ p.r.status=p.status; p.r.finishedDate=p.finishedDate;
-      p.r.finishedLocallyAt=p.finishedLocallyAt; p.r.progressPercent=p.progressPercent;
-      p.r.updatedAt=p.updatedAt; } }};
+  return {title:main.title,url:booklogRegisterUrl(main)};
 }
 /* 本のステータスを手動で変える。同じ本の全記録へ反映し、statusManualAtで
    ブクログ自動取り込みに巻き戻されないよう保持する（ブクログ側が同じ状態になったら解除）。 */
@@ -2060,6 +2054,7 @@ function materialListHtml(materials){
   const unitDone=list.reduce((a,m)=>a+m.units.filter(u=>u.done).length,0);
   const summary='<div class="ref-panel sapuri"><b>スタディサプリ参照</b>：単元チェック '+
     unitDone+'/'+unitTotal+'単元／学習時間 '+formatMinutes(totalMin)+
+    '<br>自動同期はできません（公開APIなし）。スタディサプリで進み具合を見て、単元チェック・進捗率・学習時間を手動で合わせてください。'+
     ' <a href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリを開く</a></div>';
   return summary+shown.map(m=>{
     const doneUnits=m.units.filter(u=>u.done).length;
@@ -2089,7 +2084,8 @@ function recordTimelineHtml(goalId){
     (r.minutes?'／'+formatMinutes(r.minutes):"")+(r.progress?'／'+esc(r.progress):"")+
     (r.amount?'／+'+r.amount:"")+' '+starsHtml(r.rating)+'</div>'+
     (r.memo?'<div class="record-memo">'+esc(r.memo)+'</div>':"")+
-    '<div class="mini-actions">'+(r.type==="book"?'<a class="act small" href="'+esc(booklogRegisterUrl(r))+'" target="_blank" rel="noopener noreferrer">ブクログ</a>':"")+
+    '<div class="mini-actions">'+(r.type==="book"?'<a class="act small" href="'+esc(booklogRegisterUrl(r))+'" target="_blank" rel="noopener noreferrer">ブクログ</a>':
+      (r.type==="workbook"||r.type==="lecture")?'<a class="act small" href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリ</a>':"")+
     '<button class="act small" data-recordedit="'+esc(r.id)+'">編集</button>'+
     '<button class="act small danger" data-recorddelete="'+esc(r.id)+'">削除</button></div>'+
     "</div></div>").join("")+
@@ -2110,6 +2106,9 @@ function openGoalDetail(id){ go("goals",id||""); }
 function closeGoalDetail(){ if(navIndex>0){ goBack(); return; } selectedGoalId=""; render(); window.scrollTo(0,0); }
 function renderGoalSummaryCard(g){
   const t=studyTotals(g.id), pr=goalProgress(g);
+  const shelfBooks=materialsForGoal(g.id).filter(m=>m.type==="book");
+  const shelfReading=shelfBooks.filter(m=>m.status==="reading").length;
+  const shelfLine="本棚：いま読んでる "+shelfReading+"冊／全"+shelfBooks.length+"冊";
   const gc=colorForProject(projectForGoal(g));
   const week=pr.next?("今週やる分: "+esc(pr.next.title))
     :(pr.total?"全段階が完了しています":"段階は詳細で追加できます");
@@ -2123,7 +2122,8 @@ function renderGoalSummaryCard(g){
     '</span><span>累計の学習 '+formatMinutes(t.total)+'</span></span>'+
     '<span class="progress" role="progressbar" aria-label="段階の進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pr.pct+
     '"><i style="width:'+pr.pct+'%"></i></span>'+
-    '<span class="goal-summary-week">'+week+'</span></button>';
+    '<span class="goal-summary-week">'+week+'</span>'+
+    '<span class="goal-summary-week">'+shelfLine+'</span></button>';
 }
 function goalDetailHtml(g){
   return '<div class="goal-back-row"><button type="button" class="act" data-goalback>← 戻る</button>'+
@@ -2163,7 +2163,7 @@ function renderGoalCard(g){
   const recCount=recordsForGoal(g.id).filter(r=>!((r.source==="booklog"||r.source==="barcode")&&r.minutes===0&&!r.memo)).length;
   return '<div class="card colored" style="'+colorStyle(gc)+'"><div class="goal-head"><span class="goal-dot"></span><h3>'+esc(g.title)+'</h3></div>'+
     roadmapHtml(g)+
-    '<div class="meta">'+esc(g.note||"")+'<br>週の目安: '+g.weekTarget+' '+esc(g.unit)+
+    '<div class="meta">'+esc(g.note||"")+'<br><b>本棚：いま読んでる '+readingCount+'冊／全'+books.length+'冊</b><br>週の目安: '+g.weekTarget+' '+esc(g.unit)+
     '／積み上がった量: <b>'+totalAmount+' '+esc(g.unit)+'</b></div>'+
     '<div class="study-summary">'+
       '<div class="study-stat"><b>'+formatMinutes(t.today)+'</b><span>今日の学習</span></div>'+
@@ -2214,7 +2214,7 @@ function booklogSearchUrl(r){
   return "https://booklog.jp/search?service_id=1&index=Books&keyword="+encodeURIComponent(kw||"");
 }
 
-/* ブクログの飛び先はワンタップで変えられる画面へ最短で。
+/* ブクログの飛び先は、変えられる画面へ最短で。
    登録済みの本は自分の本棚のその本のページ（users/{ID}/archives/{サービスID}/{アイテムID}）。
    未登録でISBNがある本は公式のISBN直行URL（redirect/isbn/{ISBN}）でその本のページへ。
    どちらも無ければタイトル検索。 */
@@ -2269,6 +2269,7 @@ function exportBooklogCsv(){
 function updateRecordTypeUI(){
   const type=$("#rType").value, isBook=type==="book", isSapuri=type==="workbook"||type==="lecture";
   $("#rBookFields").hidden=!isBook;
+  $("#rSapuriFields").hidden=!isSapuri;
   $("#rImageWrap").hidden=!isBook;
   $("#btnBarcodeFromRecord").hidden=!isBook;
   $("#rUnitFields").hidden=isBook;
@@ -2284,7 +2285,7 @@ function updateRecordTypeUI(){
   panel.innerHTML=isBook
     ?"<b>本はブクログ参照です。</b>記録するとブクログの登録画面へ自動で移動し、ブクログの本棚は次にアプリを開いた時に自動で入ります。"
     :isSapuri
-    ?"<b>"+(type==="workbook"?"問題集":"講義・動画")+"はスタディサプリ参照です。</b>名前と単元を手入力して、単元チェック・進捗率・学習時間を残してください。 "+
+    ?"<b>"+(type==="workbook"?"問題集":"講義・動画")+"はスタディサプリ参照です。</b>自動同期はできません（公開APIなし）。スタディサプリで見た進み具合を手動で合わせてください。記録するとスタディサプリが開きます（下のチェックでOFF可）。 "+
       '<a href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリを開く</a>'
     :"<b>その他の記録です。</b>タイトルと進み具合を自由に残せます。";
 }
@@ -2300,7 +2301,7 @@ function openRecordModal(prefill){
   $("#rAuthor").value=p.author||"";
   $("#rIsbn").value=p.isbn||"";
   $("#rBooklogPost").checked=!p.booklogUrl;
-  $("#rBooklogNote").textContent=p.booklogUrl?"この本はブクログと連携済みです。チェックすると、ブクログの自分の本のページ（ステータスを変えられる画面）を開きます。":"記録するとその本のブクログページが開きます。「本棚に登録」をワンタップで押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。";
+  $("#rBooklogNote").textContent=p.booklogUrl?"この本はブクログと連携済みです。チェックすると、ブクログの自分の本のページ（ステータスを変えられる画面）を開きます。":"記録するとその本のブクログページが開きます。「本棚に登録」を押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。";
   $("#rProgress").value=p.progress||"";
   $("#rPercent").value=p.progressPercent||"";
   $("#rAmount").value=p.amount||"";
@@ -2349,11 +2350,16 @@ function saveRecordFromModal(){
   log("勉強記録: "+title+(rec.minutes?"（"+formatMinutes(rec.minutes)+"）":""));
   save(); $("#recordModal").classList.remove("open"); $("#rawText").value="";
   const wantBooklog=$("#rBooklogPost").checked&&rec.type==="book";
-  if(wantBooklog){
+  const wantSapuri=$("#rSapuriOpen").checked&&(rec.type==="workbook"||rec.type==="lecture");
+  if(wantSapuri){
+    const win=window.open(STUDYSAPURI_URL,"_blank");
+    toast(win?"記録しました。開いたスタディサプリで進み具合を確認してください、先生"
+             :"記録しました。ポップアップが止められたので、ブラウザでスタディサプリを開いてください");
+  } else if(wantBooklog){
     if(rec.memo&&navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(rec.memo).catch(()=>{});
     const win=window.open(booklogRegisterUrl(rec),"_blank");
-    toast(win?"記録しました。開いたブクログでワンタップで登録・変更してください、先生"
+    toast(win?"記録しました。開いたブクログで登録・変更してください、先生"
              :"記録しました。ポップアップが止められたので、ブラウザでブクログを開いて登録してください");
   } else toast("記録しました、先生");
   openGoalDetail(rec.goalId);
@@ -2385,7 +2391,7 @@ document.addEventListener("click",e=>{
       guide:"",booklogKey:key,bookRecordId:r.id,bookGoalId:r.goalId,sortOrder:db.tasks.length,
       original:"ブクログの本棚からタスク化",created:isoDate(new Date())});
     log("本をタスク化: "+r.title); save();
-    toast("タスクにしました、先生。完了すると『"+r.title+"』は読み終わったに移ります"); render();
+    toast("タスクにしました、先生"); render();
   }
 });
 document.addEventListener("change",e=>{
@@ -2953,20 +2959,17 @@ function completeTask(id){
       if(m.actions.every(a=>doneTitles.has(a.title))){ m.done=true; milestoneAdvanced={g,m}; }
     }
   }
-  const finishedBook=finishBookForTask(t);
-  log("完了: "+t.title+(spawned?"（次回 "+fmt(spawned.due)+" を作成）":"")+(milestoneAdvanced?"／段階完了: "+milestoneAdvanced.m.title:"")
-    +(finishedBook?"／『"+finishedBook.title+"』を読み終わったへ":"")); save(); render();
+  const completedBook=bookForTask(t);
+  log("完了: "+t.title+(spawned?"（次回 "+fmt(spawned.due)+" を作成）":"")+(milestoneAdvanced?"／段階完了: "+milestoneAdvanced.m.title:"")); save(); render();
   const doneGoal=t.goalId?db.goals.find(g=>g.id===t.goalId):null;
-  toast(finishedBook?("完了です、先生。『"+finishedBook.title+"』を読み終わったに移しました")
-    :doneGoal?("完了です、先生。"+doneGoal.title+"は残り"+goalProgress(doneGoal).left+"段階です")
+  toast(doneGoal?("完了です、先生。"+doneGoal.title+"は残り"+goalProgress(doneGoal).left+"段階です")
     :"完了です、先生。お疲れさまでした",()=>{
     t.status=prev; t.completedAt="";
     if(spawned) db.tasks=db.tasks.filter(x=>x.id!==spawned.id);
     if(autoRecord) db.records=db.records.filter(x=>x.id!==autoRecord.id);
     if(milestoneAdvanced) milestoneAdvanced.m.done=false;
-    if(finishedBook) finishedBook.undo();
     save(); render();
-  },"done",finishedBook?{label:"ブクログで読了に変える",href:finishedBook.url}:null);
+  },"done",completedBook?{label:"ブクログで読み終わったに変える",href:completedBook.url}:null);
 }
 document.addEventListener("click",e=>{
   const sn=e.target.closest("[data-snooze]"), mv=e.target.closest("[data-move]"),
