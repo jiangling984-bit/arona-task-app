@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=87">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=87">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=88">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=88">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -831,6 +831,9 @@
   .stage[data-mood="furious"] .speech{border-color:#f3a3a3;box-shadow:0 10px 24px rgba(164,22,26,.35)}
   .stage[data-mood="scold"] .speech-name{background:linear-gradient(180deg,#c46a00,#9c5200)}
   .stage[data-mood="furious"] .speech-name{background:linear-gradient(180deg,#a4161a,#7f1013)}
+  .stage[data-mood="cheer"] .mood-badge{display:flex;background:linear-gradient(180deg,#f2b04c,#e06a7a);box-shadow:0 4px 10px rgba(200,110,60,.35)}
+  .stage[data-mood="cheer"] .speech{border-color:#f5c48a;box-shadow:0 10px 24px rgba(200,120,40,.28)}
+  .stage[data-mood="cheer"] .speech-name{background:linear-gradient(180deg,#d97b2f,#c4526a)}
   @keyframes aronaScold{0%,100%{transform:translateY(0) rotate(0deg)}18%{transform:translateY(-2px) rotate(-1.1deg)}
     36%{transform:translateY(0) rotate(.8deg)}54%{transform:translateY(-2px) rotate(-.5deg)}72%{transform:translateY(0) rotate(0deg)}}
   .stage[data-mood="night"] .arona,.stage[data-mood="rest"] .arona{animation-duration:5.2s}
@@ -1230,6 +1233,8 @@
     background:var(--btn-blue-soft);color:var(--btn-blue);font-weight:800;font-size:12.5px}
   .home-notice.angry{border-color:#e05252;background:#fff1f1}
   .home-notice.angry.furious{background:linear-gradient(180deg,#fde8e8,#f9d2d2);border-color:#d64545;color:#7f1013}
+  .home-notice.angry.cheer{background:linear-gradient(180deg,#fff4e0,#ffe6cf);border-color:#e8a34c;color:#7a4a00}
+  .home-notice.angry.cheer .hn-go{color:#c4526a}
   .home-notice.angry .hn-go{color:#c62828}
   .triage-count{color:var(--btn-blue);font-weight:800;font-size:13px;margin:0 0 6px}
   .triage-title{font-size:19px;font-weight:800;line-height:1.45;margin:4px 0 6px}
@@ -3527,7 +3532,7 @@ const ARONA_OUTFIT_MOOD={normal:"normal",pajama:"night",winter:"normal",yukata:"
 preloadAronaImages();
 let aronaOutfitMoodUntil=0;
 function outfitMood(now){ return ARONA_OUTFIT_MOOD[effectiveOutfit(now||new Date())]||"normal"; }
-const ARONA_MOOD_FACE={normal:"",joy:"joy",scold:"scold",furious:"furious",shy:"shy",night:"sleepy",rest:"sleepy"};
+const ARONA_MOOD_FACE={normal:"",joy:"joy",scold:"scold",furious:"furious",cheer:"scold",shy:"shy",night:"sleepy",rest:"sleepy"};
 const ARONA_EXPRESSION_LINES={
   normal:[
     "先生、今日も落ち着いて始めましょう。まずは下の1つだけです。",
@@ -3575,7 +3580,20 @@ function pickAronaLine(lines,now){
 /* ===== v85: 期限3時間前から怒る ===== */
 const ANGRY_WINDOW_MS=3*60*60*1000;
 const FURIOUS_WINDOW_MS=60*60*1000; /* v86: 期限1時間以内・超過は激怒（見下し罵倒） */
-function angryLevelOf(deadline,now){ return (deadline-(now||new Date()))<=FURIOUS_WINDOW_MS?"furious":"scold"; }
+function angryLevelOf(deadline,now){
+  const n=now||new Date();
+  const d0=new Date(deadline.getFullYear(),deadline.getMonth(),deadline.getDate());
+  const n0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  if(n0>d0) return "cheer"; /* v88: 翌日は罵倒一辺倒にせず、怒りながら励ます */
+  return (deadline-n)<=FURIOUS_WINDOW_MS?"furious":"scold";
+}
+const ANGRY_LEVEL_RANK={furious:0,scold:1,cheer:2};
+function cheerWhenText(deadline,now){
+  const n=now||new Date();
+  const d0=new Date(deadline.getFullYear(),deadline.getMonth(),deadline.getDate());
+  const n0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  return Math.round((n0-d0)/86400000)<=1?"昨日":"このところ";
+}
 function angryKey(deadline,level){ return deadline.toISOString()+"#"+level; }
 function angryKeyHas(field,deadline,level){ if(!field) return false; const keys=String(field).split(","); return keys.includes(angryKey(deadline,level))||(level==="scold"&&keys.includes(deadline.toISOString())); }
 function angryKeyAdd(field,deadline,level){ const keys=field?String(field).split(",").filter(Boolean):[]; const k=angryKey(deadline,level); if(!keys.includes(k)) keys.push(k); return keys.join(","); }
@@ -3589,9 +3607,9 @@ function taskDeadline(t){
 function angryTasks(now){
   const n=now||new Date();
   return db.tasks.filter(t=>t.status==="todo")
-    .map(t=>({t,deadline:taskDeadline(t)}))
+    .map(t=>{ const deadline=taskDeadline(t); return {t,deadline,level:deadline?angryLevelOf(deadline,n):null}; })
     .filter(x=>x.deadline&&(x.deadline-n)<=ANGRY_WINDOW_MS)
-    .sort((a,b)=>a.deadline-b.deadline);
+    .sort((a,b)=>(ANGRY_LEVEL_RANK[a.level]-ANGRY_LEVEL_RANK[b.level])||(a.deadline-b.deadline));
 }
 function angryRemainText(deadline,now){
   const diff=deadline-(now||new Date());
@@ -3609,31 +3627,47 @@ function angryRemainText(deadline,now){
 function angrySpeechHtml(list,now){
   const first=list[0], others=list.length-1;
   const title="「<b>"+esc(first.t.title)+"</b>」", remain=angryRemainText(first.deadline,now);
-  if(angryLevelOf(first.deadline,now)==="furious"){
+  const _lv=angryLevelOf(first.deadline,now);
+  if(_lv==="cheer"){
+    const when=cheerWhenText(first.deadline,now);
+    const lines=[
+      "は？ "+when+"やらなかったの？ ……まあいいや、今日こそはやりましょうね！ "+title+"、まず5分だけ。付き合うから。",
+      "まったく、"+when+"手つかずだったじゃん。……責めるのはここまで。今日こそはやりましょうね！ "+title+"、小さく始めよ。",
+      "ねえ先生、"+title+"残ってるよ。"+(when==="昨日"?"昨日できなかった分、":"")+"今日こそはやりましょうね！ 全部じゃなくていいから。",
+      "はあ……"+title+"、置いたままじゃん。……でも大丈夫、今日こそはやりましょうね！ 見てるから。"
+    ];
+    return pickAronaLine(lines,now)+(others>0?" ほかにも一緒に進めたいものが<b>"+others+"件</b>あるよ。":"");
+  }
+  if(_lv==="furious"){
     const lines=[
       "こんなに無能だとは思いませんでした。何もできないんですね、あなた。"+title+"は"+remain+"。見てるだけなら、秘書は要りませんよね。",
-      "はあ……まだやってないんですか。"+title+"は"+remain+"。期待した私が馬鹿でした。今すぐ手を動かしてください。",
-      "言い訳は聞きません。"+title+"、"+remain+"。できないなら、最初から引き受けないでください。",
-      "本当に情けないですね、あなたは。"+title+"は"+remain+"。これ以上、私をがっかりさせないでください。"
+      "はあ……まだやってないの？ "+title+"は"+remain+"。期待した私が馬鹿だった。今すぐ手動かして。",
+      "言い訳は聞かない。"+title+"、"+remain+"。できないなら最初から引き受けないでよ。",
+      "本当に情けないね、あなたは。"+title+"は"+remain+"。これ以上がっかりさせないで。"
     ];
-    return pickAronaLine(lines,now)+(others>0?" ほかにも<b>"+others+"件</b>放置してますよね。":"");
+    return pickAronaLine(lines,now)+(others>0?" ほかにも<b>"+others+"件</b>放置してるよね。":"");
   }
   const lines=[
-    "先生、こら。"+title+"は"+remain+"よ。まだ終わってません。さっさと片付けてください。",
-    "先生！ "+title+"、"+remain+"。後回しはもう許しません。今すぐ始めてください。",
-    "まったく、先生。"+title+"は"+remain+"。私が本気で怒る前に終わらせてくださいね。",
-    "先生、聞いてますか。"+title+"は"+remain+"よ。全部じゃなくていいので、まず手を付けてください。"
+    "先生、こら。"+title+"は"+remain+"よ。まだ終わってないじゃん。さっさと片付けよ。",
+    "先生！ "+title+"、"+remain+"。後回しはもうなし。今すぐ始めて。",
+    "まったく、先生。"+title+"は"+remain+"。私が本気で怒る前に終わらせてね。",
+    "先生、聞いてる？ "+title+"は"+remain+"よ。全部じゃなくていいから、まず手つけて。"
   ];
   return pickAronaLine(lines,now)+(others>0?" ほかにも期限が近いものが<b>"+others+"件</b>あります。":"");
 }
 function angryNoticeText(list,now){
   const first=list[0], others=list.length-1;
-  if(angryLevelOf(first.deadline,now)==="furious"){
-    return "こんなに無能だとは思いませんでした。何もできないんですね、あなた。「"+first.t.title+"」は"+angryRemainText(first.deadline,now)+"。今すぐ片付けてください。"
-      +(others>0?" ほかにも"+others+"件放置してますよね。":"");
+  const _lv=angryLevelOf(first.deadline,now);
+  if(_lv==="cheer"){
+    return "は？ "+cheerWhenText(first.deadline,now)+"やらなかったの？ ……まあいいや、今日こそはやりましょうね！「"+first.t.title+"」、まず5分だけ。付き合うから。"
+      +(others>0?" ほかにも一緒に進めたいものが"+others+"件あるよ。":"");
   }
-  return "先生、こら。「"+first.t.title+"」は"+angryRemainText(first.deadline,now)+"よ。まだ終わってません。今すぐ片付けてください。"
-    +(others>0?" ほかにも期限が近いものが"+others+"件あります。":"");
+  if(_lv==="furious"){
+    return "こんなに無能だとは思いませんでした。何もできないんですね、あなた。「"+first.t.title+"」は"+angryRemainText(first.deadline,now)+"。今すぐ片付けて。"
+      +(others>0?" ほかにも"+others+"件放置してるよね。":"");
+  }
+  return "先生、こら。「"+first.t.title+"」は"+angryRemainText(first.deadline,now)+"よ。まだ終わってないじゃん。今すぐ片付けよ。"
+    +(others>0?" ほかにも期限が近いものが"+others+"件あるよ。":"");
 }
 function aronaSpeech(now,todos,waits,rested,today){
   /* v79: 風船衣装は喜怒哀楽なし（通常顔のまま）。時間帯・完了・休み・頭タップ等でも表情を変えず、このセリフだけを言う */
@@ -3758,7 +3792,7 @@ function drawAronaSpeech(now,todos,waits,rested,today){
     const accRow=$("#accessoryRow"); if(accRow) accRow.hidden=!bpAllowed&&!(outfit.sockSrcWhite&&outfit.sockSrcBlack);
   }
   const badge=$("#moodBadge");
-  if(badge) badge.textContent=s.mood==="joy"?"♪":s.mood==="furious"?"!!":s.mood==="scold"?"!":s.mood==="shy"?"♥":(s.mood==="night"||s.mood==="rest")?"☾":"";
+  if(badge) badge.textContent=s.mood==="joy"?"♪":s.mood==="furious"?"!!":(s.mood==="scold"||s.mood==="cheer")?"!":s.mood==="shy"?"♥":(s.mood==="night"||s.mood==="rest")?"☾":"";
   $("#speech").innerHTML=s.html;
 }
 
@@ -4122,15 +4156,16 @@ function renderNotifyStatus(){
   if(btn) btn.textContent=(("Notification" in window)&&Notification.permission==="granted")?"通知は許可済みです":"通知を許可する";
 }
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
-async function showAngryNotification(body,tag){
-  const opts={body,tag,icon:"icons/icon-192.png?v=87",badge:"icons/icon-192.png?v=87",data:{url:"./"}};
+async function showAngryNotification(body,tag,title){
+  const _title=title||"アロナが怒ってます、先生";
+  const opts={body,tag,icon:"icons/icon-192.png?v=88",badge:"icons/icon-192.png?v=88",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
-      if(reg&&reg.showNotification){ await reg.showNotification("アロナが怒ってます、先生",opts); return true; }
+      if(reg&&reg.showNotification){ await reg.showNotification(_title,opts); return true; }
     }catch(_){}
   }
-  new Notification("アロナが怒ってます、先生",opts);
+  new Notification(_title,opts);
   return true;
 }
 async function checkAngryNotifications(now){
@@ -4143,9 +4178,10 @@ async function checkAngryNotifications(now){
   fresh.forEach(x=>{ x.t.angryNotifiedFor=angryKeyAdd(x.t.angryNotifiedFor,x.deadline,x.level); });
   save();
   try{
-    for(const level of ["furious","scold"]){
+    for(const level of ["furious","scold","cheer"]){
       const group=fresh.filter(x=>x.level===level);
-      if(group.length) await showAngryNotification(angryNoticeText(group,n),"arona-angry-"+group[0].t.id+"-"+group[0].deadline.getTime()+"-"+level);
+      if(group.length) await showAngryNotification(angryNoticeText(group,n),"arona-angry-"+group[0].t.id+"-"+group[0].deadline.getTime()+"-"+level,
+        level==="cheer"?"アロナが怒りながら励ましてます、先生":undefined);
     }
     return fresh.length;
   }catch(_){
@@ -4172,6 +4208,9 @@ async function scheduleAngryTriggerNotifications(now){
         if(fireAt<=n.getTime()) continue;
         wanted.set("arona-angry-"+t.id+"-"+deadline.getTime()+"-"+level,{t,deadline,fireAt,level});
       }
+      const cheerAt=new Date(deadline.getFullYear(),deadline.getMonth(),deadline.getDate()+1,0,0,0,0).getTime();
+      if(cheerAt>n.getTime())
+        wanted.set("arona-angry-"+t.id+"-"+deadline.getTime()+"-cheer",{t,deadline,fireAt:cheerAt,level:"cheer"});
     }
     if(reg.getNotifications){
       const existing=await reg.getNotifications({includeTriggered:true});
@@ -4182,9 +4221,9 @@ async function scheduleAngryTriggerNotifications(now){
     let scheduled=0;
     for(const [tag,x] of wanted){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
-      await reg.showNotification("アロナが怒ってます、先生",{
+      await reg.showNotification(x.level==="cheer"?"アロナが怒りながら励ましてます、先生":"アロナが怒ってます、先生",{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=87",badge:"icons/icon-192.png?v=87",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=88",badge:"icons/icon-192.png?v=88",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6659,7 +6698,7 @@ function renderHomeNotices(todos,waits){
   if(angry.length){
     const f=angry[0];
     const _lv=angryLevelOf(f.deadline,new Date());
-    html+='<button type="button" class="home-notice angry'+(_lv==="furious"?" furious":"")+'" data-angry-go><span class="hn-main">'+(_lv==="furious"?'こんなに無能だとは思いませんでした。何もできないんですね、あなた。「'+esc(f.t.title)+'」は'+angryRemainText(f.deadline,new Date())+'。':'先生、こら。「'+esc(f.t.title)+'」は'+angryRemainText(f.deadline,new Date())+'よ。まだ終わってません。')+(angry.length>1?'ほかにも期限が近いものが'+(angry.length-1)+'件あります。':'')+'</span><span class="hn-go">タスクを見る ›</span></button>';
+    html+='<button type="button" class="home-notice angry'+(_lv==="furious"?" furious":_lv==="cheer"?" cheer":"")+'" data-angry-go><span class="hn-main">'+(_lv==="cheer"?'は？ '+cheerWhenText(f.deadline,new Date())+'やらなかったの？ ……まあいいや、今日こそはやりましょうね！「'+esc(f.t.title)+'」、まず5分だけ。':_lv==="furious"?'こんなに無能だとは思いませんでした。何もできないんですね、あなた。「'+esc(f.t.title)+'」は'+angryRemainText(f.deadline,new Date())+'。':'先生、こら。「'+esc(f.t.title)+'」は'+angryRemainText(f.deadline,new Date())+'よ。まだ終わってないじゃん。')+(angry.length>1?'ほかにも'+(angry.length-1)+'件あるよ。':'')+'</span><span class="hn-go">タスクを見る ›</span></button>';
   }
   if(overdue.length) html+='<button type="button" class="home-notice" data-triage-open><span class="hn-main">期限を過ぎたタスクが'+overdue.length+'件あります。1件ずつ仕分けできます。</span><span class="hn-go">仕分けする ›</span></button>';
   if(checks.length) html+='<button type="button" class="home-notice" data-wait-check><span class="hn-main">確認する日になった待ちものが'+checks.length+'件あります（'+esc(checks[0].title)+(checks.length>1?' ほか':'')+'）。</span><span class="hn-go">待ちを見る ›</span></button>';
