@@ -3159,10 +3159,12 @@ function loadAronaImg(src){
   }
   return aronaImgCache.get(src);
 }
-function bakeAronaSync(base,headSrc,dx,expr){
+const ARONA_FACE_OFFSET={"atsugi:sockSrcBlack":[1,-3],"atsugi:sockSrcWhite":[1,0],"atsugi:src":[1,0],"cardigan:sockSrcBlack":[1,1],"cardigan:sockSrcWhite":[2,3],"cardigan:src":[1,1],"cardigan_black:sockSrcBlack":[1,0],"cardigan_black:sockSrcWhite":[1,-2],"cardigan_black:src":[1,0],"ghost:sockSrcBlack":[21,-2],"ghost:sockSrcWhite":[21,0],"ghost:src":[21,0],"idol:src":[-1,-2],"idol2:sockSrcBlack":[0,0],"idol2:sockSrcWhite":[0,-2],"idol2:src":[0,-2],"normal:bp":[0,0],"normal:bpBlack":[0,1],"normal:bpWhite":[0,0],"normal:sockSrcBlack":[0,1],"normal:sockSrcWhite":[0,0],"normal:src":[0,0],"pajama:src":[1,1],"parka:src":[-11,-2],"raincoat:src":[0,0],"santa:src":[0,0],"shorts:bp":[1,-2],"shorts:bpBlack":[1,1],"shorts:bpWhite":[1,-2],"shorts:sockSrcBlack":[1,-2],"shorts:sockSrcWhite":[1,-1],"shorts:src":[1,-2],"shorts_black:bp":[1,-2],"shorts_black:bpBlack":[1,1],"shorts_black:bpWhite":[1,-2],"shorts_black:sockSrcBlack":[1,0],"shorts_black:sockSrcWhite":[1,1],"shorts_black:src":[1,0],"summer:sockSrcBlack":[0,-3],"summer:sockSrcWhite":[1,1],"summer:src":[1,1],"tanktop:bp":[0,0],"tanktop:bpBlack":[1,-1],"tanktop:bpWhite":[0,0],"tanktop:sockSrcBlack":[2,-2],"tanktop:sockSrcWhite":[1,0],"tanktop:src":[2,-2],"tanktop_black:bp":[1,2],"tanktop_black:bpBlack":[1,1],"tanktop_black:bpWhite":[1,2],"tanktop_black:sockSrcBlack":[1,0],"tanktop_black:sockSrcWhite":[2,2],"tanktop_black:src":[1,0],"winter:sockSrcBlack":[-1,-3],"winter:sockSrcWhite":[0,0],"winter:src":[-1,-3],"yukata:src":[1,0]};
+function bakeAronaSync(base,headSrc,offset,expr){
+  const dx=offset[0], dy=offset[1];
   /* v67: 衣装ごとに顔位置を計測しパーツをずらす（ghost+17/parka-11）。頭全体の差し替えを廃止。元の頭・顎・首・髪はそのままに、
      目・眉・口のパーツだけを色合わせして重ねる（顎・首の二重なし） */
-  const key=base.length+":"+base.slice(-24)+"|"+headSrc.length+":"+headSrc.slice(-24)+"|"+dx+"|"+expr;
+  const key=base.length+":"+base.slice(-24)+"|"+headSrc.length+":"+headSrc.slice(-24)+"|"+dx+","+dy+"|"+expr;
   if(aronaBakeCache.has(key)) return {key,url:aronaBakeCache.get(key)};
   const b=loadAronaImg(base), h=loadAronaImg(headSrc);
   if(!b.ready||!h.ready||!b.img.naturalWidth||!h.img.naturalWidth) return {key,url:null,promise:Promise.all([b.promise,h.promise])};
@@ -3182,13 +3184,13 @@ function bakeAronaSync(base,headSrc,dx,expr){
     const pm=[0,0,0],bm=[0,0,0]; let n=0;
     for(let yy=0;yy<hh;yy++)for(let px=0;px<w;px++){
       const {r}=alphaAt(px,yy); if(r<=0.78||r>=0.98) continue;
-      const pi=(py+yy)*pc.width*4+px*4, bi=((by0+yy)*480+(bx0+dx+px))*4;
+      const pi=(py+yy)*pc.width*4+px*4, bi=((by0+dy+yy)*480+(bx0+dx+px))*4;
       for(let ch=0;ch<3;ch++){pm[ch]+=pd[pi+ch];bm[ch]+=d[bi+ch];} n++;
     }
     const off=[0,1,2].map(ch=>n?bm[ch]/n-pm[ch]/n:0);
     for(let yy=0;yy<hh;yy++)for(let px=0;px<w;px++){
       const {a}=alphaAt(px,yy); if(a<=0) continue;
-      const pi=(py+yy)*pc.width*4+px*4, bi=((by0+yy)*480+(bx0+dx+px))*4;
+      const pi=(py+yy)*pc.width*4+px*4, bi=((by0+dy+yy)*480+(bx0+dx+px))*4;
       for(let ch=0;ch<3;ch++){
         const pv=Math.max(0,Math.min(255,pd[pi+ch]+off[ch]));
         d[bi+ch]=d[bi+ch]*(1-a)+pv*a;
@@ -3198,10 +3200,10 @@ function bakeAronaSync(base,headSrc,dx,expr){
   }
   if(expr==="shy"){
     for(const cx of [208+dx,272+dx]){
-      for(let yy=140;yy<192;yy++)for(let px=cx-34;px<cx+34;px++){
+      for(let yy=140+dy;yy<192+dy;yy++)for(let px=cx-34;px<cx+34;px++){
         const bi=(yy*480+px)*4;
         if(!(d[bi]>175&&d[bi]>d[bi+2]+8)) continue;
-        const r=Math.sqrt(((px-cx)/27)**2+((yy-164)/14)**2);
+        const r=Math.sqrt(((px-cx)/27)**2+((yy-(164+dy))/14)**2);
         const a=Math.max(0,Math.min(1,(1-r)/0.5))*0.42;
         if(a<=0) continue;
         d[bi]=d[bi]*(1-a)+255*a; d[bi+1]=d[bi+1]*(1-a)+150*a; d[bi+2]=d[bi+2]*(1-a)+165*a;
@@ -3422,14 +3424,16 @@ function drawAronaSpeech(now,todos,waits,rested,today){
     const expr=ARONA_MOOD_FACE[s.mood];
     if(base&&expr){
       const headSrc=ARONA_HEADS[(outfitKey==="santa"?outfitKey+"_":"")+expr];
-      const baked=headSrc?bakeAronaSync(base,headSrc,({ghost:17,parka:-11}[outfitKey]||0),expr):null;
+      const variantKey=showBp?(bpSrc?(sockColor==="white"?"bpWhite":"bpBlack"):"bp"):(sockSrc?(sockColor==="white"?"sockSrcWhite":"sockSrcBlack"):"src");
+      const faceOffset=ARONA_FACE_OFFSET[outfitKey+":"+variantKey]||ARONA_FACE_OFFSET[outfitKey+":src"]||[0,0];
+      const baked=headSrc?bakeAronaSync(base,headSrc,faceOffset,expr):null;
       if(baked&&baked.url){
         if(faceImg.dataset.bakeKey!==baked.key){ faceImg.dataset.bakeKey=baked.key; faceImg.setAttribute("src",baked.url); }
       }else if(baked){
         /* 読み込み前は前の表示のまま待ち、焼き上がった状態で一度だけ差し替える */
         if(faceImg.dataset.bakeKey!==baked.key){
           faceImg.dataset.bakeKey=baked.key;
-          baked.promise.then(()=>{ if(faceImg.dataset.bakeKey===baked.key){ const r=bakeAronaSync(base,headSrc,({ghost:17,parka:-11}[outfitKey]||0),expr); if(r.url) faceImg.setAttribute("src",r.url); } });
+          baked.promise.then(()=>{ if(faceImg.dataset.bakeKey===baked.key){ const r=bakeAronaSync(base,headSrc,faceOffset,expr); if(r.url) faceImg.setAttribute("src",r.url); } });
         }
       }else if(faceImg.getAttribute("src")!==base){ faceImg.dataset.bakeKey=""; faceImg.setAttribute("src",base); }
     }else if(base){
