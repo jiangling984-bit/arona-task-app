@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=88">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=88">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=89">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=89">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3634,7 +3634,9 @@ function angrySpeechHtml(list,now){
       "は？ "+when+"やらなかったの？ ……まあいいや、今日こそはやりましょうね！ "+title+"、まず5分だけ。付き合うから。",
       "まったく、"+when+"手つかずだったじゃん。……責めるのはここまで。今日こそはやりましょうね！ "+title+"、小さく始めよ。",
       "ねえ先生、"+title+"残ってるよ。"+(when==="昨日"?"昨日できなかった分、":"")+"今日こそはやりましょうね！ 全部じゃなくていいから。",
-      "はあ……"+title+"、置いたままじゃん。……でも大丈夫、今日こそはやりましょうね！ 見てるから。"
+      "はあ……"+title+"、置いたままじゃん。……でも大丈夫、今日こそはやりましょうね！ 見てるから。",
+      "別に私には何の問題もないですけど、自分が言ったことくらい守りましょうよ……"+title+"、"+(when==="昨日"?"昨日から":"ずっと")+"残ってます。今日こそはやりましょうね！ まず5分だけ。",
+      "はあ……"+title+"、"+when+"やらなかったんですね。別に困るのは私じゃないですけど……今日こそはやりましょうね！ 自分が言ったことくらい守りましょうよ。"
     ];
     return pickAronaLine(lines,now)+(others>0?" ほかにも一緒に進めたいものが<b>"+others+"件</b>あるよ。":"");
   }
@@ -3643,7 +3645,10 @@ function angrySpeechHtml(list,now){
       "こんなに無能だとは思いませんでした。何もできないんですね、あなた。"+title+"は"+remain+"。見てるだけなら、秘書は要りませんよね。",
       "はあ……まだやってないの？ "+title+"は"+remain+"。期待した私が馬鹿だった。今すぐ手動かして。",
       "言い訳は聞かない。"+title+"、"+remain+"。できないなら最初から引き受けないでよ。",
-      "本当に情けないね、あなたは。"+title+"は"+remain+"。これ以上がっかりさせないで。"
+      "本当に情けないね、あなたは。"+title+"は"+remain+"。これ以上がっかりさせないで。",
+      "別に先生がやらなくたって私には何の問題もないですが、自分が言ったことくらい守りましょうよ……"+title+"は"+remain+"。……本当に、呆れますね。",
+      "はあ……"+title+"は"+remain+"。別に私が困るわけではありませんが、約束くらい守れませんか？ 先生でしょう。",
+      "ふうん、まだやらないんだ。"+title+"は"+remain+"よ。私には何の問題もないけど、自分が言ったことくらい守りなよ……情けない。"
     ];
     return pickAronaLine(lines,now)+(others>0?" ほかにも<b>"+others+"件</b>放置してるよね。":"");
   }
@@ -3651,23 +3656,44 @@ function angrySpeechHtml(list,now){
     "先生、こら。"+title+"は"+remain+"よ。まだ終わってないじゃん。さっさと片付けよ。",
     "先生！ "+title+"、"+remain+"。後回しはもうなし。今すぐ始めて。",
     "まったく、先生。"+title+"は"+remain+"。私が本気で怒る前に終わらせてね。",
-    "先生、聞いてる？ "+title+"は"+remain+"よ。全部じゃなくていいから、まず手つけて。"
+    "先生、聞いてる？ "+title+"は"+remain+"よ。全部じゃなくていいから、まず手つけて。",
+    "別に私には何の問題もないですけど、先生。"+title+"は"+remain+"。自分が言ったことくらい、守りましょうよ……。",
+    "はあ……"+title+"、"+remain+"。困るのは先生のほうですよ？ 呆れられる前に始めましょう。"
   ];
   return pickAronaLine(lines,now)+(others>0?" ほかにも期限が近いものが<b>"+others+"件</b>あります。":"");
 }
 function angryNoticeText(list,now){
   const first=list[0], others=list.length-1;
   const _lv=angryLevelOf(first.deadline,now);
+  const title="「"+first.t.title+"」", remain=angryRemainText(first.deadline,now);
   if(_lv==="cheer"){
-    return "は？ "+cheerWhenText(first.deadline,now)+"やらなかったの？ ……まあいいや、今日こそはやりましょうね！「"+first.t.title+"」、まず5分だけ。付き合うから。"
-      +(others>0?" ほかにも一緒に進めたいものが"+others+"件あるよ。":"");
+    const when=cheerWhenText(first.deadline,now);
+    const lines=[
+      "は？ "+when+"やらなかったの？ ……まあいいや、今日こそはやりましょうね！"+title+"、まず5分だけ。付き合うから。",
+      "別に私には何の問題もないですけど、自分が言ったことくらい守りましょうよ……"+title+"、今日こそはやりましょうね！ まず5分だけ。",
+      "はあ……"+title+"、"+when+"やらなかったんですね。別に困るのは私じゃないですけど……今日こそはやりましょうね！"
+    ];
+    return pickAronaLine(lines,now)+(others>0?" ほかにも一緒に進めたいものが"+others+"件あるよ。":"");
   }
   if(_lv==="furious"){
-    return "こんなに無能だとは思いませんでした。何もできないんですね、あなた。「"+first.t.title+"」は"+angryRemainText(first.deadline,now)+"。今すぐ片付けて。"
-      +(others>0?" ほかにも"+others+"件放置してるよね。":"");
+    const lines=[
+      "別に先生がやらなくたって私には何の問題もないですが、自分が言ったことくらい守りましょうよ……"+title+"は"+remain+"。……本当に、呆れますね。",
+      "こんなに無能だとは思いませんでした。何もできないんですね、あなた。"+title+"は"+remain+"。今すぐ片付けて。",
+      "はあ……"+title+"は"+remain+"。別に私が困るわけではありませんが、約束くらい守れませんか？ 先生でしょう。"
+    ];
+    return pickAronaLine(lines,now)+(others>0?" ほかにも"+others+"件放置してるよね。":"");
   }
-  return "先生、こら。「"+first.t.title+"」は"+angryRemainText(first.deadline,now)+"よ。まだ終わってないじゃん。今すぐ片付けよ。"
-    +(others>0?" ほかにも期限が近いものが"+others+"件あるよ。":"");
+  const lines=[
+    "先生、こら。"+title+"は"+remain+"よ。まだ終わってないじゃん。今すぐ片付けよ。",
+    "別に私には何の問題もないですけど、先生。"+title+"は"+remain+"。自分が言ったことくらい、守りましょうよ……。",
+    "はあ……"+title+"、"+remain+"。困るのは先生のほうですよ？ 呆れられる前に始めましょう。"
+  ];
+  return pickAronaLine(lines,now)+(others>0?" ほかにも期限が近いものが"+others+"件あるよ。":"");
+}
+function angryNotificationTitle(level){
+  if(level==="cheer") return "アロナが怒りながら励ましてます、先生";
+  if(level==="furious") return "アロナが呆れてます、先生";
+  return "アロナが怒ってます、先生";
 }
 function aronaSpeech(now,todos,waits,rested,today){
   /* v79: 風船衣装は喜怒哀楽なし（通常顔のまま）。時間帯・完了・休み・頭タップ等でも表情を変えず、このセリフだけを言う */
@@ -4158,7 +4184,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"アロナが怒ってます、先生";
-  const opts={body,tag,icon:"icons/icon-192.png?v=88",badge:"icons/icon-192.png?v=88",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=89",badge:"icons/icon-192.png?v=89",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -4181,7 +4207,7 @@ async function checkAngryNotifications(now){
     for(const level of ["furious","scold","cheer"]){
       const group=fresh.filter(x=>x.level===level);
       if(group.length) await showAngryNotification(angryNoticeText(group,n),"arona-angry-"+group[0].t.id+"-"+group[0].deadline.getTime()+"-"+level,
-        level==="cheer"?"アロナが怒りながら励ましてます、先生":undefined);
+        angryNotificationTitle(level));
     }
     return fresh.length;
   }catch(_){
@@ -4221,9 +4247,9 @@ async function scheduleAngryTriggerNotifications(now){
     let scheduled=0;
     for(const [tag,x] of wanted){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
-      await reg.showNotification(x.level==="cheer"?"アロナが怒りながら励ましてます、先生":"アロナが怒ってます、先生",{
+      await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=88",badge:"icons/icon-192.png?v=88",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=89",badge:"icons/icon-192.png?v=89",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6698,7 +6724,7 @@ function renderHomeNotices(todos,waits){
   if(angry.length){
     const f=angry[0];
     const _lv=angryLevelOf(f.deadline,new Date());
-    html+='<button type="button" class="home-notice angry'+(_lv==="furious"?" furious":_lv==="cheer"?" cheer":"")+'" data-angry-go><span class="hn-main">'+(_lv==="cheer"?'は？ '+cheerWhenText(f.deadline,new Date())+'やらなかったの？ ……まあいいや、今日こそはやりましょうね！「'+esc(f.t.title)+'」、まず5分だけ。':_lv==="furious"?'こんなに無能だとは思いませんでした。何もできないんですね、あなた。「'+esc(f.t.title)+'」は'+angryRemainText(f.deadline,new Date())+'。':'先生、こら。「'+esc(f.t.title)+'」は'+angryRemainText(f.deadline,new Date())+'よ。まだ終わってないじゃん。')+(angry.length>1?'ほかにも'+(angry.length-1)+'件あるよ。':'')+'</span><span class="hn-go">タスクを見る ›</span></button>';
+    html+='<button type="button" class="home-notice angry'+(_lv==="furious"?" furious":_lv==="cheer"?" cheer":"")+'" data-angry-go><span class="hn-main">'+esc(angryNoticeText(angry,new Date()))+'</span><span class="hn-go">タスクを見る ›</span></button>';
   }
   if(overdue.length) html+='<button type="button" class="home-notice" data-triage-open><span class="hn-main">期限を過ぎたタスクが'+overdue.length+'件あります。1件ずつ仕分けできます。</span><span class="hn-go">仕分けする ›</span></button>';
   if(checks.length) html+='<button type="button" class="home-notice" data-wait-check><span class="hn-main">確認する日になった待ちものが'+checks.length+'件あります（'+esc(checks[0].title)+(checks.length>1?' ほか':'')+'）。</span><span class="hn-go">待ちを見る ›</span></button>';
