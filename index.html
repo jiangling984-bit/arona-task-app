@@ -734,6 +734,12 @@
   .toast.done button{flex:none;margin-left:auto;background:#e7f4fd;color:#075f96;
     min-height:44px;padding:8px 14px;border-radius:999px;font-weight:800}
   .toast.done button:active{transform:scale(.97)}
+  .toast-actions{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  .toast-actions button{margin-left:0}
+  .toast.done a.toast-action{display:flex;align-items:center;justify-content:center;text-align:center;
+    background:#075f96;color:#fff;text-decoration:none;min-height:44px;padding:8px 14px;
+    border-radius:999px;font-weight:800;font-size:13px;line-height:1.3}
+  .toast.done a.toast-action:active{transform:scale(.97)}
   @media (prefers-reduced-motion: reduce){
     .toast,.toast.done{transition:none;transform:translate(-50%,0)}
   }
@@ -1510,16 +1516,19 @@ function save(){
 }
 function log(text){ db.history.unshift({at:new Date().toISOString(),text}); db.history=db.history.slice(0,100); }
 let toastTimer=null;
-function toast(msg,undoFn,variant){
+function toast(msg,undoFn,variant,action){
   const t=$("#toast");
   t.classList.toggle("done",variant==="done");
-  const undo=undoFn?' <button id="toastUndo">元に戻す</button>':"";
+  const undo=undoFn?'<button id="toastUndo">元に戻す</button>':"";
+  const act=(action&&/^https?:\/\//i.test(action.href||""))
+    ? '<a class="toast-action" href="'+esc(action.href)+'" target="_blank" rel="noopener noreferrer">'+esc(action.label||"開く")+'</a>' : "";
+  const actions=(act||undo)?'<span class="toast-actions">'+act+undo+'</span>':"";
   t.innerHTML=variant==="done"
     ? '<span class="toast-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>'
-      +'<span class="toast-body"><span class="toast-name">アロナ</span><span class="toast-msg">'+esc(msg)+'</span></span>'+undo
-    : esc(msg)+undo;
+      +'<span class="toast-body"><span class="toast-name">アロナ</span><span class="toast-msg">'+esc(msg)+'</span></span>'+actions
+    : esc(msg)+actions;
   t.classList.add("show"); clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove("show"),undoFn?6000:2200);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),act?12000:(undoFn?6000:2200));
   if(undoFn) $("#toastUndo").onclick=()=>{ t.classList.remove("show"); undoFn(); };
 }
 
@@ -1809,6 +1818,7 @@ function normalizeRecord(r){
     booklogUrl:/^https?:\/\//i.test(String(r.booklogUrl||""))?String(r.booklogUrl):"", category:String(r.category||""), tags:String(r.tags||""),
     registeredDate:/^\d{4}-\d{2}-\d{2}$/.test(r.registeredDate||"")?r.registeredDate:"",
     finishedDate:/^\d{4}-\d{2}-\d{2}$/.test(r.finishedDate||"")?r.finishedDate:"",
+    finishedLocallyAt:/^\d{4}-\d{2}-\d{2}$/.test(r.finishedLocallyAt||"")?r.finishedLocallyAt:"",
     createdAt:r.createdAt||new Date().toISOString(), updatedAt:r.updatedAt||""
   };
 }
@@ -1889,6 +1899,32 @@ function coverColor(title){
 }
 function bookTaskFor(m){
   return db.tasks.find(t=>t.booklogKey===m.key&&t.status!=="archived");
+}
+/* 本棚の本から作ったタスク（booklogKeyで紐付け）を完了したら、その本を読み終わったへ移す。
+   ブクログ側は書き込みAPIがないため、完了ポップからその本のブクログページへ誘導する。
+   finishedLocallyAtが付いた本は、ブクログ側で読了に変えるまで自動取り込みで戻さない。 */
+function bookRecordsForTask(t){
+  if(!t||!t.booklogKey) return [];
+  return db.records.filter(r=>r.type==="book"&&materialKey(r)===t.booklogKey);
+}
+function finishBookForTask(t){
+  const recs=bookRecordsForTask(t);
+  if(!recs.length) return null;
+  const today=isoDate(new Date());
+  const prev=recs.map(r=>({r,status:r.status,finishedDate:r.finishedDate,
+    finishedLocallyAt:r.finishedLocallyAt||"",progressPercent:r.progressPercent,updatedAt:r.updatedAt}));
+  for(const r of recs){
+    r.status="done";
+    if(!r.finishedDate) r.finishedDate=today;
+    r.finishedLocallyAt=today;
+    r.progressPercent=100;
+    r.updatedAt=new Date().toISOString();
+  }
+  const main=recs.find(r=>r.booklogUrl)||recs[0];
+  return {title:main.title,url:main.booklogUrl||booklogSearchUrl(main),
+    undo(){ for(const p of prev){ p.r.status=p.status; p.r.finishedDate=p.finishedDate;
+      p.r.finishedLocallyAt=p.finishedLocallyAt; p.r.progressPercent=p.progressPercent;
+      p.r.updatedAt=p.updatedAt; } }};
 }
 const STUDYSAPURI_URL="https://studysapuri.jp/";
 /* 本棚のブクログ表記は一番上に1つだけ。リンク先は「いま読んでる」本棚（status=2）。ID未設定ならトップ */
@@ -2193,6 +2229,7 @@ function saveRecordFromModal(){
     author:$("#rAuthor").value.trim(), isbn:$("#rIsbn").value.replace(/[^0-9Xx]/g,"").toUpperCase(),
     original:$("#rOriginal").textContent, updatedAt:new Date().toISOString()
   }));
+  if(rec.status!=="done") rec.finishedLocallyAt="";
   if(old) db.records[db.records.indexOf(old)]=rec; else db.records.push(rec);
   log("勉強記録: "+title+(rec.minutes?"（"+formatMinutes(rec.minutes)+"）":""));
   save(); $("#recordModal").classList.remove("open"); $("#rawText").value="";
@@ -2230,9 +2267,10 @@ document.addEventListener("click",e=>{
       due:"",project:projectForGoal(g),priority:"normal",status:"todo",mode:"online",
       tags:["読書"],repeat:"",estimate:15,subtasks:[],remindAt:"",
       links:r.booklogUrl?[{url:r.booklogUrl,label:"ブクログの本へ"}]:[],
-      guide:"",booklogKey:key,sortOrder:db.tasks.length,
+      guide:"",booklogKey:key,bookRecordId:r.id,bookGoalId:r.goalId,sortOrder:db.tasks.length,
       original:"ブクログの本棚からタスク化",created:isoDate(new Date())});
-    log("本をタスク化: "+r.title); save(); toast("タスクにしました、先生"); render();
+    log("本をタスク化: "+r.title); save();
+    toast("タスクにしました、先生。完了すると『"+r.title+"』は読み終わったに移ります"); render();
   }
 });
 document.addEventListener("change",e=>{
@@ -2345,7 +2383,11 @@ function importBooklogItems(items,goalId,sourceLabel){
       if(item.booklogServiceId) existing.booklogServiceId=item.booklogServiceId;
       if(item.booklogItemId) existing.booklogItemId=item.booklogItemId;
       if(item.isbn) existing.isbn=item.isbn;
-      if(item.status) existing.status=item.status;
+      if(item.status){
+        /* アプリ側で読了にした本は、ブクログ側で読了に変えるまで取り込みで戻さない */
+        if(existing.finishedLocallyAt&&item.status!=="done") existing.status="done";
+        else{ existing.status=item.status; if(item.status==="done") existing.finishedLocallyAt=""; }
+      }
       if(item.rating) existing.rating=item.rating;
       if(item.memo) existing.memo=item.memo;
       if(item.category) existing.category=item.category;
@@ -2765,7 +2807,7 @@ function completeTask(id){
   if(t.repeat){
     let nd=nextDue(t.due||isoDate(new Date()),t.repeat);
     while(diffDays(nd)<=0) nd=nextDue(nd,t.repeat);
-    spawned={...t,id:uid(),status:"todo",due:nd,icsUid:"",notified:false,
+    spawned={...t,id:uid(),status:"todo",due:nd,icsUid:"",notified:false,booklogKey:"",bookRecordId:"",bookGoalId:"",
       completedAt:"",remindAt:"",sortOrder:db.tasks.length,
       links:normalizeLinks(t.links),subtasks:(t.subtasks||[]).map(st=>({title:st.title,done:false}))};
     db.tasks.push(spawned);
@@ -2788,16 +2830,20 @@ function completeTask(id){
       if(m.actions.every(a=>doneTitles.has(a.title))){ m.done=true; milestoneAdvanced={g,m}; }
     }
   }
-  log("完了: "+t.title+(spawned?"（次回 "+fmt(spawned.due)+" を作成）":"")+(milestoneAdvanced?"／段階完了: "+milestoneAdvanced.m.title:"")); save(); render();
+  const finishedBook=finishBookForTask(t);
+  log("完了: "+t.title+(spawned?"（次回 "+fmt(spawned.due)+" を作成）":"")+(milestoneAdvanced?"／段階完了: "+milestoneAdvanced.m.title:"")
+    +(finishedBook?"／『"+finishedBook.title+"』を読み終わったへ":"")); save(); render();
   const doneGoal=t.goalId?db.goals.find(g=>g.id===t.goalId):null;
-  toast(doneGoal?("完了です、先生。"+doneGoal.title+"は残り"+goalProgress(doneGoal).left+"段階です")
+  toast(finishedBook?("完了です、先生。『"+finishedBook.title+"』を読み終わったに移しました")
+    :doneGoal?("完了です、先生。"+doneGoal.title+"は残り"+goalProgress(doneGoal).left+"段階です")
     :"完了です、先生。お疲れさまでした",()=>{
     t.status=prev; t.completedAt="";
     if(spawned) db.tasks=db.tasks.filter(x=>x.id!==spawned.id);
     if(autoRecord) db.records=db.records.filter(x=>x.id!==autoRecord.id);
     if(milestoneAdvanced) milestoneAdvanced.m.done=false;
+    if(finishedBook) finishedBook.undo();
     save(); render();
-  },"done");
+  },"done",finishedBook?{label:"ブクログでも読み終わったに変える",href:finishedBook.url}:null);
 }
 document.addEventListener("click",e=>{
   const sn=e.target.closest("[data-snooze]"), mv=e.target.closest("[data-move]"),
