@@ -732,6 +732,22 @@
   .update-banner button.later{background:#e7f4fd;color:#075f96}
   .update-banner button:active{transform:scale(.97)}
   @media (prefers-reduced-motion: reduce){ .update-banner button:active{transform:none} }
+
+  /* 目標: 一覧（要約カード）→詳細の2段構成 */
+  button.goal-summary{display:block;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    padding:15px 16px 13px;transition:transform .12s var(--ease-out,ease)}
+  button.goal-summary:active{transform:scale(.99)}
+  .goal-summary-top{display:flex;align-items:center;gap:9px}
+  .goal-summary-title{flex:1;min-width:0;font-size:16.5px;line-height:1.45;color:var(--navy);font-weight:800;overflow-wrap:anywhere}
+  .goal-chevron{flex:none;font-size:22px;font-weight:800;color:var(--pc-deep,#4a657c);line-height:1}
+  .goal-summary-progress{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin-top:8px;font-size:13px;font-weight:800;color:var(--muted)}
+  .goal-summary .progress{display:block;margin:8px 0 7px}
+  .goal-summary-week{display:block;font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+  .goal-back-row{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
+  .goal-back-row .act{min-height:48px}
+  .goal-back-row .goal-back-title{font-size:15px;font-weight:800;color:var(--navy);min-width:0;overflow-wrap:anywhere}
+  @media (prefers-reduced-motion: reduce){ button.goal-summary{transition:none} button.goal-summary:active{transform:none} }
 </style>
 </head>
 <body>
@@ -821,7 +837,7 @@
     </div>
   </section>
   <section class="screen" id="screen-waits"><h2>待ち状態</h2><p class="hint">届いたら・返事が来たら進むものです。先生が今やることはありません。</p><div id="waitList"></div></section>
-  <section class="screen" id="screen-goals"><h2>目標・勉強記録</h2><p class="hint">読んだ本、やった問題集、講義と勉強時間を目標ごとに積み上げます。やっていない日は強調しません。</p><div id="goalTodaySummary"></div><div id="goalList"></div></section>
+  <section class="screen" id="screen-goals"><div id="goalListView"><h2>目標・勉強記録</h2><p class="hint">目標を選ぶと、道のり・勉強記録・本棚などの詳細が開きます。やっていない日は強調しません。</p><div id="goalTodaySummary"></div><div id="goalList"></div></div><div id="goalDetailView" hidden></div></section>
 
   <section class="screen" id="screen-records">
     <h2>記録・データ</h2>
@@ -857,7 +873,7 @@
       </div>
     </div>
 
-    <div class="card"><h3>ブクログ連携</h3>
+    <div class="card" id="booklogCard"><h3>ブクログ連携</h3>
       <p class="meta">公開本棚を直接取り込めます。APIではタイトル・表紙・個別ページと読書状況を取り込み、評価・レビュー・読了日はブクログ形式CSVで補完します。同じ本は重複して増えません。</p>
       <label>ブクログのユーザーID</label>
       <input type="text" id="booklogUserId" value="" autocomplete="off" placeholder="ブクログのユーザーID">
@@ -1915,6 +1931,42 @@ function goalBarsHtml(goalId){
     '<div class="stats-bar '+(i===6?"today":"")+'"><span>'+(perDay[i]?formatMinutes(perDay[i]):"")+
     '</span><i style="height:'+Math.max(4,perDay[i]/max*62)+'px"></i><span>'+"日月火水木金土"[d.getDay()]+"</span></div>").join("")+"</div>";
 }
+/* 目標画面: 一覧（要約カード）→詳細。選択状態は画面内だけに持ち、データ形式は変えない */
+let selectedGoalId="";
+function openGoalDetail(id){ selectedGoalId=id||""; go("goals"); }
+function closeGoalDetail(){ selectedGoalId=""; render(); window.scrollTo(0,0); }
+function renderGoalSummaryCard(g){
+  const t=studyTotals(g.id), pr=goalProgress(g);
+  const gc=colorForProject(projectForGoal(g));
+  const week=pr.next?("今週やる分: "+esc(pr.next.title))
+    :(pr.total?"全段階が完了しています":"段階は詳細で追加できます");
+  return '<button type="button" class="card colored goal-summary" style="'+colorStyle(gc)+
+    '" data-goalopen="'+esc(g.id)+'" aria-label="'+esc(g.title)+'の詳細を開く">'+
+    '<span class="goal-summary-top"><span class="goal-dot"></span>'+
+    '<span class="goal-summary-title">'+esc(g.title)+'</span>'+
+    '<span class="goal-chevron" aria-hidden="true">›</span></span>'+
+    '<span class="goal-summary-progress"><span>'+
+    (pr.total?pr.done+"/"+pr.total+"段階（"+pr.pct+"%）":"段階はまだありません")+
+    '</span><span>累計の学習 '+formatMinutes(t.total)+'</span></span>'+
+    '<span class="progress" role="progressbar" aria-label="段階の進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pr.pct+
+    '"><i style="width:'+pr.pct+'%"></i></span>'+
+    '<span class="goal-summary-week">'+week+'</span></button>';
+}
+function goalDetailHtml(g){
+  return '<div class="goal-back-row"><button type="button" class="act" data-goalback>← 目標一覧へ戻る</button>'+
+    '<span class="goal-back-title">'+esc(g.title)+'</span></div>'+renderGoalCard(g);
+}
+document.addEventListener("click",e=>{
+  const open=e.target.closest("[data-goalopen]");
+  if(open){ openGoalDetail(open.dataset.goalopen); return; }
+  if(e.target.closest("[data-goalback]")){ closeGoalDetail(); return; }
+  const bl=e.target.closest("[data-gobooklog]");
+  if(bl){
+    db.settings.booklogGoalId=bl.dataset.gobooklog; save(); go("records");
+    const card=document.getElementById("booklogCard");
+    if(card&&card.scrollIntoView) card.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+});
 function renderGoalCard(g){
   const t=studyTotals(g.id), materials=materialsForGoal(g.id);
   const totalAmount=(+g.total||0)+t.amount;
@@ -1935,7 +1987,9 @@ function renderGoalCard(g){
     '<div class="goal-section-title">直近7日の学習時間</div>'+goalBarsHtml(g.id)+
     '<div class="goal-section-title">本棚</div>'+bookShelfHtml(materials)+
     '<div class="goal-section-title">問題集・講義の進捗</div>'+materialListHtml(materials)+
-    '<div class="goal-section-title">勉強記録</div>'+recordTimelineHtml(g.id)+"</div>";
+    '<div class="goal-section-title">勉強記録</div>'+recordTimelineHtml(g.id)+'<div class="goal-section-title">ブクログ連携</div>'+
+    '<p class="meta">この目標の本棚へブクログの公開本棚を取り込めます。記録した本は、記録のときにブクログの登録画面も開けます。</p>'+
+    '<div class="row"><button class="act" data-gobooklog="'+esc(g.id)+'">ブクログ連携を開く（取り込み先はこの目標）</button></div>'+"</div>";
 }
 function renderGoalTodaySummary(){
   const today=isoDate(new Date()), ws=weekStartIso();
@@ -2036,7 +2090,7 @@ function saveRecordFromModal(){
     toast(win?"記録しました。開いたブクログで本を選んで登録してください、先生"
              :"記録しました。ポップアップが止められたので、本棚の「ブクログに登録」から開いてください");
   } else toast("記録しました、先生");
-  go("goals");
+  openGoalDetail(rec.goalId);
 }
 function deleteRecord(id){
   const r=db.records.find(x=>x.id===id); if(!r) return;
@@ -2509,8 +2563,16 @@ function render(){
     if(mpToggle) mpToggle.checked=!!(db.settings&&db.settings.morningPreview);
   }
   if(activeScreen==="screen-goals"){
-    $("#goalList").innerHTML=db.goals.length?db.goals.map(renderGoalCard).join("")
-      :'<div class="empty"><p>目標がまだありません。データを読み込むか、初期データから始め直せます。</p></div>';
+    const sel=selectedGoalId?db.goals.find(g=>g.id===selectedGoalId):null;
+    if(selectedGoalId&&!sel) selectedGoalId="";
+    $("#goalListView").hidden=!!sel;
+    $("#goalDetailView").hidden=!sel;
+    if(sel){
+      $("#goalDetailView").innerHTML=goalDetailHtml(sel);
+    }else{
+      $("#goalList").innerHTML=db.goals.length?db.goals.map(renderGoalSummaryCard).join("")
+        :'<div class="empty"><p>目標がまだありません。データを読み込むか、初期データから始め直せます。</p></div>';
+    }
   }
   const arch=db.tasks.filter(t=>t.status==="done"||t.status==="archived");
   if(activeScreen==="screen-records"){
@@ -3304,7 +3366,7 @@ function saveBarcodeBook(){
   log("本を登録: "+title+"（ISBN "+isbn+"）");
   save(); stopBarcodeCamera(); $("#barcodeModal").classList.remove("open");
   toast(existing?"本棚の記録を更新しました、先生":"本棚に登録しました、先生");
-  go("goals");
+  openGoalDetail(goalId);
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-barcode-goal]");
