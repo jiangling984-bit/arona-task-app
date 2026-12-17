@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=73">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=73">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -942,15 +942,21 @@
   .speech b{color:#ffd6e7}
   .stage[data-mood="joy"] .speech,.stage[data-mood="scold"] .speech,.stage[data-mood="shy"] .speech{border-color:rgba(255,255,255,.45)}
   .mood-badge{border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 18px rgba(4,12,32,.35)}
-  .round-btn{box-shadow:0 12px 26px rgba(4,12,32,.34),inset 0 0 0 1px rgba(255,255,255,.5)}
-  .round-btn::before{inset:0;background:linear-gradient(160deg,rgba(56,150,220,.92),rgba(14,92,168,.92));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(4,40,80,.28)}
-  .round-btn.pink::before{background:linear-gradient(160deg,rgba(255,126,170,.94),rgba(216,47,104,.94))}
-  .round-btn.amber::before{background:linear-gradient(160deg,rgba(255,190,84,.95),rgba(232,130,16,.95))}
-  .round-btn.teal::before{background:linear-gradient(160deg,rgba(64,205,188,.94),rgba(10,148,134,.94))}
+  /* 丸ボタン: 学マス風に白地+細い色リング、アイコンと文字を面に一体化(浮かせない) */
+  .round-btn{background:radial-gradient(circle at 50% 38%,#ffffff 0%,#fdf6ec 78%,#f7ecd9 100%);
+    border:2px solid rgba(255,255,255,.95);color:#274b73;
+    box-shadow:0 4px 10px rgba(20,45,80,.22)}
+  .round-btn.pink,.round-btn.amber,.round-btn.teal{background:radial-gradient(circle at 50% 38%,#ffffff 0%,#fdf6ec 78%,#f7ecd9 100%)}
+  .round-btn::before{inset:3px;background:transparent;border:1.5px solid rgba(30,155,224,.55);box-shadow:none}
+  .round-btn.pink::before{border-color:rgba(233,79,138,.55)}
+  .round-btn.amber::before{border-color:rgba(232,130,16,.55)}
+  .round-btn.teal::before{border-color:rgba(18,154,136,.55)}
   .round-btn::after{display:none}
-  .round-btn .lbl{background:transparent;color:#fff;box-shadow:none;padding:0 2px}
-  .round-btn .ic{filter:drop-shadow(0 2px 3px rgba(4,30,60,.35))}
+  .round-btn .ic{color:#1b7fc4;filter:none}
+  .round-btn.pink .ic{color:#d93a72}
+  .round-btn.amber .ic{color:#c96a00}
+  .round-btn.teal .ic{color:#0d7a68}
+  .round-btn .lbl{background:transparent;color:#274b73;box-shadow:none;padding:0 2px;font-weight:800}
   .today-btn{border-radius:20px;background:linear-gradient(120deg,#1e9be0 0%,#7a7fe0 52%,#e94f8a 100%);
     box-shadow:0 16px 34px rgba(20,70,140,.34),inset 0 1px 0 rgba(255,255,255,.55);filter:none}
   .today-btn::before{inset:0;border:1px solid rgba(255,255,255,.45);border-radius:20px}
@@ -966,6 +972,10 @@
     border:1px solid rgba(255,255,255,.42);box-shadow:0 10px 24px rgba(4,12,32,.34);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   .outfit-arrow{width:46px;height:46px}
+  /* 衣装矢印: 丸い背景は透過し、矢印だけが見える形 */
+  .outfit-arrow{background:transparent;border:0;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff;font-size:38px;
+    text-shadow:0 1px 3px rgba(8,24,48,.65),0 0 10px rgba(8,24,48,.35)}
 
   /* ランダム表示を分かりやすく: 左上に大きく常時表示 */
   .outfit-mode{left:12px;right:auto;top:12px;bottom:auto;transform:none;min-height:44px;padding:10px 16px;
@@ -1013,14 +1023,6 @@
   .scene .desk::after{content:"";position:absolute;left:42%;right:42%;bottom:62%;height:24%;background:rgba(14,28,52,.92);border-radius:3px}
   .scene .glow{background:radial-gradient(closest-side,rgba(255,224,170,.42),transparent)}
   body.day .scene .glow{background:radial-gradient(closest-side,rgba(255,244,205,.55),transparent)}
-  /* 音楽ボタン（生成音ループ） */
-  .music-btn{position:absolute;right:12px;top:12px;z-index:7;width:44px;height:44px;border-radius:50%;
-    border:2px solid rgba(255,255,255,.9);background:rgba(13,27,52,.78);color:#fff;font-size:22px;font-weight:900;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px rgba(4,12,32,.4);
-    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  .music-btn[aria-pressed="true"]{background:linear-gradient(120deg,#1e9be0,#e94f8a)}
-  .music-btn:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-
   /* 全身が見える配置: テキストウィンドウと重ならないよう下部に専用エリアを確保 */
   .stage{min-height:560px;height:min(74dvh,660px)}
   .arona-wrap{inset:54px 0 138px}
@@ -1075,7 +1077,6 @@
         <div class="floor"></div><div class="glow"></div>
         <div class="desk l"></div><div class="desk r"></div><div class="vignette"></div>
       </div>
-      <button type="button" class="music-btn" id="btnMusic" aria-pressed="false" aria-label="気分が上がる音楽を流す" title="音楽">♪</button>
       <div class="speech-wrap"><span class="speech-name">アロナ</span><span class="mood-badge" id="moodBadge" aria-hidden="true"></span>
       <div class="speech" id="speech" aria-live="polite">先生、おはようございます。今日は<b>1つだけ</b>決めれば大丈夫ですよ。</div></div>
       <div class="arona-wrap" id="aronaTap" role="button" tabindex="0" aria-label="アロナ（タップで次のセリフ、頭をタップすると照れます）" title="アロナをタップ"><div class="arona"><div class="arona-pose">
@@ -3854,7 +3855,6 @@ $("#btnGcalNext").addEventListener("click",()=>{
   window.open(gcalReminderUrl(t),"_blank","noopener");
   toast("「"+t.title+"」をGoogleカレンダーに追加できます。保存するとカレンダー側の通知が付きます");
 });
-$("#btnMusic").addEventListener("click",e=>{ e.stopPropagation(); setMusic(!musicTimer); });
 /* 音楽: フリーBGM「Happy Clappy Loop」by OwlishMedia（OpenGameArt、CC0 1.0）
    https://opengameart.org/content/happy-clappy-loop
    CC0は商用利用・改変・再配布・クレジット表記なし利用が可能なので、
