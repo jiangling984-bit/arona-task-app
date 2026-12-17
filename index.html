@@ -718,28 +718,32 @@
 
   /* 実機指摘: タスク完了ポップを吹き出し風の白いカードへ */
   .toast{box-shadow:0 6px 18px rgba(8,16,44,.22);font-weight:700}
-  .toast.done{display:flex;align-items:center;gap:11px;width:min(92vw,430px);max-width:92vw;
-    padding:11px 12px 11px 14px;border-radius:18px;text-align:left;
+  .toast.done{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:6px 9px;
+    width:min(calc(100vw - 24px),540px);max-width:calc(100vw - 24px);box-sizing:border-box;
+    padding:8px 10px;border-radius:16px;text-align:left;
     background:rgba(255,255,255,.97);color:var(--navy);
     border:1px solid #d7ecf8;box-shadow:0 8px 22px rgba(18,64,105,.18);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     transform:translate(-50%,10px) scale(.985);
     transition:opacity .22s ease,transform .22s ease}
   .toast.done.show{transform:translate(-50%,0) scale(1)}
-  .toast-check{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  .toast-check{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,#159a7c,#0d7a68);color:#fff}
-  .toast-check svg{width:19px;height:19px}
-  .toast-body{display:flex;flex-direction:column;gap:1px;min-width:0}
-  .toast-name{font-size:11px;font-weight:800;letter-spacing:.08em;color:#b81f52}
-  .toast-msg{font-size:14.5px;font-weight:700;line-height:1.45;color:var(--navy)}
-  .toast.done button{flex:none;margin-left:auto;background:#e7f4fd;color:#075f96;
-    min-height:44px;padding:8px 14px;border-radius:999px;font-weight:800}
+  .toast-check svg{width:16px;height:16px}
+  .toast-body{display:flex;align-items:baseline;gap:7px;min-width:0;max-width:100%}
+  .toast-name{flex:none;font-size:11px;font-weight:800;letter-spacing:.08em;color:#b81f52}
+  .toast-msg{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--navy);
+    overflow-wrap:anywhere;word-break:normal}
+  .toast.done button{flex:1 1 auto;min-width:0;margin-left:0;background:#e7f4fd;color:#075f96;
+    min-height:40px;padding:6px 12px;border-radius:999px;font-weight:800;white-space:normal}
   .toast.done button:active{transform:scale(.97)}
-  .toast-actions{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  .toast-actions{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box;
+    display:flex;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:6px}
   .toast-actions button{margin-left:0}
-  .toast.done a.toast-action{display:flex;align-items:center;justify-content:center;text-align:center;
-    background:#075f96;color:#fff;text-decoration:none;min-height:44px;padding:8px 14px;
-    border-radius:999px;font-weight:800;font-size:13px;line-height:1.3}
+  .toast.done a.toast-action{flex:2 1 180px;min-width:0;box-sizing:border-box;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    background:#075f96;color:#fff;text-decoration:none;min-height:40px;padding:6px 12px;
+    border-radius:999px;font-weight:800;font-size:13px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
   .toast.done a.toast-action:active{transform:scale(.97)}
   @media (prefers-reduced-motion: reduce){
     .toast,.toast.done{transition:none;transform:translate(-50%,0)}
@@ -2085,7 +2089,8 @@ function recordTimelineHtml(goalId){
     (r.minutes?'／'+formatMinutes(r.minutes):"")+(r.progress?'／'+esc(r.progress):"")+
     (r.amount?'／+'+r.amount:"")+' '+starsHtml(r.rating)+'</div>'+
     (r.memo?'<div class="record-memo">'+esc(r.memo)+'</div>':"")+
-    '<div class="mini-actions"><button class="act small" data-recordedit="'+esc(r.id)+'">編集</button>'+
+    '<div class="mini-actions">'+(r.type==="book"?'<a class="act small" href="'+esc(booklogRegisterUrl(r))+'" target="_blank" rel="noopener noreferrer">ブクログ</a>':"")+
+    '<button class="act small" data-recordedit="'+esc(r.id)+'">編集</button>'+
     '<button class="act small danger" data-recorddelete="'+esc(r.id)+'">削除</button></div>'+
     "</div></div>").join("")+
     (list.length>30?'<p class="meta">新しい30件を表示しています（全'+list.length+'件）。</p>':"");
@@ -2961,7 +2966,7 @@ function completeTask(id){
     if(milestoneAdvanced) milestoneAdvanced.m.done=false;
     if(finishedBook) finishedBook.undo();
     save(); render();
-  },"done",finishedBook?{label:"ブクログで読み終わったに変える（ワンタップ）",href:finishedBook.url}:null);
+  },"done",finishedBook?{label:"ブクログで読了に変える",href:finishedBook.url}:null);
 }
 document.addEventListener("click",e=>{
   const sn=e.target.closest("[data-snooze]"), mv=e.target.closest("[data-move]"),
