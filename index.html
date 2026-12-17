@@ -371,9 +371,22 @@
   .study-stat b{display:block;font-size:19px;color:var(--navy)} .study-stat span{font-size:11.5px;font-weight:800;color:var(--muted)}
   .goal-section-title{font-size:15px;font-weight:800;color:var(--navy);margin:18px 0 9px;display:flex;align-items:center;gap:7px}
   .goal-section-title::before{content:"";width:6px;height:19px;border-radius:3px;background:linear-gradient(180deg,#6fe0cf,var(--teal))}
+  details.goal-fold{margin-top:10px;border:2px solid var(--line);border-radius:16px;padding:0 14px;background:#fbfdff}
+  details.goal-fold>summary{min-height:52px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:6px 0}
+  details.goal-fold>summary::-webkit-details-marker{display:none}
+  .goal-fold-title{font-size:15px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:7px}
+  .goal-fold-title::before{content:"";width:6px;height:19px;border-radius:3px;background:linear-gradient(180deg,#6fe0cf,var(--teal))}
+  .goal-fold-summary{font-size:12px;font-weight:700;color:var(--muted);margin-left:auto;text-align:right}
+  .goal-fold-chevron{font-size:20px;font-weight:800;color:var(--muted);transition:transform .15s}
+  details.goal-fold[open] .goal-fold-chevron{transform:rotate(90deg)}
+  .goal-fold-body{padding:2px 0 14px}
   .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:14px 10px 12px;border-radius:18px;
     background:linear-gradient(180deg,#fdf6ea,#f7ead2);border:2px solid #ead9b8;box-shadow:inset 0 -12px 0 rgba(150,105,55,.18)}
   .book-card{min-width:0;text-align:left}
+  .shelf-count{margin:0 0 9px}
+  details.shelf-more{margin-top:12px}
+  details.shelf-more>summary{padding:4px 2px}
+  details.shelf-more .shelf{margin-top:8px}
   .book-cover{position:relative;aspect-ratio:2/3;border-radius:5px 10px 10px 5px;overflow:hidden;color:#fff;
     box-shadow:0 8px 16px rgba(70,45,20,.28),inset 5px 0 8px rgba(0,0,0,.22);padding:12px 9px 10px 15px;
     display:flex;flex-direction:column;justify-content:space-between}
@@ -1890,21 +1903,42 @@ function materialActionsHtml(m){
     ((m.type==="workbook"||m.type==="lecture")?'<a class="act small" href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリへ</a>':"")+
     '<button class="act small" data-recordedit="'+esc(m.latest.id)+'">編集</button></div>';
 }
+function bookCardHtml(m){
+  return '<div class="book-card"><div class="book-cover" style="background:'+coverColor(m.title)+'">'+
+    '<span class="cover-title">'+esc(m.title)+'</span><span class="cover-band">'+esc(RECORD_STATUS[m.status])+'</span>'+
+    (m.imageUrl?'<img src="'+esc(m.imageUrl)+'" alt="" loading="lazy" onerror="this.remove()">':"")+
+  '</div><div class="book-meta"><b>'+esc(m.title)+'</b><br>'+
+    '<span class="status-pill '+m.status+'">'+esc(RECORD_STATUS[m.status])+'</span> '+starsHtml(m.rating)+
+    (m.author?'<br>'+esc(m.author):"")+
+    (m.progress?'<br>'+esc(m.progress):"")+
+    '<br>勉強時間 '+formatMinutes(m.minutes)+(m.memo?'<br>'+esc(m.memo.slice(0,90))+(m.memo.length>90?"…":""):"")+
+    materialActionsHtml(m)+'</div></div>';
+}
+function shelfGridHtml(books){
+  const shown=books.slice(0,90);
+  return '<div class="shelf">'+shown.map(bookCardHtml).join("")+"</div>"+
+    (books.length>shown.length?'<p class="meta">ほか'+(books.length-shown.length)+'冊は記録済みです。記録を足すと新しい順に前に出ます。</p>':"");
+}
 function bookShelfHtml(materials){
   const books=materials.filter(m=>m.type==="book");
   if(!books.length) return '<div class="empty">まだ本が並んでいません。「バーコードで本を登録」かブクログ取り込みで本棚が育ちます。</div>';
-  const shown=books.slice(0,90);
-  return '<div class="shelf">'+shown.map(m=>
-    '<div class="book-card"><div class="book-cover" style="background:'+coverColor(m.title)+'">'+
-      '<span class="cover-title">'+esc(m.title)+'</span><span class="cover-band">'+esc(RECORD_STATUS[m.status])+'</span>'+
-      (m.imageUrl?'<img src="'+esc(m.imageUrl)+'" alt="" loading="lazy" onerror="this.remove()">':"")+
-    '</div><div class="book-meta"><b>'+esc(m.title)+'</b><br>'+
-      '<span class="status-pill '+m.status+'">'+esc(RECORD_STATUS[m.status])+'</span> '+starsHtml(m.rating)+
-      (m.author?'<br>'+esc(m.author):"")+
-      (m.progress?'<br>'+esc(m.progress):"")+
-      '<br>勉強時間 '+formatMinutes(m.minutes)+(m.memo?'<br>'+esc(m.memo.slice(0,90))+(m.memo.length>90?"…":""):"")+
-      materialActionsHtml(m)+'</div></div>').join("")+"</div>"+
-    (books.length>shown.length?'<p class="meta">ほか'+(books.length-shown.length)+'冊は取り込み済みです。記録を足すと新しい順に前に出ます。</p>':"");
+  /* 本棚が長くならないよう、通常表示は「いま読んでる」だけ。
+     読み終わった／積読／読みたいは記録を残したまま折りたたみに入れる（ブクログ取り込み分も同じ扱い）。 */
+  const byStatus={reading:[],done:[],stacked:[],want:[]};
+  for(const m of books) (byStatus[m.status]||byStatus.reading).push(m);
+  const reading=byStatus.reading;
+  const otherGroups=[["done","読み終わった本を見る"],["stacked","積読を見る"],["want","読みたい本を見る"]]
+    .filter(([status])=>byStatus[status].length);
+  const otherCounts=otherGroups.map(([status])=>RECORD_STATUS[status]+byStatus[status].length+"冊").join("／");
+  let html='<p class="meta shelf-count"><b>いま読んでる '+reading.length+'冊</b>'+
+    (otherCounts?'（'+otherCounts+'は下の折りたたみ）':"")+"</p>";
+  html+=reading.length?shelfGridHtml(reading):
+    '<div class="empty">いま読んでる本はありません。下の折りたたみから、読み終わった本などを見られます。</div>';
+  html+=otherGroups.map(([status,label])=>
+    '<details class="more shelf-more" data-details="shelf-'+esc(books[0].goalId)+"-"+status+'">'+
+    "<summary>"+label+"（"+byStatus[status].length+"冊）</summary>"+
+    shelfGridHtml(byStatus[status])+"</details>").join("");
+  return html;
 }
 function materialListHtml(materials){
   const list=materials.filter(m=>m.type!=="book");
@@ -1996,10 +2030,25 @@ document.addEventListener("click",e=>{
     if(card&&card.scrollIntoView) card.scrollIntoView({behavior:"smooth",block:"start"});
   }
 });
+/* 目標詳細の長い部分はタップで開く折りたたみにし、最初は見出しと要約だけ見せる。
+   開閉状態は既存の data-details の仕組みで再描画後も保持される。データ形式は変えない。 */
+function goalFoldHtml(goalId,key,title,summary,body){
+  return '<details class="more goal-fold" data-details="goal-'+esc(goalId)+"-"+key+'">'+
+    '<summary><span class="goal-fold-title">'+esc(title)+"</span>"+
+    (summary?'<span class="goal-fold-summary">'+esc(summary)+"</span>":"")+
+    '<span class="goal-fold-chevron" aria-hidden="true">›</span></summary>'+
+    '<div class="goal-fold-body">'+body+"</div></details>";
+}
 function renderGoalCard(g){
   const t=studyTotals(g.id), materials=materialsForGoal(g.id);
   const totalAmount=(+g.total||0)+t.amount;
   const gc=colorForProject(projectForGoal(g));
+  const books=materials.filter(m=>m.type==="book");
+  const readingCount=books.filter(m=>m.status==="reading").length;
+  const mats=materials.filter(m=>m.type!=="book");
+  const matUnitTotal=mats.reduce((a,m)=>a+m.units.length,0);
+  const matUnitDone=mats.reduce((a,m)=>a+m.units.filter(u=>u.done).length,0);
+  const recCount=recordsForGoal(g.id).filter(r=>!((r.source==="booklog"||r.source==="barcode")&&r.minutes===0&&!r.memo)).length;
   return '<div class="card colored" style="'+colorStyle(gc)+'"><div class="goal-head"><span class="goal-dot"></span><h3>'+esc(g.title)+'</h3></div>'+
     roadmapHtml(g)+
     '<div class="meta">'+esc(g.note||"")+'<br>週の目安: '+g.weekTarget+' '+esc(g.unit)+
@@ -2014,13 +2063,18 @@ function renderGoalCard(g){
     '<input type="number" min="0" step="1" value="5" id="add-'+esc(g.id)+'">'+
     '<button class="act" data-goaladd="'+esc(g.id)+'">やった分を足す（'+esc(g.unit)+'）</button></div>'+
     '<div class="goal-section-title">直近7日の学習時間</div>'+goalBarsHtml(g.id)+
-    '<div class="goal-section-title">本棚（ブクログ参照）</div>'+
-    '<p class="meta">哲学書などの本はブクログ参照です。記録するとブクログの登録画面へ自動で移動し、ブクログの本棚は次にアプリを開いた時に自動で入ります。</p>'+bookShelfHtml(materials)+
-    '<div class="goal-section-title">問題集・講義（スタディサプリ参照）</div>'+materialListHtml(materials)+
-    '<div class="goal-section-title">勉強記録</div>'+recordTimelineHtml(g.id)+'<div class="goal-section-title">ブクログ連携</div>'+
-    '<p class="meta">記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。今すぐこの目標へ反映したい時は下のボタンを押してください。</p>'+
-    '<div class="row"><button class="act primary" data-booklogimport="'+esc(g.id)+'">ブクログから取り込む</button>'+
-    '<button class="act" data-gobooklog="'+esc(g.id)+'">ID・取り込み先の設定</button></div>'+"</div>";
+    goalFoldHtml(g.id,"shelf","本棚（ブクログ参照）",
+      books.length?("いま読んでる "+readingCount+"冊／全"+books.length+"冊"):"まだありません",
+      '<p class="meta">哲学書などの本はブクログ参照です。記録するとブクログの登録画面へ自動で移動し、ブクログの本棚は次にアプリを開いた時に自動で入ります。</p>'+bookShelfHtml(materials))+
+    goalFoldHtml(g.id,"materials","問題集・講義（スタディサプリ参照）",
+      mats.length?(mats.length+"件／単元 "+matUnitDone+"/"+matUnitTotal):"まだありません",
+      materialListHtml(materials))+
+    goalFoldHtml(g.id,"records","勉強記録",recCount?("全"+recCount+"件"):"まだありません",
+      recordTimelineHtml(g.id))+
+    goalFoldHtml(g.id,"booklog","ブクログ連携","次に開いた時に自動で入ります",
+      '<p class="meta">記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。今すぐこの目標へ反映したい時は下のボタンを押してください。</p>'+
+      '<div class="row"><button class="act primary" data-booklogimport="'+esc(g.id)+'">ブクログから取り込む</button>'+
+      '<button class="act" data-gobooklog="'+esc(g.id)+'">ID・取り込み先の設定</button></div>')+"</div>";
 }
 function renderGoalTodaySummary(){
   const today=isoDate(new Date()), ws=weekStartIso();
