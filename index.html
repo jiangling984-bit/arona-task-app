@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=82">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=82">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=83">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -984,8 +984,8 @@
     text-shadow:0 1px 3px rgba(8,24,48,.65),0 0 10px rgba(8,24,48,.35)}
 
   /* ランダム表示を分かりやすく: 左上に大きく常時表示 */
-  .outfit-mode{left:12px;right:auto;top:12px;bottom:auto;transform:none;min-height:44px;padding:10px 16px;
-    font-size:14px;font-weight:900;border-radius:999px;background:rgba(13,27,52,.78);color:#fff;
+  .outfit-mode{left:12px;right:auto;top:12px;bottom:auto;transform:none;min-height:36px;padding:6px 10px;
+    font-size:12px;font-weight:900;border-radius:999px;background:rgba(13,27,52,.78);color:#fff;
     border:2px solid rgba(255,255,255,.9);box-shadow:0 10px 24px rgba(4,12,32,.4);z-index:7}
   .outfit-mode.is-random{background:linear-gradient(120deg,#1e9be0,#7a7fe0);color:#fff}
   .outfit-mode:active{transform:scale(.96)}
@@ -1250,7 +1250,7 @@
       </div></div></div>
       <button type="button" class="outfit-arrow prev" data-outfit-step="-1" aria-label="前の衣装">‹</button>
       <button type="button" class="outfit-arrow next" data-outfit-step="1" aria-label="次の衣装">›</button>
-      <button type="button" class="outfit-mode is-random" id="outfitModeBtn" aria-label="衣装はランダム中です。左右の矢印で固定できます">ランダム中</button>
+      <button type="button" class="outfit-mode is-random" id="outfitModeBtn" aria-label="衣装はランダム中です。左右の矢印で固定できます">ランダム</button>
       <div class="round-col left">
         <button type="button" class="round-btn pink" id="btnVoice"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></span><span class="lbl">音声入力</span></button>
         <button class="round-btn" data-go="tasks"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 13 2 2 4-4"/></svg></span><span class="lbl">タスク一覧</span><span class="badge" id="badgeTasks">0</span></button>
@@ -3619,7 +3619,7 @@ function drawAronaSpeech(now,todos,waits,rested,today){
     }
     const modeBtn=$("#outfitModeBtn");
     if(modeBtn){ const fixed=outfitMode()!=="random";
-      modeBtn.textContent=fixed?"ランダムに戻す":"ランダム中";
+      modeBtn.textContent="ランダム";
       modeBtn.classList.toggle("is-random",!fixed);
       modeBtn.setAttribute("aria-label",fixed?"衣装は"+outfit.label+"で固定中。タップでランダムに戻ります":"衣装はランダム中です。ホームに来るたび変わります。左右の矢印で固定できます"); }
     const sockControls=$("#sockControls"); if(sockControls) sockControls.hidden=!(outfit.sockSrcWhite&&outfit.sockSrcBlack);
@@ -3793,7 +3793,7 @@ document.addEventListener("click",e=>{
     db.settings=db.settings||{}; db.settings.outfit=next;
     speechVariant=speechVariant%2?speechVariant+2:speechVariant+1; aronaOutfitMoodUntil=Date.now()+20000;
     save(); render();
-    toast("衣装を"+ARONA_OUTFITS[next].label+"に固定しました。左上の「ランダムに戻す」で戻せます");
+    toast("衣装を"+ARONA_OUTFITS[next].label+"に固定しました。左上の「ランダム」で戻せます");
     return;
   }
   if(e.target.closest("#outfitModeBtn")){
