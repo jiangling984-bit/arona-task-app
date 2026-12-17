@@ -694,6 +694,29 @@
   .voice-status.warn{background:#fff6e5;color:#7a4a00;border-color:#f2d492}
   .voice-status.err{background:#fdecec;color:#7f1d2d;border-color:#f3b8c2}
   .voice-interim{min-height:1.4em;margin-top:6px;color:#526b7d;font-size:14px}
+
+  /* 実機指摘: タスク完了ポップを吹き出し風の白いカードへ */
+  .toast{box-shadow:0 6px 18px rgba(8,16,44,.22);font-weight:700}
+  .toast.done{display:flex;align-items:center;gap:11px;width:min(92vw,430px);max-width:92vw;
+    padding:11px 12px 11px 14px;border-radius:18px;text-align:left;
+    background:rgba(255,255,255,.97);color:var(--navy);
+    border:1px solid #d7ecf8;box-shadow:0 8px 22px rgba(18,64,105,.18);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    transform:translate(-50%,10px) scale(.985);
+    transition:opacity .22s ease,transform .22s ease}
+  .toast.done.show{transform:translate(-50%,0) scale(1)}
+  .toast-check{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#159a7c,#0d7a68);color:#fff}
+  .toast-check svg{width:19px;height:19px}
+  .toast-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .toast-name{font-size:11px;font-weight:800;letter-spacing:.08em;color:#b81f52}
+  .toast-msg{font-size:14.5px;font-weight:700;line-height:1.45;color:var(--navy)}
+  .toast.done button{flex:none;margin-left:auto;background:#e7f4fd;color:#075f96;
+    min-height:44px;padding:8px 14px;border-radius:999px;font-weight:800}
+  .toast.done button:active{transform:scale(.97)}
+  @media (prefers-reduced-motion: reduce){
+    .toast,.toast.done{transition:none;transform:translate(-50%,0)}
+  }
 </style>
 </head>
 <body>
@@ -1043,7 +1066,7 @@ document.addEventListener("click",function(e){
     <button class="act danger" data-close="sendModal">閉じる</button>
   </div>
 </div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -1419,8 +1442,14 @@ function save(){
 }
 function log(text){ db.history.unshift({at:new Date().toISOString(),text}); db.history=db.history.slice(0,100); }
 let toastTimer=null;
-function toast(msg,undoFn){
-  const t=$("#toast"); t.innerHTML=esc(msg)+(undoFn?' <button id="toastUndo">取り消す</button>':"");
+function toast(msg,undoFn,variant){
+  const t=$("#toast");
+  t.classList.toggle("done",variant==="done");
+  const undo=undoFn?' <button id="toastUndo">元に戻す</button>':"";
+  t.innerHTML=variant==="done"
+    ? '<span class="toast-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>'
+      +'<span class="toast-body"><span class="toast-name">アロナ</span><span class="toast-msg">'+esc(msg)+'</span></span>'+undo
+    : esc(msg)+undo;
   t.classList.add("show"); clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove("show"),undoFn?6000:2200);
   if(undoFn) $("#toastUndo").onclick=()=>{ t.classList.remove("show"); undoFn(); };
@@ -2498,7 +2527,7 @@ function completeTask(id){
     if(autoRecord) db.records=db.records.filter(x=>x.id!==autoRecord.id);
     if(milestoneAdvanced) milestoneAdvanced.m.done=false;
     save(); render();
-  });
+  },"done");
 }
 document.addEventListener("click",e=>{
   const sn=e.target.closest("[data-snooze]"), mv=e.target.closest("[data-move]"),
