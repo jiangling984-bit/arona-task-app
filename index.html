@@ -717,6 +717,21 @@
   @media (prefers-reduced-motion: reduce){
     .toast,.toast.done{transition:none;transform:translate(-50%,0)}
   }
+
+  /* PWA自動更新: 編集中だけ出す更新バナー */
+  .update-banner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;
+    transform:translateX(-50%);z-index:45;width:min(94vw,460px);
+    display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;
+    background:rgba(255,255,255,.97);color:var(--navy);border:1px solid #c7e2f2;
+    border-radius:16px;box-shadow:0 8px 22px rgba(18,64,105,.18);
+    font-size:14px;font-weight:700}
+  .update-banner[hidden]{display:none}
+  .update-banner span{flex:1;min-width:0;line-height:1.4}
+  .update-banner button{flex:none;min-height:44px;border:0;border-radius:999px;
+    padding:8px 14px;background:#0878bd;color:#fff;font-weight:800;cursor:pointer}
+  .update-banner button.later{background:#e7f4fd;color:#075f96}
+  .update-banner button:active{transform:scale(.97)}
+  @media (prefers-reduced-motion: reduce){ .update-banner button:active{transform:none} }
 </style>
 </head>
 <body>
@@ -850,9 +865,11 @@
       <div class="row">
         <button class="act primary" id="btnBooklogImport">ブクログから取り込む</button>
         <button class="act" id="btnBooklogCsv">ブクログ形式CSVを読み込む</button>
+        <button class="act" id="btnBooklogCsvExport">ブクログ投稿用CSVを書き出す</button>
+        <a class="act" href="https://booklog.jp/input/file" target="_blank" rel="noopener noreferrer">ブクログのCSV登録ページへ</a>
         <input type="file" id="booklogCsvFile" accept=".csv,text/csv" hidden>
       </div>
-      <div class="booklog-status" id="booklogStatus">ユーザーIDはプロフィールURL「booklog.jp/users/○○」の○○です。取り込んだ「読みたい／いま読んでる／積読」は、目標画面の本棚からワンタップでタスクにできます。</div>
+      <div class="booklog-status" id="booklogStatus">ユーザーIDはプロフィールURL「booklog.jp/users/○○」の○○です。取り込んだ「読みたい／いま読んでる／積読」は、目標画面の本棚からワンタップでタスクにできます。ブクログへ投稿する公式の書き込みAPIはないため、パスワードは預からず、記録時にブクログの検索ページ（ISBN／本の名前入り）を開いて、ブクログ側で最終確認して登録する形にしています。まとめて投稿したい時は、投稿用CSVを書き出してブクログのCSV登録ページで読み込んでください。</div>
     </div>
     <div class="card"><h3>今日の予定を送る</h3>
       <p class="meta">今日やる1つ、今日が期限のタスク、待ちもの、今日の勉強記録、3日以内の締切から予定文を作ります。プレビューを直してから、スマホの共有シートかコピーで送れます。勝手に送信はしません。</p>
@@ -965,7 +982,11 @@ document.addEventListener("click",function(e){
   <label>目標</label><select id="rGoal"></select>
   <label>種別</label>
   <select id="rType"><option value="book">本</option><option value="workbook">問題集</option><option value="lecture">講義・動画</option><option value="other">その他</option></select>
-  <label>タイトル（本・問題集・講義の名前）</label><input type="text" id="rTitle" placeholder="例: 哲学史の本">
+  <label>本の名前・タイトル（手入力できます。著者・表紙がなくても登録できます）</label><input type="text" id="rTitle" placeholder="例: 哲学史の本">
+  <label>著者（任意・手入力）</label><input type="text" id="rAuthor" placeholder="例: 貫成人">
+  <label>ISBN（任意・分かればブクログ登録が確実になります）</label><input type="text" id="rIsbn" inputmode="numeric" autocomplete="off" placeholder="例: 9784000000000">
+  <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="rBooklogPost" checked style="width:22px;height:22px">記録したらブクログにも登録する（ブクログの検索ページを開きます）</label>
+  <p class="meta" id="rBooklogNote">ブクログ側で本を選んで「本棚に登録」を押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。</p>
   <label>進捗（自由入力）</label><input type="text" id="rProgress" placeholder="例: 120ページまで／Unit 5まで／第3講まで">
   <label>進捗率（任意・0〜100%）</label><input type="number" id="rPercent" min="0" max="100" step="1" style="width:100%">
   <label>累計に足す量（任意）</label><input type="number" id="rAmount" min="0" step="1" style="width:100%">
@@ -1067,6 +1088,11 @@ document.addEventListener("click",function(e){
   </div>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="update-banner" id="updateBanner" role="status" aria-live="polite" hidden>
+  <span>新しい版があります、先生。</span>
+  <button type="button" id="btnUpdateNow">更新する</button>
+  <button type="button" class="later" id="btnUpdateLater">あとで</button>
+</div>
 
 <script>
 "use strict";
@@ -1829,7 +1855,8 @@ function materialActionsHtml(m){
     '<button class="act small primary" data-recordadd="'+esc(m.goalId)+'" data-recordtitle="'+esc(m.title)+'" data-recordtype="'+esc(m.type)+'">記録を足す</button>'+
     (canTask?(task?'<button class="act small" disabled>タスク済み</button>':
       '<button class="act small" data-booktask="'+esc(m.latest.id)+'">タスクにする</button>'):"")+
-    (m.booklogUrl?'<a class="act small" href="'+esc(m.booklogUrl)+'" target="_blank" rel="noopener noreferrer">ブクログへ</a>':"")+
+    (m.booklogUrl?'<a class="act small" href="'+esc(m.booklogUrl)+'" target="_blank" rel="noopener noreferrer">ブクログへ</a>':
+      (m.type==="book"?'<a class="act small" href="'+esc(booklogSearchUrl(m))+'" target="_blank" rel="noopener noreferrer">ブクログに登録</a>':""))+
     '<button class="act small" data-recordedit="'+esc(m.latest.id)+'">編集</button></div>';
 }
 function bookShelfHtml(materials){
@@ -1931,6 +1958,30 @@ function renderBooklogSettings(){
   if(input&&document.activeElement!==input) input.value=db.settings.booklogUserId||"";
   fillGoalSelect($("#booklogGoal"),db.settings.booklogGoalId||defaultGoalId());
 }
+function booklogSearchUrl(r){
+  const kw=(r&&r.isbn)?r.isbn:[r&&r.title,r&&r.author].filter(Boolean).join(" ");
+  return "https://booklog.jp/search?service_id=1&index=Books&keyword="+encodeURIComponent(kw||"");
+}
+function booklogCsvEscape(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
+function exportBooklogCsv(){
+  const statusCode={want:1,reading:2,done:3,stacked:4};
+  const seen=new Set(), rows=[];
+  for(const r of db.records.filter(x=>x.type==="book").sort(recordSort)){
+    const key=r.isbn?("isbn:"+r.isbn):("title:"+r.title.trim().toLowerCase());
+    if(seen.has(key)) continue; seen.add(key);
+    rows.push([r.booklogServiceId||"",r.booklogItemId||"",r.isbn||"",r.category||"",
+      r.rating||"",statusCode[r.status]||"",r.memo||"",r.tags||"","",
+      r.registeredDate||r.date||"",r.status==="done"?(r.finishedDate||r.date||""):""]);
+  }
+  if(!rows.length){ toast("書き出す本の記録がありません"); return; }
+  const csv="\ufeff"+rows.map(row=>row.map(booklogCsvEscape).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="booklog-post-"+isoDate(new Date())+".csv"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  log("ブクログ投稿用CSVを書き出しました（"+rows.length+"冊）"); save();
+  toast(rows.length+"冊分を書き出しました。ブクログのCSV登録ページで読み込んでください");
+}
 let editingRecordId="";
 function openRecordModal(prefill){
   const p=prefill||{};
@@ -1939,6 +1990,10 @@ function openRecordModal(prefill){
   fillGoalSelect($("#rGoal"),p.goalId||defaultGoalId());
   $("#rType").value=p.type||"book";
   $("#rTitle").value=p.title||"";
+  $("#rAuthor").value=p.author||"";
+  $("#rIsbn").value=p.isbn||"";
+  $("#rBooklogPost").checked=!p.booklogUrl;
+  $("#rBooklogNote").textContent=p.booklogUrl?"この本はブクログと連携済みです。チェックするとブクログの本のページを開きます。":"ブクログ側で本を選んで「本棚に登録」を押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。";
   $("#rProgress").value=p.progress||"";
   $("#rPercent").value=p.progressPercent||"";
   $("#rAmount").value=p.amount||"";
@@ -1967,12 +2022,21 @@ function saveRecordFromModal(){
     amount:+$("#rAmount").value||0, date:$("#rDate").value||isoDate(new Date()),
     minutes:+$("#rMinutes").value||0, status:$("#rStatus").value, rating:+$("#rRating").value||0,
     memo:$("#rMemo").value.trim(), units, imageUrl:$("#rImage").value.trim(),
+    author:$("#rAuthor").value.trim(), isbn:$("#rIsbn").value.replace(/[^0-9Xx]/g,"").toUpperCase(),
     original:$("#rOriginal").textContent, updatedAt:new Date().toISOString()
   }));
   if(old) db.records[db.records.indexOf(old)]=rec; else db.records.push(rec);
   log("勉強記録: "+title+(rec.minutes?"（"+formatMinutes(rec.minutes)+"）":""));
   save(); $("#recordModal").classList.remove("open"); $("#rawText").value="";
-  toast("記録しました、先生"); go("goals");
+  const wantBooklog=$("#rBooklogPost").checked&&rec.type==="book";
+  if(wantBooklog){
+    if(rec.memo&&navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(rec.memo).catch(()=>{});
+    const win=window.open(rec.booklogUrl||booklogSearchUrl(rec),"_blank");
+    toast(win?"記録しました。開いたブクログで本を選んで登録してください、先生"
+             :"記録しました。ポップアップが止められたので、本棚の「ブクログに登録」から開いてください");
+  } else toast("記録しました、先生");
+  go("goals");
 }
 function deleteRecord(id){
   const r=db.records.find(x=>x.id===id); if(!r) return;
@@ -2233,6 +2297,7 @@ $("#btnBooklogImport").addEventListener("click",importFromBooklogApi);
 $("#booklogUserId").addEventListener("change",e=>{ db.settings.booklogUserId=e.target.value.trim(); save(); });
 $("#booklogGoal").addEventListener("change",e=>{ db.settings.booklogGoalId=e.target.value; save(); });
 $("#btnBooklogCsv").addEventListener("click",()=>$("#booklogCsvFile").click());
+$("#btnBooklogCsvExport").addEventListener("click",exportBooklogCsv);
 $("#booklogCsvFile").addEventListener("change",async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
   try{
@@ -3345,21 +3410,6 @@ document.addEventListener("click",e=>{
     deferredPrompt=null;
     btn.hidden=true;
   });
-  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
-    window.addEventListener("load",()=>{
-      navigator.serviceWorker.register("sw.js").then(reg=>{
-        reg.addEventListener("updatefound",()=>{
-          const nw=reg.installing;
-          if(!nw) return;
-          nw.addEventListener("statechange",()=>{
-            if(nw.state==="installed"&&navigator.serviceWorker.controller){
-              toast("新しい版があります。開き直すと切り替わります");
-            }
-          });
-        });
-      }).catch(()=>{ /* オフライン対応が効かないだけで、アプリ自体は使えます */ });
-    });
-  }
 })();
 
 /* Round 1: modal accessibility, labels, empty-state actions */
@@ -3432,6 +3482,97 @@ if(dbLoadWarning) setTimeout(()=>toast(dbLoadWarning),300);
     const head=[...sec.querySelectorAll("h3")].find(x=>x.textContent.trim()===b.dataset.recordJump);
     const card=head&&head.closest(".card"); if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
   });
+})();
+</script>
+<script>
+/* PWA自動更新: 開いた時に新版を確認し、その場で切り替える。
+   モーダル入力中・編集中は即時再読み込みせず、更新バナーで選べるようにする。
+   公開を閉じている時やオフライン時は、確認に失敗しても何も出さず保存済みの版で開く。 */
+(function(){
+  if(!("serviceWorker" in navigator)) return;
+  if(!(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")) return;
+  var hadController=!!navigator.serviceWorker.controller;
+  var registration=null, reloading=false, manualPending=false, lastCheck=0;
+  function isEditing(){
+    if(document.querySelector(".modal.open")) return true;
+    var a=document.activeElement;
+    return !!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable));
+  }
+  function showBanner(){
+    var b=document.querySelector("#updateBanner");
+    if(b) b.hidden=false;
+  }
+  function hideBanner(){
+    var b=document.querySelector("#updateBanner");
+    if(b) b.hidden=true;
+  }
+  function reloadOnce(manual){
+    if(reloading) return;
+    var now=Date.now(), last=0;
+    try{ last=+sessionStorage.getItem("arona-sw-reload-at")||0; }catch(e){}
+    if(!manual&&now-last<30000){ showBanner(); return; } /* 無限再読み込み防止 */
+    reloading=true;
+    try{ sessionStorage.setItem("arona-sw-reload-at",String(now)); }catch(e){}
+    location.reload();
+  }
+  function activateWaiting(){
+    if(registration&&registration.waiting){
+      registration.waiting.postMessage({type:"SKIP_WAITING"});
+      return true;
+    }
+    return false;
+  }
+  function onNewVersionReady(){
+    if(!hadController) return; /* 初回インストールでは再読み込みしない */
+    if(isEditing()){ showBanner(); return; }
+    if(!activateWaiting()) reloadOnce(false);
+    /* waitingを起こした場合は controllerchange で再読み込みする */
+  }
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!hadController){ hadController=true; return; }
+    if(manualPending){ manualPending=false; reloadOnce(true); return; }
+    if(isEditing()){ showBanner(); return; }
+    reloadOnce(false);
+  });
+  document.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest("#btnUpdateNow")){
+      hideBanner();
+      if(activateWaiting()){ manualPending=true; setTimeout(function(){ reloadOnce(true); },1500); }
+      else reloadOnce(true);
+    }else if(e.target.closest&&e.target.closest("#btnUpdateLater")){
+      hideBanner();
+    }
+  });
+  function checkForUpdate(){
+    if(!registration) return;
+    var now=Date.now();
+    if(now-lastCheck<10000) return;
+    lastCheck=now;
+    try{
+      var p=registration.update();
+      if(p&&p.catch) p.catch(function(){ /* 公開停止中・オフラインでは黙って保存済みの版を使う */ });
+    }catch(e){}
+  }
+  function register(){
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){
+      registration=reg;
+      if(reg.waiting&&hadController) onNewVersionReady();
+      reg.addEventListener("updatefound",function(){
+        var nw=reg.installing;
+        if(!nw) return;
+        nw.addEventListener("statechange",function(){
+          if(nw.state==="installed"&&hadController) onNewVersionReady();
+        });
+      });
+      checkForUpdate();
+    }).catch(function(){ /* オフライン対応が効かないだけで、アプリ自体は使えます */ });
+  }
+  if(document.readyState==="complete") register();
+  else window.addEventListener("load",register);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible") checkForUpdate();
+  });
+  window.addEventListener("online",checkForUpdate);
 })();
 </script>
 </body>

@@ -1,7 +1,7 @@
 /* アロナのタスク service worker
    版を上げると古いキャッシュを捨てて新しい版に切り替わります。
    アプリを更新したら CACHE_VERSION を上げてください。 */
-const CACHE_VERSION = "v10";
+const CACHE_VERSION = "v12";
 const CACHE_NAME = "arona-task-" + CACHE_VERSION;
 const PRECACHE = [
   "./",
@@ -16,7 +16,7 @@ const PRECACHE = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) => cache.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -43,8 +43,12 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate") {
     // ページ本体は新しい版を優先し、オフライン時はキャッシュで開く
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
+          if (!res.ok) {
+            // 公開を閉じている時（404等）は保存済みの版で開く
+            return caches.match("./index.html", { ignoreSearch: true }).then((cached) => cached || res);
+          }
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
           return res;
