@@ -3160,7 +3160,7 @@ function loadAronaImg(src){
   return aronaImgCache.get(src);
 }
 function bakeAronaSync(base,headSrc,dx,expr){
-  /* v66: 頭全体の差し替えを廃止。元の頭・顎・首・髪はそのままに、
+  /* v67: 衣装ごとに顔位置を計測しパーツをずらす（ghost+17/parka-11）。頭全体の差し替えを廃止。元の頭・顎・首・髪はそのままに、
      目・眉・口のパーツだけを色合わせして重ねる（顎・首の二重なし） */
   const key=base.length+":"+base.slice(-24)+"|"+headSrc.length+":"+headSrc.slice(-24)+"|"+dx+"|"+expr;
   if(aronaBakeCache.has(key)) return {key,url:aronaBakeCache.get(key)};
@@ -3422,14 +3422,14 @@ function drawAronaSpeech(now,todos,waits,rested,today){
     const expr=ARONA_MOOD_FACE[s.mood];
     if(base&&expr){
       const headSrc=ARONA_HEADS[(outfitKey==="santa"?outfitKey+"_":"")+expr];
-      const baked=headSrc?bakeAronaSync(base,headSrc,outfitKey==="parka"?-11:0,expr):null;
+      const baked=headSrc?bakeAronaSync(base,headSrc,({ghost:17,parka:-11}[outfitKey]||0),expr):null;
       if(baked&&baked.url){
         if(faceImg.dataset.bakeKey!==baked.key){ faceImg.dataset.bakeKey=baked.key; faceImg.setAttribute("src",baked.url); }
       }else if(baked){
         /* 読み込み前は前の表示のまま待ち、焼き上がった状態で一度だけ差し替える */
         if(faceImg.dataset.bakeKey!==baked.key){
           faceImg.dataset.bakeKey=baked.key;
-          baked.promise.then(()=>{ if(faceImg.dataset.bakeKey===baked.key){ const r=bakeAronaSync(base,headSrc,outfitKey==="parka"?-11:0,expr); if(r.url) faceImg.setAttribute("src",r.url); } });
+          baked.promise.then(()=>{ if(faceImg.dataset.bakeKey===baked.key){ const r=bakeAronaSync(base,headSrc,({ghost:17,parka:-11}[outfitKey]||0),expr); if(r.url) faceImg.setAttribute("src",r.url); } });
         }
       }else if(faceImg.getAttribute("src")!==base){ faceImg.dataset.bakeKey=""; faceImg.setAttribute("src",base); }
     }else if(base){
