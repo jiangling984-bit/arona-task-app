@@ -1058,6 +1058,162 @@
   /* v64: 表情・衣装の切替に遷移を付けない（変わった状態で即表示） */
   #aronaImg{transition:none!important}
   .arona-pose{transition:none!important}
+
+  /* ===== v75: ボタン全面作り直し（統一デザイン） =====
+     色は1系統: 紺文字・白面・水色の主色、ピンクは主役だけ。
+     虹色グラデーション・光沢・3D底影・文字影をやめ、細枠＋薄い影に統一。 */
+  :root{
+    --btn-ink:#1b3a5c; --btn-sub:#5f7a8f; --btn-blue:#0f74b3; --btn-blue-soft:#e3f2fc;
+    --btn-pink:#c92f62; --btn-green:#1e8a4c; --btn-border:#d6e5f0;
+    --btn-shadow:0 2px 8px rgba(27,58,92,.10);
+    --btn-shadow-lg:0 6px 18px rgba(27,58,92,.14);
+  }
+  button,a.act{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  button:focus-visible,a:focus-visible{outline:2.5px solid var(--btn-blue);outline-offset:2px}
+  button:disabled{opacity:.45;cursor:default}
+
+  /* ホームの丸ボタン: 白面1枚にアイコンと文字を一体化 */
+  .round-btn{width:84px;height:84px;gap:3px;background:rgba(255,255,255,.96);color:var(--btn-ink);
+    border:2px solid rgba(15,116,179,.35);border-radius:50%;
+    box-shadow:0 4px 12px rgba(10,30,55,.28);
+    transition:transform .12s ease,background .12s ease}
+  .round-btn::before,.round-btn::after{display:none}
+  .round-btn.pink{border-color:rgba(201,47,98,.40)}
+  .round-btn.amber{border-color:rgba(185,98,0,.40)}
+  .round-btn.teal{border-color:rgba(13,122,104,.40)}
+  .round-btn .ic{color:var(--btn-blue);filter:none;line-height:0}
+  .round-btn.pink .ic{color:var(--btn-pink)}
+  .round-btn.amber .ic{color:#b96200}
+  .round-btn.teal .ic{color:#0d7a68}
+  .round-btn .ic svg{width:25px;height:25px;stroke-width:2}
+  .round-btn .lbl{background:transparent;color:var(--btn-ink);box-shadow:none;border-radius:0;
+    font-size:11px;font-weight:800;line-height:1.15;letter-spacing:.01em;padding:0;white-space:nowrap}
+  .round-btn:active{transform:scale(.95)}
+  .badge{background:var(--btn-pink);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(201,47,98,.4)}
+
+  /* 今日やる1つ: 白いカード＋ピンクのアクセント（見出しピルを廃止） */
+  .today-btn{background:#fff;color:var(--btn-ink);border:1.5px solid var(--btn-border);border-radius:20px;
+    clip-path:none;filter:none;box-shadow:var(--btn-shadow-lg);
+    padding:16px 72px 15px 24px;transition:transform .12s ease}
+  .today-btn::before{content:"";position:absolute;left:0;right:auto;top:0;bottom:0;width:6px;height:auto;
+    border:0;border-radius:20px 0 0 20px;background:var(--btn-pink);clip-path:none}
+  .today-btn::after{content:"›";display:flex;align-items:center;justify-content:center;
+    position:absolute;right:16px;top:50%;transform:translateY(-50%);
+    width:42px;height:42px;border-radius:50%;background:var(--btn-pink);color:#fff;
+    font-size:26px;font-weight:800;line-height:1;animation:none}
+  .today-btn small{display:block;background:transparent;border:0;box-shadow:none;color:var(--btn-pink);
+    font-size:12px;font-weight:800;letter-spacing:.14em;padding:0;margin:0 0 3px}
+  .today-btn strong{color:var(--btn-ink);font-size:20px;line-height:1.4;text-shadow:none}
+  .today-btn span{color:var(--btn-sub);font-size:13px;font-weight:700;opacity:1}
+  .today-btn:active{transform:scale(.99)}
+
+  /* 主要ボタン */
+  button.act,a.act{min-height:50px;padding:12px 18px;border-radius:16px;
+    background:#fff;color:var(--btn-ink);border:1.5px solid var(--btn-border);
+    font-size:14.5px;font-weight:800;letter-spacing:.01em;box-shadow:var(--btn-shadow);
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;
+    transition:transform .12s ease,background .12s ease}
+  button.act.primary,a.act.primary,button.act.link-btn,a.act.link-btn{
+    background:var(--btn-blue);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(15,116,179,.28)}
+  button.act.done{background:var(--btn-green);color:#fff;border-color:transparent;
+    box-shadow:0 4px 12px rgba(30,138,76,.26)}
+  button.act.danger{background:#fff;color:#b03a4b;border-color:#f0d3da;box-shadow:var(--btn-shadow)}
+  button.act.small{min-height:44px;padding:9px 14px;border-radius:13px;font-size:13px}
+  button.act:active,a.act:active{transform:scale(.98);box-shadow:var(--btn-shadow)}
+  .card button.act.primary{background:var(--btn-blue-soft);color:var(--btn-blue);border-color:#c4e2f5;box-shadow:none}
+  .card button.act.done{box-shadow:0 4px 12px rgba(30,138,76,.26)}
+  .send-row .act.primary{background:var(--btn-blue);color:#fff;border-color:transparent;
+    box-shadow:0 4px 12px rgba(15,116,179,.28)}
+  a.act.suggest-btn{background:#fff;color:var(--btn-blue);border:1.5px dashed #a9d2ee;box-shadow:none}
+  a.act.suggest-btn .cand{background:var(--btn-blue-soft);color:var(--btn-blue)}
+  .card button.act.primary.record-add{background:var(--pc-deep,#146c9e);color:#fff;border:0;
+    border-radius:16px;box-shadow:var(--btn-shadow);align-items:flex-start}
+  .today-action a,.today-action button{min-height:54px;border-radius:18px;font-size:16.5px}
+
+  /* チップ・タブ・切替 */
+  .chip{min-height:46px;padding:10px 17px;border-radius:999px;background:#fff;color:var(--btn-ink);
+    border:1.5px solid var(--btn-border);font-size:13.5px;font-weight:800;box-shadow:var(--btn-shadow);
+    transition:transform .12s ease,background .12s ease}
+  .chip:active{transform:scale(.97)}
+  .chip.on,.chip[aria-pressed="true"],.outfit-row .chip[aria-pressed="true"],
+  .cue-row .chip[aria-pressed="true"]{background:var(--btn-blue);color:#fff;border-color:transparent;box-shadow:none}
+  .date-tab{min-height:46px;padding:9px 14px;border-radius:999px;background:#fff;color:var(--btn-ink);
+    border:1.5px solid var(--btn-border);font-size:13.5px;font-weight:800;box-shadow:var(--btn-shadow)}
+  .date-tab .cnt{background:var(--btn-blue-soft);color:var(--btn-blue)}
+  .date-tab.on{background:var(--btn-blue);border-color:transparent;color:#fff;box-shadow:none}
+  .date-tab.on .cnt{background:#fff;color:var(--btn-blue)}
+  .date-tab.overdue{color:#c62828}
+  .date-tab.overdue.on{background:#c62828;color:#fff}
+  .view-toggle{background:#e8f1f8;border-radius:999px;padding:4px;gap:4px}
+  .view-toggle button{min-height:46px;border-radius:999px;background:transparent;color:var(--btn-sub);
+    font-size:14px;font-weight:800;transition:background .12s ease,color .12s ease}
+  .view-toggle button.on{background:#fff;color:var(--btn-ink);box-shadow:0 2px 8px rgba(27,58,92,.14)}
+  .theme-seg button{min-height:50px;border-radius:14px;border:1.5px solid var(--btn-border);
+    background:#fff;color:var(--btn-ink);font-weight:800;box-shadow:var(--btn-shadow)}
+  .theme-seg button[aria-pressed="true"]{background:var(--btn-blue);border-color:transparent;color:#fff;box-shadow:none}
+
+  /* 下部ナビ: 選択中は淡い青面＋青文字 */
+  nav{background:rgba(255,255,255,.94);border-top:1px solid var(--btn-border);
+    box-shadow:0 -4px 16px rgba(27,58,92,.08)}
+  nav button{min-height:58px;border-radius:16px;background:transparent;color:#7a92a6;
+    font-size:12px;font-weight:800;letter-spacing:.03em;transition:background .12s ease,color .12s ease,transform .12s ease}
+  nav button .ic svg{width:24px;height:24px;stroke-width:2}
+  nav button.on{background:var(--btn-blue-soft);color:var(--btn-blue);box-shadow:none}
+  nav button:active{transform:scale(.96)}
+
+  /* マイク・カレンダー・衣装モード・テーマ */
+  .mic{border-radius:18px;clip-path:none;filter:none;background:var(--btn-pink);color:#fff;
+    padding:17px;font-size:17px;font-weight:800;letter-spacing:.04em;
+    box-shadow:0 6px 16px rgba(201,47,98,.30);transition:transform .12s ease}
+  .mic:active{transform:scale(.99)}
+  .mic.unavailable{background:#8fa3b3;box-shadow:none;font-size:15px}
+  .cal-nav{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--btn-ink);
+    border:1.5px solid var(--btn-border);font-size:20px;font-weight:800;box-shadow:var(--btn-shadow)}
+  .cal-nav:active{transform:scale(.95);box-shadow:var(--btn-shadow)}
+  .cal-cell{border:1.5px solid #e8f1f8;border-radius:14px;background:#fff;color:var(--btn-ink)}
+  .cal-cell.today{border-color:var(--btn-pink);background:#fdf0f5;box-shadow:none}
+  .cal-cell.selected{background:var(--btn-blue);color:#fff;border-color:transparent;box-shadow:none}
+  .cal-cell.selected .cal-count{background:#fff;color:var(--btn-blue)}
+  .outfit-mode{background:rgba(255,255,255,.94);color:var(--btn-ink);border:1.5px solid rgba(255,255,255,.9);
+    box-shadow:0 4px 12px rgba(10,30,55,.28);font-weight:800}
+  .outfit-mode.is-random{background:rgba(255,255,255,.94);color:var(--btn-blue)}
+  .theme-pill{background:rgba(255,255,255,.94);color:var(--btn-ink);border:1.5px solid rgba(255,255,255,.9);
+    box-shadow:0 4px 12px rgba(10,30,55,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+  /* 矢印は矢印だけ透過（現行維持） */
+  .outfit-arrow{background:transparent;border:0;box-shadow:none;color:#fff;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    text-shadow:0 1px 3px rgba(8,24,48,.65),0 0 10px rgba(8,24,48,.35)}
+
+  /* その他の押せるもの */
+  .ms-action{min-height:44px;padding:8px 14px;border-radius:999px;background:#fff;
+    border:1.5px solid var(--pc,#bfe0f4);color:var(--pc-deep,#146c9e);font-weight:800;font-size:13px}
+  .ms-del{color:#9db4c4}
+  button.goal-summary{background:#fff;border:1.5px solid var(--btn-border);border-radius:20px;
+    box-shadow:var(--btn-shadow);transition:transform .12s ease}
+  button.goal-summary:active{transform:scale(.99)}
+  .toast button,.toast.done button{min-height:44px;border-radius:13px;background:var(--btn-blue-soft);
+    color:var(--btn-blue);font-weight:800;box-shadow:none}
+  .update-banner button{min-height:46px;border-radius:14px;background:var(--btn-blue);color:#fff;font-weight:800}
+  .update-banner button.later{background:var(--btn-blue-soft);color:var(--btn-blue)}
+  details.more summary,details.goal-fold>summary,.parking summary{color:var(--btn-blue);font-weight:800}
+  .book-status-select{border:1.5px solid var(--btn-border);border-radius:999px;background:#fff;
+    color:var(--btn-blue);font-weight:800;min-height:44px;padding:8px 12px}
+  .tools select,.tools input{border:1.5px solid var(--btn-border);border-radius:14px;background:#fff;
+    color:var(--btn-ink);font-weight:700;min-height:50px}
+  input[type=text],input[type=date],input[type=number],select,textarea{
+    border:1.5px solid var(--btn-border);border-radius:14px;background:#fff}
+  input:focus,select:focus,textarea:focus{border-color:var(--btn-blue);box-shadow:0 0 0 3px rgba(15,116,179,.16)}
+
+  @media (max-width:380px){
+    .round-btn{width:76px;height:76px}
+    .round-btn .ic svg{width:22px;height:22px}
+    .round-btn .lbl{font-size:10.5px}
+    .today-btn strong{font-size:18px}
+  }
+
+
+  /* v75追補: 吹き出し名札も同じ色言語に */
+  .speech-name{background:var(--btn-pink);box-shadow:0 2px 6px rgba(201,47,98,.30)}
 </style>
 </head>
 <body>
