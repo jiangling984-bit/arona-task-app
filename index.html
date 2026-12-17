@@ -421,7 +421,8 @@
   .record-main{min-width:0;flex:1}.record-main h4{margin:0 0 3px;font-size:15px;color:var(--navy);line-height:1.5;overflow-wrap:anywhere}
   .record-memo{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7fbff;border-left:4px solid #bfe3f7;
     border-radius:0 12px 12px 0;padding:8px 11px;margin-top:7px;font-size:13.5px;line-height:1.65}
-  .mini-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .mini-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .book-status-select{min-height:36px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--deep);font-size:12.5px;font-weight:700;padding:6px 10px}
   button.act.small{padding:7px 12px;font-size:12.5px;min-height:36px}
   .booklog-status{margin-top:11px;background:#f4fbff;border:2px dashed #9fd3f2;border-radius:15px;padding:11px 13px;
     font-size:13.5px;font-weight:700;color:var(--deep);line-height:1.65;white-space:pre-wrap}
@@ -1856,6 +1857,7 @@ function normalizeRecord(r){
     registeredDate:/^\d{4}-\d{2}-\d{2}$/.test(r.registeredDate||"")?r.registeredDate:"",
     finishedDate:/^\d{4}-\d{2}-\d{2}$/.test(r.finishedDate||"")?r.finishedDate:"",
     finishedLocallyAt:/^\d{4}-\d{2}-\d{2}$/.test(r.finishedLocallyAt||"")?r.finishedLocallyAt:"",
+    statusManualAt:/^\d{4}-\d{2}-\d{2}$/.test(r.statusManualAt||"")?r.statusManualAt:"",
     createdAt:r.createdAt||new Date().toISOString(), updatedAt:r.updatedAt||""
   };
 }
@@ -1935,7 +1937,7 @@ function coverColor(title){
   const c=colors[h%colors.length]; return "linear-gradient(160deg,"+c[0]+","+c[1]+")";
 }
 function bookTaskFor(m){
-  return db.tasks.find(t=>t.booklogKey===m.key&&t.status!=="archived");
+  return db.tasks.find(t=>t.booklogKey===m.key&&(t.status==="todo"||t.status==="waiting"));
 }
 /* 本棚の本から作ったタスク（booklogKeyで紐付け）を完了したら、その本を読み終わったへ移す。
    ブクログ側は書き込みAPIがないため、完了ポップからその本のブクログページへ誘導する。
@@ -1963,6 +1965,31 @@ function finishBookForTask(t){
       p.r.finishedLocallyAt=p.finishedLocallyAt; p.r.progressPercent=p.progressPercent;
       p.r.updatedAt=p.updatedAt; } }};
 }
+/* 本のステータスを手動で変える。同じ本の全記録へ反映し、statusManualAtで
+   ブクログ自動取り込みに巻き戻されないよう保持する（ブクログ側が同じ状態になったら解除）。 */
+function setBookStatus(recordId,status){
+  if(!RECORD_STATUS[status]) return false;
+  const base=db.records.find(r=>r.id===recordId); if(!base) return false;
+  const key=materialKey(base), today=isoDate(new Date());
+  for(const r of db.records){
+    if(r.type!=="book"||materialKey(r)!==key) continue;
+    r.status=status; r.statusManualAt=today;
+    r.finishedLocallyAt=status==="done"?today:"";
+    if(status==="done"){ if(!r.finishedDate) r.finishedDate=today; r.progressPercent=100; }
+    else if(r.progressPercent>=100) r.progressPercent=0;
+    r.updatedAt=new Date().toISOString();
+  }
+  log("本のステータス変更: "+base.title+" → "+RECORD_STATUS[status]);
+  save(); render();
+  toast("『"+base.title+"』を「"+RECORD_STATUS[status]+"」にしました、先生");
+  return true;
+}
+function bookStatusSelectHtml(m){
+  if(m.type!=="book") return "";
+  const opts=[["reading","いま読んでる"],["done","読み終わった"],["stacked","積読"],["want","読みたい"]]
+    .map(([v,l])=>'<option value="'+v+'"'+(m.status===v?" selected":"")+">"+l+"</option>").join("");
+  return '<label class="meta">状態 <select class="book-status-select" data-bookstatus="'+esc(m.latest.id)+'" aria-label="'+esc(m.title)+'の読書状態">'+opts+"</select></label>";
+}
 const STUDYSAPURI_URL="https://studysapuri.jp/";
 /* 本棚のブクログ表記は一番上に1つだけ。リンク先は「いま読んでる」本棚（status=2）。ID未設定ならトップ */
 function booklogReadingShelfUrl(){
@@ -1974,11 +2001,12 @@ function booklogShelfLinkHtml(){
 }
 function materialActionsHtml(m){
   const task=bookTaskFor(m);
-  const canTask=["want","reading","stacked"].includes(m.status);
+  const canTask=m.type==="book"; const doneTask=db.tasks.some(t=>t.booklogKey===m.key&&t.status==="done");
   return '<div class="mini-actions">'+
     '<button class="act small primary" data-recordadd="'+esc(m.goalId)+'" data-recordtitle="'+esc(m.title)+'" data-recordtype="'+esc(m.type)+'">記録を足す</button>'+
     (canTask?(task?'<button class="act small" disabled>タスク済み</button>':
-      '<button class="act small" data-booktask="'+esc(m.latest.id)+'">タスクにする</button>'):"")+
+      '<button class="act small" data-booktask="'+esc(m.latest.id)+'">'+(doneTask?"もう一度タスクにする":"タスクにする")+"</button>"):"")+
+    bookStatusSelectHtml(m)+
     ((m.type==="workbook"||m.type==="lecture")?'<a class="act small" href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリへ</a>':"")+
     '<button class="act small" data-recordedit="'+esc(m.latest.id)+'">編集</button></div>';
 }
@@ -2300,7 +2328,19 @@ function saveRecordFromModal(){
     original:$("#rOriginal").textContent, updatedAt:new Date().toISOString()
   }));
   if(rec.status!=="done") rec.finishedLocallyAt="";
+  if(rec.type==="book"&&(!old||old.status!==rec.status)){
+    rec.statusManualAt=isoDate(new Date());
+    if(rec.status==="done"){ rec.finishedLocallyAt=rec.statusManualAt; if(!rec.finishedDate) rec.finishedDate=rec.statusManualAt; rec.progressPercent=100; }
+  }
   if(old) db.records[db.records.indexOf(old)]=rec; else db.records.push(rec);
+  if(rec.type==="book"&&rec.statusManualAt){
+    const key=materialKey(rec);
+    for(const r of db.records){ if(r!==rec&&r.type==="book"&&materialKey(r)===key){
+      r.status=rec.status; r.statusManualAt=rec.statusManualAt; r.finishedLocallyAt=rec.finishedLocallyAt;
+      if(rec.status==="done"){ if(!r.finishedDate) r.finishedDate=rec.finishedDate; r.progressPercent=100; }
+      r.updatedAt=rec.updatedAt;
+    } }
+  }
   log("勉強記録: "+title+(rec.minutes?"（"+formatMinutes(rec.minutes)+"）":""));
   save(); $("#recordModal").classList.remove("open"); $("#rawText").value="";
   const wantBooklog=$("#rBooklogPost").checked&&rec.type==="book";
@@ -2331,7 +2371,7 @@ document.addEventListener("click",e=>{
   if(bookTask){
     const r=db.records.find(x=>x.id===bookTask.dataset.booktask); if(!r) return;
     const key=materialKey(r);
-    if(db.tasks.some(t=>t.booklogKey===key&&t.status!=="archived")){ toast("もうタスクになっています"); return; }
+    if(db.tasks.some(t=>t.booklogKey===key&&(t.status==="todo"||t.status==="waiting"))){ toast("もうタスクになっています"); return; }
     const g=goalById(r.goalId);
     db.tasks.push({id:uid(),title:"『"+r.title+"』を"+(r.status==="reading"?"続きから読む":"読む"),
       due:"",project:projectForGoal(g),priority:"normal",status:"todo",mode:"online",
@@ -2344,6 +2384,8 @@ document.addEventListener("click",e=>{
   }
 });
 document.addEventListener("change",e=>{
+  const bs=e.target.closest("[data-bookstatus]");
+  if(bs){ setBookStatus(bs.dataset.bookstatus,bs.value); return; }
   const unit=e.target.closest("[data-unitcheck]");
   if(unit){
     const [id,i]=unit.dataset.unitcheck.split(":");
@@ -2455,8 +2497,9 @@ function importBooklogItems(items,goalId,sourceLabel){
       if(item.isbn) existing.isbn=item.isbn;
       if(item.status){
         /* アプリ側で読了にした本は、ブクログ側で読了に変えるまで取り込みで戻さない */
-        if(existing.finishedLocallyAt&&item.status!=="done") existing.status="done";
-        else{ existing.status=item.status; if(item.status==="done") existing.finishedLocallyAt=""; }
+        if(existing.statusManualAt&&item.status!==existing.status){ /* 手動変更を保持 */ }
+        else if(existing.finishedLocallyAt&&item.status!=="done") existing.status="done";
+        else{ existing.status=item.status; existing.statusManualAt=""; if(item.status==="done") existing.finishedLocallyAt=""; }
       }
       if(item.rating) existing.rating=item.rating;
       if(item.memo) existing.memo=item.memo;
@@ -2465,6 +2508,11 @@ function importBooklogItems(items,goalId,sourceLabel){
       if(item.registeredDate) existing.registeredDate=item.registeredDate;
       if(item.finishedDate){ existing.finishedDate=item.finishedDate; existing.date=item.finishedDate; }
       else if(item.registeredDate&&!existing.date) existing.date=item.registeredDate;
+      /* 同じ本の他記録にも状態と手動ロック解除をそろえる */
+      for(const r of db.records){ if(r!==existing&&r.type==="book"&&materialKey(r)===materialKey(existing)){
+        r.status=existing.status; if(!existing.statusManualAt) r.statusManualAt="";
+        if(existing.status!=="done") r.finishedLocallyAt=existing.finishedLocallyAt;
+      } }
       existing.source="booklog";
       if(JSON.stringify(existing)!==before){ existing.updatedAt=new Date().toISOString(); updated++; } else skipped++;
       byKey.set(key,existing); if(existing.isbn) byKey.set("isbn:"+existing.isbn,existing);
