@@ -830,7 +830,7 @@
     </div>
   </section>
 
-  <section class="screen" id="screen-tasks"><h2>タスク一覧</h2>
+  <section class="screen" id="screen-tasks"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>タスク一覧</h2>
     <div class="view-toggle">
       <button id="viewListBtn" class="on" data-view="list">一覧</button>
       <button id="viewCalBtn" data-view="calendar">カレンダー</button>
@@ -862,11 +862,11 @@
       <div id="calDayList"></div>
     </div>
   </section>
-  <section class="screen" id="screen-waits"><h2>待ち状態</h2><p class="hint">届いたら・返事が来たら進むものです。先生が今やることはありません。</p><div id="waitList"></div></section>
-  <section class="screen" id="screen-goals"><div id="goalListView"><h2>目標・勉強記録</h2><p class="hint">目標を選ぶと、道のり・勉強記録・本棚などの詳細が開きます。やっていない日は強調しません。</p><div id="goalTodaySummary"></div><div id="goalList"></div></div><div id="goalDetailView" hidden></div></section>
+  <section class="screen" id="screen-waits"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>待ち状態</h2><p class="hint">届いたら・返事が来たら進むものです。先生が今やることはありません。</p><div id="waitList"></div></section>
+  <section class="screen" id="screen-goals"><div id="goalListView"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>目標・勉強記録</h2><p class="hint">目標を選ぶと、道のり・勉強記録・本棚などの詳細が開きます。やっていない日は強調しません。</p><div id="goalTodaySummary"></div><div id="goalList"></div></div><div id="goalDetailView" hidden></div></section>
 
   <section class="screen" id="screen-records">
-    <h2>記録・データ</h2>
+    <div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>記録・データ</h2>
     <div class="card"><h3>スマホのホーム画面から開く</h3>
       <p class="meta" id="pwaStatus">ホーム画面に追加できるか確認しています…</p>
       <div class="row">
@@ -1532,15 +1532,52 @@ function toast(msg,undoFn,variant,action){
   if(undoFn) $("#toastUndo").onclick=()=>{ t.classList.remove("show"); undoFn(); };
 }
 
-/* 画面切替 */
-function go(name){
-  if(navigator.vibrate) navigator.vibrate(8);
-  $$(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+name));
-  $$("#nav button").forEach(b=>{const on=b.dataset.go===name;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+/* 画面切替と「戻る」履歴
+   ホーム→目標一覧→目標詳細のように遷移を積み、画面内の戻るボタンでも
+   スマホの戻るボタン（ブラウザ履歴）でも1つ前の画面へ戻る。
+   モーダルが開いている時の戻るは、画面を変えずモーダルを閉じるだけ。
+   ホームで戻るを押してもアプリを閉じないよう、入口に番兵の履歴を1つ置く。 */
+let navStack=[{screen:"home",goalId:""}], navIndex=0, navHistoryOk=true;
+function navPushHistory(idx){
+  try{ history.pushState({aronaIdx:idx},""); }
+  catch(e){ navHistoryOk=false; }
+}
+function applyNavState(state){
+  selectedGoalId=state.goalId||"";
+  $$(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+state.screen));
+  $$("#nav button").forEach(b=>{const on=b.dataset.go===state.screen;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   window.scrollTo(0,0); render();
 }
+function go(name,goalId){
+  if(navigator.vibrate) navigator.vibrate(8);
+  const state={screen:name,goalId:name==="goals"?(goalId!==undefined?(goalId||""):(selectedGoalId||"")):""};
+  const cur=navStack[navIndex];
+  if(cur&&cur.screen===state.screen&&(cur.goalId||"")===(state.goalId||"")){ applyNavState(state); return; }
+  navStack=navStack.slice(0,navIndex+1); navStack.push(state); navIndex++;
+  navPushHistory(navIndex);
+  applyNavState(state);
+}
+function goBack(){
+  if(navIndex<=0){ applyNavState(navStack[0]); return; }
+  if(navHistoryOk){ history.back(); return; }
+  navIndex--; applyNavState(navStack[navIndex]);
+}
+try{
+  history.replaceState({aronaIdx:0},"");
+  history.pushState({aronaIdx:0,aronaGuard:true},"");
+}catch(e){ navHistoryOk=false; }
+window.addEventListener("popstate",e=>{
+  const openModal=[...document.querySelectorAll(".modal.open")].pop();
+  if(openModal){ openModal.classList.remove("open"); navPushHistory(navIndex); return; }
+  const st=e.state;
+  if(!st||typeof st.aronaIdx!=="number"){ navPushHistory(navIndex); return; }
+  if(st.aronaIdx===navIndex){ if(navIndex===0) navPushHistory(0); return; }
+  navIndex=Math.max(0,Math.min(st.aronaIdx,navStack.length-1));
+  applyNavState(navStack[navIndex]);
+});
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g) go(g.dataset.go);
+  if(e.target.closest("[data-navback]")) goBack();
   const c=e.target.closest("[data-close]"); if(c) $("#"+c.dataset.close).classList.remove("open");
 });
 
@@ -2036,8 +2073,8 @@ function goalBarsHtml(goalId){
 }
 /* 目標画面: 一覧（要約カード）→詳細。選択状態は画面内だけに持ち、データ形式は変えない */
 let selectedGoalId="";
-function openGoalDetail(id){ selectedGoalId=id||""; go("goals"); }
-function closeGoalDetail(){ selectedGoalId=""; render(); window.scrollTo(0,0); }
+function openGoalDetail(id){ go("goals",id||""); }
+function closeGoalDetail(){ if(navIndex>0){ goBack(); return; } selectedGoalId=""; render(); window.scrollTo(0,0); }
 function renderGoalSummaryCard(g){
   const t=studyTotals(g.id), pr=goalProgress(g);
   const gc=colorForProject(projectForGoal(g));
@@ -2056,7 +2093,7 @@ function renderGoalSummaryCard(g){
     '<span class="goal-summary-week">'+week+'</span></button>';
 }
 function goalDetailHtml(g){
-  return '<div class="goal-back-row"><button type="button" class="act" data-goalback>← 目標一覧へ戻る</button>'+
+  return '<div class="goal-back-row"><button type="button" class="act" data-goalback>← 戻る</button>'+
     '<span class="goal-back-title">'+esc(g.title)+'</span></div>'+renderGoalCard(g);
 }
 document.addEventListener("click",e=>{
