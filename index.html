@@ -1891,6 +1891,14 @@ function bookTaskFor(m){
   return db.tasks.find(t=>t.booklogKey===m.key&&t.status!=="archived");
 }
 const STUDYSAPURI_URL="https://studysapuri.jp/";
+/* 本棚のブクログ表記は一番上に1つだけ。リンク先は「いま読んでる」本棚（status=2）。ID未設定ならトップ */
+function booklogReadingShelfUrl(){
+  const id=normalizeBooklogUserId(db.settings&&db.settings.booklogUserId);
+  return id?"https://booklog.jp/users/"+encodeURIComponent(id)+"?status=2":"https://booklog.jp/";
+}
+function booklogShelfLinkHtml(){
+  return ' <a href="'+esc(booklogReadingShelfUrl())+'" target="_blank" rel="noopener noreferrer">ブクログのいま読んでる本棚へ</a>';
+}
 function materialActionsHtml(m){
   const task=bookTaskFor(m);
   const canTask=["want","reading","stacked"].includes(m.status);
@@ -1898,8 +1906,6 @@ function materialActionsHtml(m){
     '<button class="act small primary" data-recordadd="'+esc(m.goalId)+'" data-recordtitle="'+esc(m.title)+'" data-recordtype="'+esc(m.type)+'">記録を足す</button>'+
     (canTask?(task?'<button class="act small" disabled>タスク済み</button>':
       '<button class="act small" data-booktask="'+esc(m.latest.id)+'">タスクにする</button>'):"")+
-    (m.booklogUrl?'<a class="act small" href="'+esc(m.booklogUrl)+'" target="_blank" rel="noopener noreferrer">ブクログへ</a>':
-      (m.type==="book"?'<a class="act small" href="'+esc(booklogSearchUrl(m))+'" target="_blank" rel="noopener noreferrer">ブクログに登録</a>':""))+
     ((m.type==="workbook"||m.type==="lecture")?'<a class="act small" href="'+STUDYSAPURI_URL+'" target="_blank" rel="noopener noreferrer">スタディサプリへ</a>':"")+
     '<button class="act small" data-recordedit="'+esc(m.latest.id)+'">編集</button></div>';
 }
@@ -1921,7 +1927,7 @@ function shelfGridHtml(books){
 }
 function bookShelfHtml(materials){
   const books=materials.filter(m=>m.type==="book");
-  if(!books.length) return '<div class="empty">まだ本が並んでいません。「バーコードで本を登録」かブクログ取り込みで本棚が育ちます。</div>';
+  if(!books.length) return '<p class="meta shelf-count">'+booklogShelfLinkHtml()+'</p><div class="empty">まだ本が並んでいません。「バーコードで本を登録」で本棚が育ちます。</div>';
   /* 本棚が長くならないよう、通常表示は「いま読んでる」だけ。
      読み終わった／積読／読みたいは記録を残したまま折りたたみに入れる（ブクログ取り込み分も同じ扱い）。 */
   const byStatus={reading:[],done:[],stacked:[],want:[]};
@@ -1931,7 +1937,7 @@ function bookShelfHtml(materials){
     .filter(([status])=>byStatus[status].length);
   const otherCounts=otherGroups.map(([status])=>RECORD_STATUS[status]+byStatus[status].length+"冊").join("／");
   let html='<p class="meta shelf-count"><b>いま読んでる '+reading.length+'冊</b>'+
-    (otherCounts?'（'+otherCounts+'は下の折りたたみ）':"")+"</p>";
+    (otherCounts?'（'+otherCounts+'は下の折りたたみ）':"")+booklogShelfLinkHtml()+"</p>";
   html+=reading.length?shelfGridHtml(reading):
     '<div class="empty">いま読んでる本はありません。下の折りたたみから、読み終わった本などを見られます。</div>';
   html+=otherGroups.map(([status,label])=>
@@ -2063,9 +2069,9 @@ function renderGoalCard(g){
     '<input type="number" min="0" step="1" value="5" id="add-'+esc(g.id)+'">'+
     '<button class="act" data-goaladd="'+esc(g.id)+'">やった分を足す（'+esc(g.unit)+'）</button></div>'+
     '<div class="goal-section-title">直近7日の学習時間</div>'+goalBarsHtml(g.id)+
-    goalFoldHtml(g.id,"shelf","本棚（ブクログ参照）",
+    goalFoldHtml(g.id,"shelf","本棚",
       books.length?("いま読んでる "+readingCount+"冊／全"+books.length+"冊"):"まだありません",
-      '<p class="meta">哲学書などの本はブクログ参照です。記録するとブクログの登録画面へ自動で移動し、ブクログの本棚は次にアプリを開いた時に自動で入ります。</p>'+bookShelfHtml(materials))+
+      bookShelfHtml(materials))+
     goalFoldHtml(g.id,"materials","問題集・講義（スタディサプリ参照）",
       mats.length?(mats.length+"件／単元 "+matUnitDone+"/"+matUnitTotal):"まだありません",
       materialListHtml(materials))+
@@ -2196,7 +2202,7 @@ function saveRecordFromModal(){
       navigator.clipboard.writeText(rec.memo).catch(()=>{});
     const win=window.open(rec.booklogUrl||booklogSearchUrl(rec),"_blank");
     toast(win?"記録しました。開いたブクログで本を選んで登録してください、先生"
-             :"記録しました。ポップアップが止められたので、本棚の「ブクログに登録」から開いてください");
+             :"記録しました。ポップアップが止められたので、ブラウザでブクログを開いて登録してください");
   } else toast("記録しました、先生");
   openGoalDetail(rec.goalId);
 }
