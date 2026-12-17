@@ -912,7 +912,7 @@
         <a class="act" href="https://booklog.jp/input/file" target="_blank" rel="noopener noreferrer">ブクログのCSV登録ページへ</a>
         <input type="file" id="booklogCsvFile" accept=".csv,text/csv" hidden>
       </div>
-      <div class="booklog-status" id="booklogStatus">記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。ユーザーIDはプロフィールURL「booklog.jp/users/○○」の○○です。取り込んだ「読みたい／いま読んでる／積読」は、目標画面の本棚からワンタップでタスクにできます。ブクログへ投稿する公式の書き込みAPIはないため、パスワードは預からず、記録時にブクログの検索ページ（ISBN／本の名前入り）を開いて、ブクログ側で最終確認して登録する形にしています。まとめて投稿したい時は、投稿用CSVを書き出してブクログのCSV登録ページで読み込んでください。</div>
+      <div class="booklog-status" id="booklogStatus">記録するとブクログが開きます。ブクログで登録した本は、次にアプリを開いた時に自動で入ります。ユーザーIDはプロフィールURL「booklog.jp/users/○○」の○○です。取り込んだ「読みたい／いま読んでる／積読」は、目標画面の本棚からワンタップでタスクにできます。ブクログへ投稿する公式の書き込みAPIはないため、パスワードは預からず、記録時にその本のブクログページ（登録済みなら自分の本のページ、未登録ならISBN直行）を開いて、ワンタップで登録・変更する形にしています。まとめて投稿したい時は、投稿用CSVを書き出してブクログのCSV登録ページで読み込んでください。</div>
     </div>
     <div class="card"><h3>今日の予定を送る</h3>
       <p class="meta">今日やる1つ、今日が期限のタスク、待ちもの、今日の勉強記録、3日以内の締切から予定文を作ります。プレビューを直してから、スマホの共有シートかコピーで送れます。勝手に送信はしません。</p>
@@ -1958,7 +1958,7 @@ function finishBookForTask(t){
     r.updatedAt=new Date().toISOString();
   }
   const main=recs.find(r=>r.booklogUrl)||recs[0];
-  return {title:main.title,url:main.booklogUrl||booklogSearchUrl(main),
+  return {title:main.title,url:booklogRegisterUrl(main),
     undo(){ for(const p of prev){ p.r.status=p.status; p.r.finishedDate=p.finishedDate;
       p.r.finishedLocallyAt=p.finishedLocallyAt; p.r.progressPercent=p.progressPercent;
       p.r.updatedAt=p.updatedAt; } }};
@@ -2180,6 +2180,39 @@ function booklogSearchUrl(r){
   const kw=(r&&r.isbn)?r.isbn:[r&&r.title,r&&r.author].filter(Boolean).join(" ");
   return "https://booklog.jp/search?service_id=1&index=Books&keyword="+encodeURIComponent(kw||"");
 }
+
+/* ブクログの飛び先はワンタップで変えられる画面へ最短で。
+   登録済みの本は自分の本棚のその本のページ（users/{ID}/archives/{サービスID}/{アイテムID}）。
+   未登録でISBNがある本は公式のISBN直行URL（redirect/isbn/{ISBN}）でその本のページへ。
+   どちらも無ければタイトル検索。 */
+function isbn13To10(isbn){
+  const s=String(isbn||"").replace(/[^0-9Xx]/g,"").toUpperCase();
+  if(/^\d{9}[0-9X]$/.test(s)) return s;
+  if(!/^978\d{10}$/.test(s)) return "";
+  const core=s.slice(3,12); let sum=0;
+  for(let i=0;i<9;i++) sum+=(10-i)*+core[i];
+  const check=(11-(sum%11))%11;
+  return core+(check===10?"X":String(check));
+}
+function booklogMyPageUrl(r){
+  if(!r) return "";
+  const m=String(r.booklogUrl||"").match(/booklog\.jp\/users\/([^/]+)\/archives\/(\d+)\/([^/?#]+)/);
+  if(m) return "https://booklog.jp/users/"+m[1]+"/archives/"+m[2]+"/"+m[3];
+  const id=normalizeBooklogUserId(db.settings&&db.settings.booklogUserId);
+  if(!id) return "";
+  const serviceId=String(r.booklogServiceId||"1");
+  const itemId=String(r.booklogItemId||"")||isbn13To10(r.isbn);
+  if(!itemId) return "";
+  return "https://booklog.jp/users/"+encodeURIComponent(id)+"/archives/"+
+    encodeURIComponent(serviceId)+"/"+encodeURIComponent(itemId);
+}
+function booklogRegisterUrl(r){
+  const mine=booklogMyPageUrl(r);
+  if(mine) return mine;
+  const isbn=String((r&&r.isbn)||"").replace(/[^0-9Xx]/g,"").toUpperCase();
+  if(isbn) return "https://booklog.jp/redirect/isbn/"+encodeURIComponent(isbn);
+  return booklogSearchUrl(r);
+}
 function booklogCsvEscape(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
 function exportBooklogCsv(){
   const statusCode={want:1,reading:2,done:3,stacked:4};
@@ -2234,7 +2267,7 @@ function openRecordModal(prefill){
   $("#rAuthor").value=p.author||"";
   $("#rIsbn").value=p.isbn||"";
   $("#rBooklogPost").checked=!p.booklogUrl;
-  $("#rBooklogNote").textContent=p.booklogUrl?"この本はブクログと連携済みです。チェックするとブクログの本のページを開きます。":"ブクログ側で本を選んで「本棚に登録」を押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。";
+  $("#rBooklogNote").textContent=p.booklogUrl?"この本はブクログと連携済みです。チェックすると、ブクログの自分の本のページ（ステータスを変えられる画面）を開きます。":"記録するとその本のブクログページが開きます。「本棚に登録」をワンタップで押すと投稿完了です。評価・レビューはブクログ側で付けてください（メモはコピーしてお渡しします）。";
   $("#rProgress").value=p.progress||"";
   $("#rPercent").value=p.progressPercent||"";
   $("#rAmount").value=p.amount||"";
@@ -2274,8 +2307,8 @@ function saveRecordFromModal(){
   if(wantBooklog){
     if(rec.memo&&navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(rec.memo).catch(()=>{});
-    const win=window.open(rec.booklogUrl||booklogSearchUrl(rec),"_blank");
-    toast(win?"記録しました。開いたブクログで本を選んで登録してください、先生"
+    const win=window.open(booklogRegisterUrl(rec),"_blank");
+    toast(win?"記録しました。開いたブクログでワンタップで登録・変更してください、先生"
              :"記録しました。ポップアップが止められたので、ブラウザでブクログを開いて登録してください");
   } else toast("記録しました、先生");
   openGoalDetail(rec.goalId);
@@ -2303,7 +2336,7 @@ document.addEventListener("click",e=>{
     db.tasks.push({id:uid(),title:"『"+r.title+"』を"+(r.status==="reading"?"続きから読む":"読む"),
       due:"",project:projectForGoal(g),priority:"normal",status:"todo",mode:"online",
       tags:["読書"],repeat:"",estimate:15,subtasks:[],remindAt:"",
-      links:r.booklogUrl?[{url:r.booklogUrl,label:"ブクログの本へ"}]:[],
+      links:booklogMyPageUrl(r)?[{url:booklogMyPageUrl(r),label:"ブクログの自分の本のページへ"}]:[],
       guide:"",booklogKey:key,bookRecordId:r.id,bookGoalId:r.goalId,sortOrder:db.tasks.length,
       original:"ブクログの本棚からタスク化",created:isoDate(new Date())});
     log("本をタスク化: "+r.title); save();
@@ -2880,7 +2913,7 @@ function completeTask(id){
     if(milestoneAdvanced) milestoneAdvanced.m.done=false;
     if(finishedBook) finishedBook.undo();
     save(); render();
-  },"done",finishedBook?{label:"ブクログでも読み終わったに変える",href:finishedBook.url}:null);
+  },"done",finishedBook?{label:"ブクログで読み終わったに変える（ワンタップ）",href:finishedBook.url}:null);
 }
 document.addEventListener("click",e=>{
   const sn=e.target.closest("[data-snooze]"), mv=e.target.closest("[data-move]"),
