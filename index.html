@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=98">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=98">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=99">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=99">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1385,6 +1385,13 @@
     color:var(--pink-deep);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:800;cursor:pointer;
     box-shadow:0 2px 6px rgba(242,78,131,.16)}
   .chat-ask button:active{transform:scale(.97)}
+
+  /* v99: ホーム左列3つ目に「今日のタスク」丸ボタン（スクロール不要・残り件数付き）。
+     左列も右列と同じ3つになり、下端は top11% + 84px*3 + gap14px*2 = 11% + 280px。
+     矢印は top:calc(11% + 294px) のままなので14px空く（76px時は38px）。 */
+  #btnTodayTop .lbl{font-size:10.5px}
+  #btnTodayTop .today-top-count{font-size:10px;font-weight:800;line-height:1.15;color:var(--btn-blue);white-space:nowrap}
+  .badge[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1425,6 +1432,7 @@
       <div class="round-col left">
         <button type="button" class="round-btn pink" id="btnVoice"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></span><span class="lbl">タスク追加</span></button>
         <button class="round-btn" data-go="tasks"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 13 2 2 4-4"/></svg></span><span class="lbl">タスク一覧</span><span class="badge" id="badgeTasks">0</span></button>
+        <button type="button" class="round-btn" id="btnTodayTop" data-go="today" aria-label="今日のタスク画面を開く"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 16 2 2 4-4"/></svg></span><span class="lbl">今日のタスク</span><span class="today-top-count" id="todayTopCount">残り0件</span><span class="badge" id="badgeTodayOverdue" hidden>0</span></button>
       </div>
       <div class="round-col right">
         <button class="round-btn amber" data-go="waits"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="lbl">待ち状態</span><span class="badge" id="badgeWaits">0</span></button>
@@ -3470,8 +3478,13 @@ function todayTaskSets(){
   return {open,overdue:open.filter(t=>diffDays(t.due)<0),dueToday:open.filter(t=>diffDays(t.due)===0),doneToday};
 }
 function renderTodayHome(){
-  const el=$("#todayTasksHome"); if(!el) return;
   const s=todayTaskSets();
+  const topCount=$("#todayTopCount"), topBadge=$("#badgeTodayOverdue"), topBtn=$("#btnTodayTop");
+  if(topCount) topCount.textContent="残り "+s.open.length+"件";
+  if(topBadge){ topBadge.textContent=String(s.overdue.length); topBadge.hidden=!s.overdue.length; }
+  if(topBtn){ const label="今日のタスク画面を開く。残り"+s.open.length+"件"+(s.overdue.length?"（うち昨日以前から残ってる分 "+s.overdue.length+"件）":"");
+    topBtn.setAttribute("aria-label",label); topBtn.title=label; }
+  const el=$("#todayTasksHome"); if(!el) return;
   const sub=s.open.length
     ? (s.overdue.length?("うち昨日以前から残ってる分 "+s.overdue.length+"件"):"今日が期限の分だけですよ")
     : (s.doneToday.length?"今日の分は全部終わってますよ、先生":"今日が期限のタスクはありませんよ");
@@ -4441,7 +4454,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=98",badge:"icons/icon-192.png?v=98",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=99",badge:"icons/icon-192.png?v=99",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -4506,7 +4519,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=98",badge:"icons/icon-192.png?v=98",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=99",badge:"icons/icon-192.png?v=99",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -7404,7 +7417,7 @@ function chatAnswerQuestion(t){
     return "タスクの追加は、ホームの「タスク追加」ボタンからです、先生。\n喋るか文字で入れて、締切や対象を選べます。「明日 TOEICの問題集を15分」みたいに言うと読み取りますよ。";
   }
   if(/今日のタスク画面|今日画面|今日の画面/.test(t)){
-    return "「今日のタスク」画面は、ホームの青いカードか、下の「今日」ボタンから開けます、先生。\n今日が期限の分と、昨日以前から残ってる分が一目で見られて、その場で完了にもできますよ。";
+    return "「今日のタスク」画面は、ホーム左の「今日のタスク」ボタンか、下の「今日」ボタンから開けます、先生。\n今日が期限の分と、昨日以前から残ってる分が一目で見られて、その場で完了にもできますよ。";
   }
   if(/通知/.test(t)&&/仕方|しかた|方法|どう|設定|来ない|こない/.test(t)){
     return "通知は「記録・書き出し」画面で許可できます、先生。\n期限の3時間前くらいに、私が声をかけます。アプリを閉じている間は確実には飛ばせないので、開いた時にもまとめてお知らせしますね。";
