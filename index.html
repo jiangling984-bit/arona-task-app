@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=102">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=102">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=103">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=103">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1522,6 +1522,39 @@
   .task-sub{font-size:13px;font-weight:600;color:var(--muted);line-height:1.65;margin-top:5px;
     overflow-wrap:anywhere}
   .sched-daylist{display:flex;flex-direction:column;gap:8px}
+
+  /* v103: スケジュール自動作成 */
+  .auto-sched{background:linear-gradient(180deg,#ffffff,#f2f9ff);border:2px solid #cfe9f7;
+    border-radius:20px;padding:14px 14px 12px;margin:0 0 14px;
+    box-shadow:0 8px 20px rgba(18,64,105,.10)}
+  .auto-sched h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+  .auto-sched .as-note{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.65;margin:0 0 8px}
+  .auto-sched .as-summary{font-size:13px;font-weight:800;color:#0d6ea8;background:#e8f6ff;
+    border-radius:12px;padding:8px 11px;line-height:1.65;margin:0 0 10px;overflow-wrap:anywhere}
+  .auto-sched .as-row{display:flex;flex-wrap:wrap;gap:8px}
+  .auto-sched .as-row .act{flex:1 1 auto;min-height:46px}
+  .as-form{margin-top:12px;border-top:2px dashed #cfe9f7;padding-top:12px}
+  .as-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .as-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:var(--navy)}
+  .as-field input[type="time"],.as-field input[type="number"]{min-height:46px;border:2px solid #cfe9f7;
+    border-radius:12px;padding:8px 10px;font-size:16px;font-weight:700;color:var(--ink);background:#fff;width:100%}
+  .as-check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--navy);
+    min-height:46px}
+  .as-check input{width:22px;height:22px;flex:none}
+  .as-preview{margin-top:12px;border-top:2px dashed #f3c6d8;padding-top:12px}
+  .as-preview h4{margin:0 0 6px;font-size:15.5px;color:var(--navy)}
+  .as-item{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #eaf4fb;
+    border-left:6px solid var(--pink);border-radius:14px;padding:9px 11px;margin:0 0 8px}
+  .as-item .as-when{flex:none;font-size:13px;font-weight:800;color:var(--pink-deep);line-height:1.5;min-width:92px}
+  .as-item .as-title{flex:1;min-width:0;font-size:14.5px;font-weight:800;color:var(--navy);
+    line-height:1.45;overflow-wrap:anywhere}
+  .as-item .as-title small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+  .as-unplaced{background:#fff7fa;border:2px solid #f6c6d4;border-radius:14px;padding:10px 12px;margin:0 0 10px}
+  .as-unplaced h5{margin:0 0 5px;font-size:13.5px;color:#c62828}
+  .as-unplaced li{font-size:13px;font-weight:700;color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
+  .as-unplaced ul{margin:0;padding-left:18px}
+  .as-warn{background:#fff8ec;border:2px solid #f3d9ae;border-radius:14px;padding:10px 12px;margin:0 0 10px;
+    font-size:13px;font-weight:700;color:#9c5c0c;line-height:1.65}
 </style>
 </head>
 <body>
@@ -2249,6 +2282,7 @@ function normalize(){
   if(db.settings.backupNagDismissedOn===undefined) db.settings.backupNagDismissedOn="";
   normalizeLoginBonus();
   normalizeChat();
+  normalizeAutoSchedule();
   db.goals.forEach(g=>{ g.title=String(g.title); g.unit=String(g.unit||"回"); g.note=String(g.note||""); g.project=String(g.project||""); g.archived=!!g.archived; g.total=Math.max(0,Number.isFinite(+g.total)?+g.total:0); g.weekTarget=Math.max(0,Number.isFinite(+g.weekTarget)?+g.weekTarget:0); normalizeMilestones(g); });
   db.records=db.records.map(normalizeRecord);
   /* 2026-12-17: 勉強記録を一度だけリセット。本棚の登録（本）だけ残し、勉強分は消す。
@@ -2273,6 +2307,9 @@ function normalize(){
     if(t.due&&!parseDue(t.due)) t.due="";
     if(t.checkDate&&!parseDue(t.checkDate)) t.checkDate=""; t.checkDate=t.checkDate||"";
     t.dueTime=/^([01]\d|2[0-3]):[0-5]\d$/.test(t.dueTime||"")?t.dueTime:"";
+    t.planTime=/^([01]\d|2[0-3]):[0-5]\d$/.test(t.planTime||"")?t.planTime:"";
+    t.planDate=(t.planTime&&t.planDate&&parseDue(t.planDate))?t.planDate:"";
+    if(!t.planDate) t.planTime="";
     t.angryNotifiedFor=typeof t.angryNotifiedFor==="string"?t.angryNotifiedFor:"";
     t.angryScheduledFor=typeof t.angryScheduledFor==="string"?t.angryScheduledFor:"";
     t.tags=Array.isArray(t.tags)?t.tags.map(String):[];
@@ -3712,13 +3749,19 @@ function calendarAutoTick(){
 let schedCursor={y:new Date().getFullYear(),m:new Date().getMonth()};
 const SCHED_HOUR_PX=48;
 function schedAddDays(iso,n){ const d=parseDue(iso)||new Date(); d.setDate(d.getDate()+n); return isoDate(d); }
+function schedEffDate(t){ return t.planDate||t.due||""; }
 function schedTasksOn(iso){
-  return db.tasks.filter(t=>t.due===iso&&(t.status==="todo"||t.status==="waiting"||t.status==="done"));
+  return db.tasks.filter(t=>schedEffDate(t)===iso&&(t.status==="todo"||t.status==="waiting"||t.status==="done"));
 }
 function schedOpenOn(iso){ return schedTasksOn(iso).filter(t=>t.status!=="done"); }
 function schedTimeMin(t){
-  const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(t.dueTime||"");
+  const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(t.planTime||t.dueTime||"");
   return m?(+m[1])*60+(+m[2]):null;
+}
+function schedTimeLabel(t){
+  if(t.planTime) return t.planTime+"から";
+  if(t.dueTime) return t.dueTime+"まで";
+  return "時刻なし";
 }
 function schedIsOver(t,now){
   if(t.status!=="todo") return false;
@@ -3810,7 +3853,7 @@ function schedTimeline(dayTasks,selectedIso,todayIso,now){
         : '<span class="tb-check" aria-hidden="true" style="color:var(--pc-deep,#4a657c)">✓</span>')
       +'<button type="button" class="tb-main" data-edit="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を編集する">'
       +'<span class="tb-title">'+esc(t.title)+schedBadge(t,now)+'</span>'
-      +'<span class="tb-meta">'+esc(t.dueTime)+'まで・'+esc(t.project||"その他")+(t.estimate?"・約"+t.estimate+"分":"")+'</span>'
+      +'<span class="tb-meta">'+esc(schedTimeLabel(t))+'・'+esc(t.project||"その他")+(t.estimate?"・約"+t.estimate+"分":"")+'</span>'
       +'</button></div>';
   }
   html+='</div></div>';
@@ -3854,7 +3897,7 @@ function renderScheduleScreen(){
     ? db.tasks.filter(t=>t.status==="todo"&&diffDays(t.due)!==null&&diffDays(t.due)<0)
         .sort((a,b)=>(a.due||"").localeCompare(b.due||"")||((a.dueTime||"99:99").localeCompare(b.dueTime||"99:99")))
     : [];
-  let html='<div class="sched-switch" role="group" aria-label="スケジュールの表示切り替え">'
+  let html=autoSchedPanelHtml()+'<div class="sched-switch" role="group" aria-label="スケジュールの表示切り替え">'
     +'<button type="button" data-sched-mode="day" class="'+(schedMode==="day"?"on":"")+'" aria-pressed="'+(schedMode==="day")+'">日（タイムスケジュール）</button>'
     +'<button type="button" data-sched-mode="month" class="'+(schedMode==="month"?"on":"")+'" aria-pressed="'+(schedMode==="month")+'">月（カレンダー）</button></div>';
   if(schedMode==="month"){
@@ -3884,7 +3927,7 @@ function renderScheduleScreen(){
       html+='<div class="sched-sec">'+(sel.getMonth()+1)+'月'+sel.getDate()+'日のタスク'
         +'<span class="sched-sec-sub">'+dayTasks.length+'件・時刻順、丸で完了、タップで編集</span></div>'
         +'<div class="sched-daylist">'+daySorted.map(t=>schedChip(t,now,
-            schedTimeMin(t)!==null?t.dueTime+"まで":"時刻なし")).join("")+'</div>';
+            schedTimeLabel(t))).join("")+'</div>';
     }
     html+='<div class="sched-sec">タイムスケジュール<span class="sched-sec-sub">残り'+open.length+'件・タップで編集、丸で完了</span></div>'
       +schedTimeline(dayTasks,schedDate,todayIso,now);
@@ -3931,6 +3974,282 @@ document.addEventListener("click",e=>{
     render(); return; }
   const mday=e.target.closest("[data-schedday]");
   if(mday){ schedDate=mday.dataset.schedday; schedMode="day"; schedScrollPending=true; render(); return; }
+});
+
+
+/* v103: スケジュール自動作成。
+   労働時間・睡眠時間を避け、未完了タスクを空き時間へ割り当てる。
+   結果はプレビューで見せ、先生が承認するまでタスクは変えない。
+   割り当ては「やる予定時刻」(planDate/planTime) として保存し、期限(due/dueTime)は変えない。 */
+let autoSchedSettingsOpen=false, autoPlanPreview=null;
+function autoTimeOk(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(v||"")?v:""; }
+function autoMin(v){ const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(v||""); return m?(+m[1])*60+(+m[2]):null; }
+function autoFmtMin(min){ min=Math.max(0,Math.min(1440,Math.round(min)));
+  return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0"); }
+function normalizeAutoSchedule(){
+  const d={wake:"",sleep:"",
+    workWeekday:{enabled:false,start:"",end:""},
+    workWeekend:{enabled:false,start:"",end:""},
+    focusStart:"",focusEnd:"",dailyCapMin:180,blockCapMin:50,breakMin:10,horizonDays:7,
+    lastApplied:null};
+  const a=(db.autoSchedule&&typeof db.autoSchedule==="object"&&!Array.isArray(db.autoSchedule))?db.autoSchedule:{};
+  const work=w=>{ w=(w&&typeof w==="object"&&!Array.isArray(w))?w:{};
+    return {enabled:!!w.enabled,start:autoTimeOk(w.start),end:autoTimeOk(w.end)}; };
+  const clamp=(v,lo,hi,def)=>{ v=+v; return Number.isFinite(v)&&v>0?Math.max(lo,Math.min(hi,Math.round(v))):def; };
+  db.autoSchedule={
+    wake:autoTimeOk(a.wake), sleep:autoTimeOk(a.sleep),
+    workWeekday:work(a.workWeekday), workWeekend:work(a.workWeekend),
+    focusStart:autoTimeOk(a.focusStart), focusEnd:autoTimeOk(a.focusEnd),
+    dailyCapMin:clamp(a.dailyCapMin,15,720,d.dailyCapMin),
+    blockCapMin:clamp(a.blockCapMin,5,240,d.blockCapMin),
+    breakMin:clamp(a.breakMin,0,120,d.breakMin),
+    horizonDays:clamp(a.horizonDays,1,14,d.horizonDays),
+    lastApplied:(a.lastApplied&&typeof a.lastApplied==="object"&&Array.isArray(a.lastApplied.items))
+      ? {at:String(a.lastApplied.at||""),items:a.lastApplied.items
+          .filter(x=>x&&x.id).slice(0,200)
+          .map(x=>({id:String(x.id),prevDate:autoTimeOk(x.prevTime)?String(x.prevDate||""):"",
+                     prevTime:autoTimeOk(x.prevTime)}))}
+      : null
+  };
+  return db.autoSchedule;
+}
+function autoWorkFor(iso){
+  const s=normalizeAutoSchedule(), d=parseDue(iso); if(!d) return null;
+  const w=(d.getDay()===0||d.getDay()===6)?s.workWeekend:s.workWeekday;
+  if(!w.enabled) return null;
+  const st=autoMin(w.start), en=autoMin(w.end);
+  if(st===null||en===null||st===en) return null;
+  return {start:st,end:en<=st?1440:en,label:(d.getDay()===0||d.getDay()===6)?"休日の労働":"平日の労働"};
+}
+function autoAwakeRange(iso){
+  const s=normalizeAutoSchedule();
+  const wake=autoMin(s.wake), sleep=autoMin(s.sleep);
+  const start=wake===null?8*60:wake;
+  let end=sleep===null?23*60:sleep;
+  if(end<=start) end=1440; /* 夜更かし型は24時までとして扱う */
+  return {start,end,wakeSet:wake!==null,sleepSet:sleep!==null};
+}
+function autoSubtract(intervals,cut){
+  const out=[];
+  for(const iv of intervals){
+    if(cut.end<=iv.start||cut.start>=iv.end){ out.push(iv); continue; }
+    if(cut.start>iv.start) out.push({start:iv.start,end:cut.start});
+    if(cut.end<iv.end) out.push({start:cut.end,end:iv.end});
+  }
+  return out.filter(iv=>iv.end-iv.start>=5);
+}
+function autoExistingBlocks(iso){
+  return db.tasks.filter(t=>(t.status==="todo"||t.status==="waiting")&&schedEffDate(t)===iso&&schedTimeMin(t)!==null)
+    .map(t=>({t,start:schedTimeMin(t),end:Math.min(1440,schedTimeMin(t)+Math.max(5,t.estimate||30))}));
+}
+function buildAutoPlan(){
+  const s=normalizeAutoSchedule(), now=new Date(), todayIso=isoDate(now);
+  const warnings=[], items=[], unplaced=[];
+  if(!s.wake||!s.sleep) warnings.push("起きる時間・寝る時間が未設定なので、8:00〜23:00の間で作りました。設定で入れると、その範囲で作り直せます。");
+  const anyWork=[s.workWeekday,s.workWeekend].some(w=>w.enabled&&w.start&&w.end);
+  if(!anyWork) warnings.push("労働時間が未設定なので、仕事の時間を避けずに作りました。労働時間を入れてから作り直すと、その時間を避けます。");
+  const focusSt=autoMin(s.focusStart), focusEn=autoMin(s.focusEnd);
+  const useFocus=focusSt!==null&&focusEn!==null&&focusEn>focusSt;
+  if((s.focusStart||s.focusEnd)&&!useFocus) warnings.push("タスクに使いたい時間帯の開始・終了がそろっていないので、その指定は使わずに作りました。");
+  /* 既に時刻が入っていて労働・睡眠と重なるものは動かさず警告する */
+  for(let i=0;i<s.horizonDays;i++){
+    const iso=schedAddDays(todayIso,i), work=autoWorkFor(iso), awake=autoAwakeRange(iso);
+    for(const b of autoExistingBlocks(iso)){
+      if(work&&b.start<work.end&&b.end>work.start)
+        warnings.push("『"+b.t.title+"』は"+fmt(iso)+" "+autoFmtMin(b.start)+"からで、労働時間と重なっています。動かしていません。");
+      else if(b.start<awake.start||b.end>awake.end)
+        warnings.push("『"+b.t.title+"』は"+fmt(iso)+" "+autoFmtMin(b.start)+"からで、起きている時間の外です。動かしていません。");
+    }
+  }
+  const candidates=db.tasks.filter(t=>t.status==="todo"&&!t.planTime&&!t.dueTime)
+    .sort((a,b)=>{
+      const da=a.due||"9999-12-31", db2=b.due||"9999-12-31";
+      return da.localeCompare(db2)||((PRIO[a.priority]??1)-(PRIO[b.priority]??1))
+        ||((a.estimate||15)-(b.estimate||15))||String(a.title).localeCompare(String(b.title));
+    });
+  const dayState={};
+  const stateFor=iso=>{
+    if(!dayState[iso]){
+      const awake=autoAwakeRange(iso);
+      let intervals=[{start:awake.start,end:awake.end}];
+      if(useFocus){
+        intervals=[{start:Math.max(awake.start,focusSt),end:Math.min(awake.end,focusEn)}]
+          .filter(iv=>iv.end-iv.start>=5);
+      }
+      const work=autoWorkFor(iso);
+      if(work) intervals=autoSubtract(intervals,work);
+      let used=0;
+      for(const b of autoExistingBlocks(iso)){
+        intervals=autoSubtract(intervals,{start:b.start,end:b.end+s.breakMin});
+        if(b.t.status==="todo") used+=b.end-b.start;
+      }
+      dayState[iso]={intervals,used,run:0,lastEnd:null};
+    }
+    return dayState[iso];
+  };
+  const earliestToday=Math.ceil((now.getHours()*60+now.getMinutes()+10)/5)*5;
+  for(const t of candidates){
+    const dur=Math.max(5,Math.min(180,t.estimate||15));
+    const lastDayOffset=t.due
+      ? Math.min(s.horizonDays-1,Math.max(0,Math.round((parseDue(t.due)-parseDue(todayIso))/86400000)))
+      : s.horizonDays-1;
+    let placed=null;
+    for(let off=0;off<=lastDayOffset&&!placed;off++){
+      const iso=schedAddDays(todayIso,off), st=stateFor(iso);
+      if(st.used+dur>s.dailyCapMin) continue;
+      for(const iv of [...st.intervals].sort((a,b)=>a.start-b.start)){
+        let start=Math.max(iv.start,off===0?earliestToday:iv.start);
+        start=Math.ceil(start/5)*5;
+        /* 連続作業の上限に達していたら休憩を入れる */
+        if(st.lastEnd!==null&&st.run>=s.blockCapMin&&start<st.lastEnd+s.breakMin)
+          start=Math.ceil((st.lastEnd+s.breakMin)/5)*5;
+        if(start+dur<=iv.end){
+          placed={id:t.id,title:t.title,date:iso,start,end:start+dur,dur,
+                  due:t.due||"",priority:t.priority};
+          st.intervals=autoSubtract(st.intervals,{start,end:start+dur+s.breakMin});
+          st.used+=dur;
+          st.run=(st.lastEnd!==null&&start-st.lastEnd<=s.breakMin)?st.run+dur:dur;
+          st.lastEnd=start+dur;
+          break;
+        }
+      }
+    }
+    if(placed) items.push(placed);
+    else unplaced.push({id:t.id,title:t.title,due:t.due||"",
+      reason:t.due&&t.due<todayIso?"期限が過ぎていて、今日以降の空きに入りませんでした"
+        :t.due?"期限までに、労働・睡眠を避けた空きがありませんでした"
+        :"この期間の空き（1日の上限 "+s.dailyCapMin+"分）に入りませんでした"});
+  }
+  items.sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+  return {createdAt:new Date().toISOString(),items,unplaced,warnings:[...new Set(warnings)].slice(0,12),
+          candidateCount:candidates.length};
+}
+function autoSchedSummary(){
+  const s=normalizeAutoSchedule();
+  const work=(label,w)=>w.enabled&&w.start&&w.end?label+" "+w.start+"〜"+w.end:label+" 未設定";
+  return "労働: "+work("平日",s.workWeekday)+"／"+work("休日",s.workWeekend)
+    +"　起きる "+(s.wake||"未設定")+"／寝る "+(s.sleep||"未設定")
+    +(s.focusStart&&s.focusEnd?"　タスク時間帯 "+s.focusStart+"〜"+s.focusEnd:"")
+    +"　1日の上限 "+s.dailyCapMin+"分・"+s.horizonDays+"日分";
+}
+function autoTimeField(id,label,value){
+  return '<label class="as-field">'+label+'<input type="time" id="'+id+'" data-preserve="'+id+'" value="'+esc(value||"")+'"></label>';
+}
+function autoSchedPanelHtml(){
+  const s=normalizeAutoSchedule();
+  let html='<div class="auto-sched" id="autoSchedPanel"><h3>スケジュールを自動で作る</h3>'
+    +'<p class="as-note">労働時間と寝ている時間を避けて、未完了タスクを空き時間へ入れます。'
+    +'まず案を見せます。先生が承認するまで、タスクは変わりません。</p>'
+    +'<p class="as-summary">'+esc(autoSchedSummary())+'</p>'
+    +'<div class="as-row"><button type="button" class="act" data-auto-settings aria-expanded="'+autoSchedSettingsOpen+'">'
+    +(autoSchedSettingsOpen?"設定を閉じる":"労働時間などを設定する")+'</button>'
+    +'<button type="button" class="act primary" data-auto-generate>自動で作る</button>'
+    +(s.lastApplied?'<button type="button" class="act" data-auto-undo>前回の自動作成を取り消す</button>':"")
+    +'</div>';
+  if(autoSchedSettingsOpen){
+    html+='<div class="as-form"><div class="as-grid">'
+      +autoTimeField("asWake","起きる時間",s.wake)
+      +autoTimeField("asSleep","寝る時間",s.sleep)
+      +'<label class="as-check"><input type="checkbox" id="asWorkWeekdayOn" '+(s.workWeekday.enabled?"checked":"")+'>平日に働く</label>'
+      +'<label class="as-check"><input type="checkbox" id="asWorkWeekendOn" '+(s.workWeekend.enabled?"checked":"")+'>土日に働く</label>'
+      +autoTimeField("asWorkWeekdayStart","平日の労働 開始",s.workWeekday.start)
+      +autoTimeField("asWorkWeekdayEnd","平日の労働 終了",s.workWeekday.end)
+      +autoTimeField("asWorkWeekendStart","土日の労働 開始",s.workWeekend.start)
+      +autoTimeField("asWorkWeekendEnd","土日の労働 終了",s.workWeekend.end)
+      +autoTimeField("asFocusStart","タスクに使いたい時間帯 開始（任意）",s.focusStart)
+      +autoTimeField("asFocusEnd","タスクに使いたい時間帯 終了（任意）",s.focusEnd)
+      +'<label class="as-field">1日のタスク上限（分）<input type="number" id="asDailyCap" data-preserve="asDailyCap" min="15" max="720" step="15" value="'+s.dailyCapMin+'"></label>'
+      +'<label class="as-field">何日分作るか<input type="number" id="asHorizon" data-preserve="asHorizon" min="1" max="14" step="1" value="'+s.horizonDays+'"></label>'
+      +'<label class="as-field">連続作業の上限（分）<input type="number" id="asBlockCap" data-preserve="asBlockCap" min="5" max="240" step="5" value="'+s.blockCapMin+'"></label>'
+      +'<label class="as-field">休憩（分）<input type="number" id="asBreak" data-preserve="asBreak" min="0" max="120" step="5" value="'+s.breakMin+'"></label>'
+      +'</div><p class="as-note" style="margin-top:10px">労働時間は後から入れても大丈夫です。入れたら「自動で作る」を押し直してください。</p>'
+      +'<div class="as-row"><button type="button" class="act primary" data-auto-save-settings>設定を保存する</button></div></div>';
+  }
+  if(autoPlanPreview){
+    const p=autoPlanPreview;
+    html+='<div class="as-preview" id="autoPlanPreview"><h4>自動作成の案（まだ確定していません）</h4>';
+    if(p.warnings.length)
+      html+='<div class="as-warn">'+p.warnings.map(w=>"・"+esc(w)).join("<br>")+'</div>';
+    if(p.items.length){
+      html+=p.items.map(it=>{
+        const d=parseDue(it.date);
+        return '<div class="as-item"><span class="as-when">'+(d?(d.getMonth()+1)+"/"+d.getDate()+"（"+"日月火水木金土"[d.getDay()]+"）":"")
+          +'<br>'+autoFmtMin(it.start)+"〜"+autoFmtMin(it.end)+'</span>'
+          +'<span class="as-title">'+esc(it.title)
+          +'<small>'+it.dur+'分'+(it.due?"・期限 "+esc(fmt(it.due)):"・期限なし")+'</small></span></div>';
+      }).join("");
+    }else{
+      html+='<p class="as-note">入れられるタスクはありませんでした。時刻が入っていない未完了タスクが対象です。</p>';
+    }
+    if(p.unplaced.length){
+      html+='<div class="as-unplaced"><h5>入らなかった分（'+p.unplaced.length+'件）</h5><ul>'
+        +p.unplaced.map(u=>'<li>'+esc(u.title)+(u.due?"（期限 "+esc(fmt(u.due))+"）":"")+" — "+esc(u.reason)+'</li>').join("")
+        +'</ul></div>';
+    }
+    html+='<div class="as-row">'
+      +(p.items.length?'<button type="button" class="act primary" data-auto-approve>この案で確定する</button>':"")
+      +'<button type="button" class="act" data-auto-regenerate>作り直す</button>'
+      +'<button type="button" class="act" data-auto-cancel>やめる</button></div></div>';
+  }
+  return html+'</div>';
+}
+function autoSaveSettingsFromForm(){
+  const s=normalizeAutoSchedule();
+  const val=id=>{ const el=document.getElementById(id); return el?el.value:""; };
+  const chk=id=>{ const el=document.getElementById(id); return !!(el&&el.checked); };
+  const next={wake:autoTimeOk(val("asWake")),sleep:autoTimeOk(val("asSleep")),
+    workWeekday:{enabled:chk("asWorkWeekdayOn"),start:autoTimeOk(val("asWorkWeekdayStart")),end:autoTimeOk(val("asWorkWeekdayEnd"))},
+    workWeekend:{enabled:chk("asWorkWeekendOn"),start:autoTimeOk(val("asWorkWeekendStart")),end:autoTimeOk(val("asWorkWeekendEnd"))},
+    focusStart:autoTimeOk(val("asFocusStart")),focusEnd:autoTimeOk(val("asFocusEnd")),
+    dailyCapMin:+val("asDailyCap")||s.dailyCapMin,blockCapMin:+val("asBlockCap")||s.blockCapMin,
+    breakMin:val("asBreak")===""?s.breakMin:+val("asBreak"),
+    horizonDays:+val("asHorizon")||s.horizonDays,lastApplied:s.lastApplied};
+  for(const [label,w] of [["平日の労働",next.workWeekday],["土日の労働",next.workWeekend]]){
+    if(w.enabled&&(!w.start||!w.end)){ toast(label+"の開始と終了を入れてください、先生"); return false; }
+  }
+  if((next.focusStart&&!next.focusEnd)||(!next.focusStart&&next.focusEnd)){
+    toast("タスクに使いたい時間帯は、開始と終了を両方入れるか、両方空にしてください"); return false;
+  }
+  db.autoSchedule=next; normalizeAutoSchedule(); autoPlanPreview=null; autoSchedSettingsOpen=false;
+  save(); render(); toast("設定を保存しました、先生。「自動で作る」で案を作れますよ");
+  return true;
+}
+function autoApprovePlan(){
+  if(!autoPlanPreview||!autoPlanPreview.items.length) return;
+  const applied=[];
+  for(const it of autoPlanPreview.items){
+    const t=db.tasks.find(x=>x.id===it.id);
+    if(!t||t.status!=="todo"||t.planTime||t.dueTime) continue;
+    applied.push({id:t.id,prevDate:t.planDate||"",prevTime:t.planTime||""});
+    t.planDate=it.date; t.planTime=autoFmtMin(it.start);
+  }
+  const s=normalizeAutoSchedule();
+  s.lastApplied={at:new Date().toISOString(),items:applied};
+  autoPlanPreview=null; save(); render();
+  toast(applied.length+"件をスケジュールに入れました、先生",()=>autoUndoApplied());
+}
+function autoUndoApplied(){
+  const s=normalizeAutoSchedule();
+  if(!s.lastApplied) return;
+  for(const it of s.lastApplied.items){
+    const t=db.tasks.find(x=>x.id===it.id);
+    if(t){ t.planDate=it.prevDate||""; t.planTime=it.prevTime||""; }
+  }
+  s.lastApplied=null; autoPlanPreview=null; save(); render();
+  toast("自動作成を取り消しました、先生");
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-auto-settings]")){ autoSchedSettingsOpen=!autoSchedSettingsOpen; render(); return; }
+  if(e.target.closest("[data-auto-save-settings]")){ autoSaveSettingsFromForm(); return; }
+  if(e.target.closest("[data-auto-generate]")||e.target.closest("[data-auto-regenerate]")){
+    autoPlanPreview=buildAutoPlan(); render();
+    const pv=document.getElementById("autoPlanPreview");
+    if(pv&&pv.scrollIntoView) pv.scrollIntoView({block:"start"});
+    return;
+  }
+  if(e.target.closest("[data-auto-approve]")){ autoApprovePlan(); return; }
+  if(e.target.closest("[data-auto-cancel]")){ autoPlanPreview=null; render(); return; }
+  if(e.target.closest("[data-auto-undo]")){ autoUndoApplied(); return; }
 });
 
 /* Round 12: 再描画で入力中状態を消さない */
@@ -4876,7 +5195,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=102",badge:"icons/icon-192.png?v=102",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=103",badge:"icons/icon-192.png?v=103",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -4941,7 +5260,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=102",badge:"icons/icon-192.png?v=102",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=103",badge:"icons/icon-192.png?v=103",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
