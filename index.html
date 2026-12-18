@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=133">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=133">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=134">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=134">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1762,7 +1762,8 @@
   #screen-records .outfit-row{margin:10px 0 0}
 
   /* v133: 2分ミッション集中画面。画面いっぱいに覆い、下部ナビ等を押せなくする。
-     やめる時は3秒長押し。終わったら完了／続ける／閉じるを選ぶ。 */
+     v134: やめる時は30秒長押し。戻るボタンでも閉じない。
+     終わったら完了／続ける／閉じるを選ぶ。 */
   #firstStartModal{z-index:80;background:linear-gradient(180deg,#123a63,#0d2440);backdrop-filter:none;align-items:stretch}
   #firstStartModal .focus-sheet{width:min(560px,100%);margin:0 auto;min-height:100dvh;overflow:auto;
     display:flex;flex-direction:column;align-items:center;text-align:center;
@@ -1791,7 +1792,8 @@
   .focus-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:auto;padding-top:16px}
   .focus-actions[hidden]{display:none!important}
   .focus-actions .act{min-height:56px;padding:14px 22px;font-size:16px}
-  #focusQuit{position:relative;overflow:hidden;--hold:0%}
+  #focusQuit{position:relative;overflow:hidden;--hold:0%;touch-action:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #focusQuit::before{content:"";position:absolute;inset:0;width:var(--hold);
     background:rgba(242,78,131,.35);pointer-events:none}
   #focusQuit span{position:relative}
@@ -2067,7 +2069,7 @@ document.addEventListener("click",function(e){
 
 
 
-<!-- v133: 2分ミッション集中画面（画面いっぱい・タイマー付き・やめる時は3秒長押し） -->
+<!-- v133/v134: 2分ミッション集中画面（画面いっぱい・タイマー付き・やめる時は30秒長押し・戻るでも閉じない） -->
 <div class="modal" id="firstStartModal" aria-hidden="true"><div class="focus-sheet">
   <h2 class="sr-only">2分ミッション</h2>
   <div class="focus-top"><span class="focus-badge">2分ミッション</span><span class="focus-state" id="focusState">集中中</span></div>
@@ -2076,13 +2078,13 @@ document.addEventListener("click",function(e){
   <div class="first-start-task" id="firstStartTask"></div>
   <div id="focusTimer" role="timer" aria-label="残り時間">2:00</div>
   <div class="focus-progress" aria-hidden="true"><i id="focusProgressFill"></i></div>
-  <p class="focus-note">この画面の間は、アプリの他のボタンは押せません。作業先を開いてもタイマーは進みます。<br>
-  アプリを閉じるとタイマーは止まります。他のアプリまでは止められないので、そこは先生にお任せしますね。</p>
+  <p class="focus-note">この画面の間は、アプリの他のボタンは押せません。スマホの戻るボタンでも閉じません。作業先を開いてもタイマーは進みます。<br>
+  アプリを閉じるとタイマーは止まります。ホームボタンや他のアプリまでは止められないので、そこは先生にお任せしますね。</p>
   <div id="firstStartLinks"></div>
   <p id="focusHoldHint" role="status"></p>
   <div class="focus-actions" id="focusRunningActions">
     <button type="button" class="act" id="focusPause">一時停止</button>
-    <button type="button" class="act danger" id="focusQuit"><span>やめる（3秒長押し）</span></button>
+    <button type="button" class="act danger" id="focusQuit"><span id="focusQuitLabel">やめる（30秒長押し）</span></button>
   </div>
   <div class="focus-actions" id="focusDoneActions" hidden>
     <button type="button" class="act primary" id="firstStartDone">完了にする</button>
@@ -2720,7 +2722,15 @@ try{
 }catch(e){ navHistoryOk=false; }
 window.addEventListener("popstate",e=>{
   const openModal=[...document.querySelectorAll(".modal.open")].pop();
-  if(openModal){ if(!(openModal.id==="firstStartModal"&&document.body.classList.contains("focus-locked"))) openModal.classList.remove("open"); navPushHistory(navIndex); return; }
+  if(openModal){
+    if(openModal.id==="firstStartModal"&&document.body.classList.contains("focus-locked")){
+      /* v134: 集中中は戻るボタンで閉じない。履歴を積み直して受け止め、残り時間を知らせる */
+      navPushHistory(navIndex);
+      if(typeof focusBackGuard==="function") focusBackGuard();
+      return;
+    }
+    openModal.classList.remove("open"); navPushHistory(navIndex); return;
+  }
   const st=e.state;
   if(!st||typeof st.aronaIdx!=="number"){ navPushHistory(navIndex); return; }
   if(st.aronaIdx===navIndex){ if(navIndex===0) navPushHistory(0); return; }
@@ -6122,7 +6132,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=133",badge:"icons/icon-192.png?v=133",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=134",badge:"icons/icon-192.png?v=134",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6187,7 +6197,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=133",badge:"icons/icon-192.png?v=133",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=134",badge:"icons/icon-192.png?v=134",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6981,6 +6991,7 @@ $("#importFile").addEventListener("change",e=>{
 let firstStartTaskId="";
 /* v133: 2分ミッション集中画面の状態。初期化 render() より前に定義する（v98 TDZ防止）。 */
 const FOCUS_SECONDS=120;
+const FOCUS_HOLD_MS=30000; /* v134: やめる長押しは30秒 */
 let focusTimerId=null, focusEndsAt=0, focusRemainMs=FOCUS_SECONDS*1000;
 let focusPaused=false, focusFinished=false, focusAudioCtx=null;
 let focusHoldTimer=null, focusHoldTick=null;
@@ -7007,7 +7018,8 @@ function normalizeNightNotes(){
    既存データの t.firstStep は保持するが、どこにも表示しない。 */
 
 /* v133: 2分ミッション集中画面。画面いっぱいに覆って他のボタンを押せなくし、
-   やめる時は3秒長押し。作業先を開いてもタイマーは進む（壁時計で数える）。
+   v134: やめる時は30秒長押し。戻るボタンでも閉じない。
+   作業先を開いてもタイマーは進む（壁時計で数える）。
    アプリを閉じたらタイマーは止まる（保存しない）。 */
 function focusLine(text){
   const line=$("#focusAronaLine"); if(!line) return;
@@ -7085,6 +7097,14 @@ function startFocusMission(t){
   const quit=$("#focusQuit"); if(quit) quit.style.setProperty("--hold","0%");
   document.body.classList.add("focus-locked");
   const m=$("#firstStartModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
+  /* v134: 全画面表示を試みる。対応していない・断られた場合はそのまま続ける */
+  try{
+    const root=document.documentElement;
+    if(root&&root.requestFullscreen&&!document.fullscreenElement){
+      const p=root.requestFullscreen({navigationUI:"hide"});
+      if(p&&p.catch) p.catch(()=>{ try{ const q=root.requestFullscreen(); if(q&&q.catch) q.catch(()=>{}); }catch(e){} });
+    }
+  }catch(e){}
   /* 終了音を鳴らせるよう、押した合図のうちに音の準備をしておく */
   try{
     const AC=window.AudioContext||window.webkitAudioContext;
@@ -7114,15 +7134,35 @@ function cancelFocusHold(){
   if(focusHoldTimer){ clearTimeout(focusHoldTimer); focusHoldTimer=null; }
   if(focusHoldTick){ clearInterval(focusHoldTick); focusHoldTick=null; }
   const quit=$("#focusQuit"); if(quit) quit.style.setProperty("--hold","0%");
+  const label=$("#focusQuitLabel"); if(label) label.textContent="やめる（30秒長押し）";
 }
 function closeFocusMission(){
   stopFocusInterval(); cancelFocusHold();
   focusPaused=false; focusFinished=false; firstStartTaskId="";
   document.body.classList.remove("focus-locked");
+  try{ if(document.fullscreenElement&&document.exitFullscreen){ const p=document.exitFullscreen(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){}
   const m=$("#firstStartModal");
   if(m){ m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
 }
-/* やめるボタンは3秒長押し。短く押しただけでは出られない。 */
+/* v134: 戻るボタン・全画面解除で集中画面を閉じない。残り時間を知らせる。
+   猫耳・風船の固定セリフは上書きせず、案内行（hint）に出す。 */
+function focusRemainText(){
+  const remain=focusPaused||focusFinished?focusRemainMs:Math.max(0,focusEndsAt-Date.now());
+  const s=Math.max(0,Math.ceil(remain/1000));
+  return Math.floor(s/60)+"分"+String(s%60).padStart(2,"0")+"秒";
+}
+function focusBackGuard(){
+  if(focusFinished) return;
+  const hint=$("#focusHoldHint");
+  if(hint) hint.textContent="あと"+focusRemainText()+"ですよ、先生。戻るボタンでは閉じません。やめる時は「やめる」を30秒長押ししてくださいね。";
+  try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
+}
+document.addEventListener("fullscreenchange",()=>{
+  if(document.fullscreenElement) return;
+  if(!document.body.classList.contains("focus-locked")||focusFinished) return;
+  focusBackGuard();
+});
+/* やめるボタンは30秒長押し。短く押しただけでは出られない。途中で離したら最初から。 */
 function bindFocusQuit(){
   const quit=$("#focusQuit"); if(!quit||quit.dataset.focusBound) return;
   quit.dataset.focusBound="1";
@@ -7132,23 +7172,26 @@ function bindFocusQuit(){
     if(e&&e.preventDefault) e.preventDefault();
     cancelFocusHold();
     const started=Date.now();
-    const hint=$("#focusHoldHint");
-    if(hint) hint.textContent="そのまま押し続けてください、先生…";
-    focusHoldTick=setInterval(()=>{
-      const p=Math.min(100,(Date.now()-started)/3000*100);
-      quit.style.setProperty("--hold",p+"%");
-    },50);
+    const hint=$("#focusHoldHint"), label=$("#focusQuitLabel");
+    const drawHold=()=>{
+      const left=Math.max(0,FOCUS_HOLD_MS-(Date.now()-started));
+      quit.style.setProperty("--hold",Math.min(100,(Date.now()-started)/FOCUS_HOLD_MS*100)+"%");
+      if(label) label.textContent="やめる（あと"+Math.ceil(left/1000)+"秒）";
+      if(hint) hint.textContent="やめるまであと"+Math.ceil(left/1000)+"秒… そのまま押し続けてください、先生。離したら最初からです。";
+    };
+    drawHold();
+    focusHoldTick=setInterval(drawHold,100);
     focusHoldTimer=setTimeout(()=>{
       cancelFocusHold();
       closeFocusMission();
       toast("2分ミッションをやめました、先生。また始めたくなったら声をかけてくださいね");
-    },3000);
+    },FOCUS_HOLD_MS);
   };
   const end=()=>{
     if(!focusHoldTimer) return;
     cancelFocusHold();
     const hint=$("#focusHoldHint");
-    if(hint) hint.textContent="やめる時は、3秒長押ししてくださいね、先生。";
+    if(hint) hint.textContent="離したら最初からです、先生。やめる時は、30秒押し続けてくださいね。";
   };
   quit.addEventListener("pointerdown",begin);
   quit.addEventListener("pointerup",end);
@@ -7157,6 +7200,7 @@ function bindFocusQuit(){
   quit.addEventListener("keydown",begin);
   quit.addEventListener("keyup",end);
   quit.addEventListener("click",e=>{ e.preventDefault(); });
+  quit.addEventListener("contextmenu",e=>{ e.preventDefault(); });
 }
 bindFocusQuit();
 
@@ -7697,7 +7741,7 @@ function chatAnswerQuestion(t){
   }
   /* v133: タイマーは2分ミッションの集中画面にある */
   if(/集中タイマー|タイマー|ポモドーロ/.test(t)){
-    return "タイマーは、ホームの「2分ミッション」にありますよ、先生。\n始めると画面いっぱいの集中画面になって、2:00から数えます。やめる時は3秒長押しです。";
+    return "タイマーは、ホームの「2分ミッション」にありますよ、先生。\n始めると画面いっぱいの集中画面になって、2:00から数えます。戻るボタンでは閉じず、やめる時は30秒長押しです。";
   }
   /* 外した機能は、使えるふりをしない */
   if(/始めやすくする|止まってる|決められないので|思いつきを置く|寄り道の受け皿/.test(t)){
