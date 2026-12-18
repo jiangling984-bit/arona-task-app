@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=97">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=97">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=98">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=98">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2127,8 +2127,8 @@ function normalize(){
     t.title=String(t.title); t.project=String(t.project||"その他");
     if(!["todo","waiting","done","archived"].includes(t.status)) t.status="todo";
     if(!["high","normal","low"].includes(t.priority)) t.priority="normal";
-    if(t.due&&!/^\d{4}-\d{2}-\d{2}$/.test(t.due)) t.due="";
-    if(t.checkDate&&!/^\d{4}-\d{2}-\d{2}$/.test(t.checkDate)) t.checkDate=""; t.checkDate=t.checkDate||"";
+    if(t.due&&!parseDue(t.due)) t.due="";
+    if(t.checkDate&&!parseDue(t.checkDate)) t.checkDate=""; t.checkDate=t.checkDate||"";
     t.dueTime=/^([01]\d|2[0-3]):[0-5]\d$/.test(t.dueTime||"")?t.dueTime:"";
     t.angryNotifiedFor=typeof t.angryNotifiedFor==="string"?t.angryNotifiedFor:"";
     t.angryScheduledFor=typeof t.angryScheduledFor==="string"?t.angryScheduledFor:"";
@@ -3831,7 +3831,7 @@ function angryKeyHas(field,deadline,level){ if(!field) return false; const keys=
 function angryKeyAdd(field,deadline,level){ const keys=field?String(field).split(",").filter(Boolean):[]; const k=angryKey(deadline,level); if(!keys.includes(k)) keys.push(k); return keys.join(","); }
 function taskDeadline(t){
   if(!t||!/^\d{4}-\d{2}-\d{2}$/.test(t.due||"")) return null;
-  const d=parseDue(t.due);
+  const d=parseDue(t.due); if(!d) return null;
   const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(t.dueTime||"");
   if(m) d.setHours(+m[1],+m[2],0,0); else d.setHours(23,59,0,0);
   return d;
@@ -4124,14 +4124,15 @@ function render(){
   else if(today.guide){ todayAction.innerHTML=`<div class="guide">${esc(today.guide)}</div><div class="row"><button class="act primary" data-done="${today.id}">完了にする</button><button class="act" data-focus="${today.id}">集中タイマー</button></div>`; }
   else todayAction.innerHTML=`<div class="row"><button class="act primary" data-done="${today.id}">完了にする</button><button class="act" data-focus="${today.id}">集中タイマー</button></div>`;
   $("#btnRest").textContent=rested?"休みを取り消す":"今日は無理（正式に休み）";
-  drawAronaSpeech(now,todos,waits,rested,today);
-  renderAdhdPanel(today,todos,rested);
-  renderHomeNotices(todos,waits);
-  renderTodayHome();
-  if(activeScreen==="screen-today") renderTodayScreen();
-  renderLoginHome();
-  renderChatHome();
-  if(activeScreen==="screen-chat") renderChatScreen();
+  /* v98: 1つのパネルが壊れても、ほかの描画（ゲージ・チャット等）を止めない */
+  try{ drawAronaSpeech(now,todos,waits,rested,today); }catch(e){ console.error(e); }
+  try{ renderAdhdPanel(today,todos,rested); }catch(e){ console.error(e); }
+  try{ renderHomeNotices(todos,waits); }catch(e){ console.error(e); }
+  try{ renderTodayHome(); }catch(e){ console.error(e); }
+  if(activeScreen==="screen-today"){ try{ renderTodayScreen(); }catch(e){ console.error(e); } }
+  try{ renderLoginHome(); }catch(e){ console.error(e); }
+  try{ renderChatHome(); }catch(e){ console.error(e); }
+  if(activeScreen==="screen-chat"){ try{ renderChatScreen(); }catch(e){ console.error(e); } }
   const bt=$("#badgeTasks"), bw=$("#badgeWaits");
   bt.textContent=todos.length; bt.style.display=todos.length?"flex":"none";
   bw.textContent=waits.length; bw.style.display=waits.length?"flex":"none";
@@ -4440,7 +4441,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=97",badge:"icons/icon-192.png?v=97",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=98",badge:"icons/icon-192.png?v=98",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -4505,7 +4506,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=97",badge:"icons/icon-192.png?v=97",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=98",badge:"icons/icon-192.png?v=98",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6933,8 +6934,24 @@ document.addEventListener("keydown",e=>{
   if(subIn){ e.preventDefault(); const card=subIn.closest(".card"), b=card&&card.querySelector("[data-subadd]"); if(b)b.click(); }
 });
 
+/* v98: ミッション定義は初期化 render より前に置く。
+   後半で const 定義すると、ミッション進行中の保存データで開いた時に
+   renderChatHome が TDZ 例外を出し、後段のハンドラ登録まで止まっていた。 */
+const CHAT_MISSION_STEPS=[
+  {title:"布団から出て立つ",cheer:"まずは布団から出て立つだけです、先生。考えなくて大丈夫です、体だけ動かしましょう。"},
+  {title:"水を飲む",cheer:"次は水を飲みましょう。コップ1杯で大丈夫ですよ、先生。"},
+  {title:"サプリを飲む",cheer:"サプリを飲みましょう、先生。水と一緒に、忘れないうちにどうぞ。"},
+  {title:"顔を洗う",cheer:"顔を洗いましょう。冷たい水で一気に目が覚めますよ、先生。"},
+  {title:"歯を磨く",cheer:"歯を磨きましょう。ここまで来たら、もう起きているのと同じですよ。"},
+  {title:"机に座る",cheer:"最後に、机に座りましょう。座れたら勝ちですよ、先生！"}
+];
+const CHAT_MISSION_POINTS=15;
 if(outfitMode()==="random") rerollRandomOutfit();
-save(); render(); maybeMorningPreview(); autoImportBooklogOnOpen();
+/* v98: 初期化で例外が出ても後段（チャットのハンドラ登録等）を止めない */
+try{ save(); }catch(e){ console.error(e); }
+try{ render(); }catch(e){ console.error(e); }
+try{ maybeMorningPreview(); }catch(e){ console.error(e); }
+try{ autoImportBooklogOnOpen(); }catch(e){ console.error(e); }
 
 
 /* Round 8: task edit / archive restore / rest cancel */
@@ -7169,15 +7186,6 @@ document.addEventListener("click",e=>{
 /* v92: アロナと話す（アプリ内チャット＋起き上がりミッション）
    Museには接続しない。アプリ内で動くルールベース応答で、オフラインでも使える。
    将来AIに差し替える場合も、chatReplyText の返り値だけ差し替えればよい形にしてある。 */
-const CHAT_MISSION_STEPS=[
-  {title:"布団から出て立つ",cheer:"まずは布団から出て立つだけです、先生。考えなくて大丈夫です、体だけ動かしましょう。"},
-  {title:"水を飲む",cheer:"次は水を飲みましょう。コップ1杯で大丈夫ですよ、先生。"},
-  {title:"サプリを飲む",cheer:"サプリを飲みましょう、先生。水と一緒に、忘れないうちにどうぞ。"},
-  {title:"顔を洗う",cheer:"顔を洗いましょう。冷たい水で一気に目が覚めますよ、先生。"},
-  {title:"歯を磨く",cheer:"歯を磨きましょう。ここまで来たら、もう起きているのと同じですよ。"},
-  {title:"机に座る",cheer:"最後に、机に座りましょう。座れたら勝ちですよ、先生！"}
-];
-const CHAT_MISSION_POINTS=15;
 function normalizeChat(){
   const c=(db.chat&&typeof db.chat==="object"&&!Array.isArray(db.chat))?db.chat:{};
   const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!!parseDue(s);
@@ -7648,8 +7656,8 @@ function chatSend(raw){
   }catch(e){
     try{ chatPush("arona",chatCantAnswer()); }catch(_){}
   }finally{
-    save();
-    render();
+    try{ save(); }catch(e){ console.error(e); }
+    try{ render(); }catch(e){ console.error(e); }
   }
   return true;
 }
