@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=135">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=135">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=136">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=136">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1764,40 +1764,51 @@
   /* v133: 2分ミッション集中画面。画面いっぱいに覆い、下部ナビ等を押せなくする。
      v134: やめる時は30秒長押し。戻るボタンでも閉じない。
      終わったら完了／続ける／閉じるを選ぶ。 */
-  #firstStartModal{z-index:80;background:linear-gradient(180deg,#123a63,#0d2440);backdrop-filter:none;align-items:stretch}
-  #firstStartModal .focus-sheet{width:min(560px,100%);margin:0 auto;min-height:100dvh;overflow:auto;
-    display:flex;flex-direction:column;align-items:center;text-align:center;
-    padding:calc(18px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+  #firstStartModal{z-index:80;background:linear-gradient(180deg,#123a63,#0d2440);backdrop-filter:none;align-items:stretch;padding:0}
+  /* v136: 集中画面はスクロールなしで1画面に全部収める */
+  #firstStartModal .focus-sheet{width:min(560px,100%);margin:0 auto;height:100dvh;max-height:100dvh;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;
+    padding:calc(10px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));
     color:#fff}
   .focus-top{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
   .focus-badge{background:linear-gradient(180deg,#ff9dbd,var(--pink-deep));color:#fff;font-weight:800;
-    border-radius:999px;padding:7px 16px;font-size:15px;letter-spacing:.06em;
+    border-radius:999px;padding:5px 14px;font-size:14px;letter-spacing:.06em;
     box-shadow:0 8px 18px rgba(242,78,131,.4),inset 0 1.5px 2px rgba(255,255,255,.55)}
   .focus-state{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);color:#fff;
-    font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px}
-  #focusAronaImg{height:min(34dvh,300px);width:auto;max-width:78vw;object-fit:contain;margin-top:10px;
+    font-weight:800;border-radius:999px;padding:4px 12px;font-size:13px}
+  #focusAronaImg{height:min(21dvh,170px);width:auto;max-width:62vw;object-fit:contain;margin-top:6px;flex:0 1 auto;min-height:0;
     filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
-  .focus-line{background:rgba(255,255,255,.94);color:var(--navy);font-weight:700;line-height:1.65;
-    border-radius:20px;padding:12px 16px;margin:12px 0 4px;width:100%;font-size:15.5px;
+  .focus-line{background:rgba(255,255,255,.94);color:var(--navy);font-weight:700;line-height:1.5;
+    border-radius:18px;padding:8px 14px;margin:8px 0 2px;width:100%;font-size:14.5px;
     box-shadow:0 10px 22px rgba(0,0,0,.25)}
-  #firstStartModal .first-start-task{width:100%;margin:12px 0 2px;font-size:24px}
-  #focusTimer{font-size:clamp(64px,18vw,96px);font-weight:800;line-height:1.05;letter-spacing:.04em;
-    font-variant-numeric:tabular-nums;text-shadow:0 6px 22px rgba(0,0,0,.4);margin-top:8px}
-  .focus-progress{width:100%;height:14px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+  #firstStartModal .first-start-task{width:100%;margin:8px 0 0;font-size:21px;line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #focusTimer{font-size:clamp(52px,13dvh,84px);font-weight:800;line-height:1.05;letter-spacing:.04em;
+    font-variant-numeric:tabular-nums;text-shadow:0 6px 22px rgba(0,0,0,.4);margin-top:2px}
+  .focus-progress{width:100%;height:10px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:6px 0 2px}
   .focus-progress i{display:block;height:100%;width:100%;border-radius:999px;
     background:linear-gradient(90deg,#7cccf7,#ff9dbd);transition:width .25s linear}
-  .focus-note{color:rgba(255,255,255,.85);font-size:13px;font-weight:700;line-height:1.7;margin:10px 0}
+  .focus-note{color:rgba(255,255,255,.85);font-size:11.5px;font-weight:700;line-height:1.55;margin:6px 0 2px}
   #firstStartLinks{width:100%}
   #firstStartLinks .work-link-row{justify-content:center}
-  .focus-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:auto;padding-top:16px}
+  .focus-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:auto;padding-top:8px}
   .focus-actions[hidden]{display:none!important}
-  .focus-actions .act{min-height:56px;padding:14px 22px;font-size:16px}
+  .focus-actions .act{min-height:50px;padding:11px 20px;font-size:15.5px}
+  #firstStartLinks .work-link-btn{min-height:46px}
+  @media (max-height:640px){
+    #focusAronaImg{height:min(15dvh,110px)}
+    .focus-line{font-size:13.5px;padding:6px 12px}
+    #firstStartModal .first-start-task{font-size:18px}
+    #focusTimer{font-size:clamp(44px,11dvh,64px)}
+    .focus-note{display:none}
+    .focus-actions .act{min-height:46px;padding:9px 16px}
+  }
   #focusQuit{position:relative;overflow:hidden;--hold:0%;touch-action:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #focusQuit::before{content:"";position:absolute;inset:0;width:var(--hold);
     background:rgba(242,78,131,.35);pointer-events:none}
   #focusQuit span{position:relative}
-  #focusHoldHint{color:#ffd3e2;font-size:13.5px;font-weight:800;min-height:1.4em;margin:8px 0 0}
+  #focusHoldHint{color:#ffd3e2;font-size:12.5px;font-weight:800;min-height:1.35em;margin:5px 0 0;line-height:1.45}
 </style>
 </head>
 <body>
@@ -2069,7 +2080,7 @@ document.addEventListener("click",function(e){
 
 
 
-<!-- v133〜v135: 2分ミッション集中画面（画面いっぱい・タイマー付き・やめる時は30秒長押し・戻るでも閉じない） -->
+<!-- v133〜v136: 2分ミッション集中画面（画面いっぱい・タイマー付き・やめる時は30秒長押し・戻るでも閉じない） -->
 <div class="modal" id="firstStartModal" aria-hidden="true"><div class="focus-sheet">
   <h2 class="sr-only">2分ミッション</h2>
   <div class="focus-top"><span class="focus-badge">2分ミッション</span><span class="focus-state" id="focusState">集中中</span></div>
@@ -6151,7 +6162,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=135",badge:"icons/icon-192.png?v=135",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=136",badge:"icons/icon-192.png?v=136",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6216,7 +6227,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=135",badge:"icons/icon-192.png?v=135",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=136",badge:"icons/icon-192.png?v=136",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -7111,7 +7122,9 @@ function runFocusTimer(){
 function pushFocusGuardEntry(){
   try{
     focusGuardSeq++;
-    history.pushState({aronaIdx:navIndex,aronaFocus:true,aronaFocusSeq:focusGuardSeq},"","#arona-focus-"+focusGuardSeq);
+    /* v136: URLは変えない。フラグメント付きの履歴は実機でまとめて
+       飛ばされて戻れてしまうことがあるため、同じURLで積む。 */
+    history.pushState({aronaIdx:navIndex,aronaFocus:true,aronaFocusSeq:focusGuardSeq},"");
     return true;
   }catch(e){ return false; }
 }
@@ -7237,6 +7250,20 @@ document.addEventListener("fullscreenchange",()=>{
       if(p&&p.catch) p.catch(()=>{});
     }
   }catch(e){}
+});
+/* v136: 集中中のタップのたびに受け止めを補充する。
+   操作の直後に入れた履歴は、実機Chromeの履歴操作介入で飛ばされにくい。 */
+document.addEventListener("pointerdown",()=>{
+  if(!document.body.classList.contains("focus-locked")) return;
+  const st=history.state;
+  if(!st||!st.aronaFocus||focusGuardDepth<FOCUS_GUARD_DEPTH) replenishFocusGuard(st);
+},true);
+/* v136: 戻るでアプリ自体が閉じそうな時の最後の受け止め。
+   集中中だけ離脱確認を出し、「このページに留まる」で戻れるようにする。
+   集中画面を閉じた後は通常通り（確認は出ない）。 */
+window.addEventListener("beforeunload",e=>{
+  if(!document.body.classList.contains("focus-locked")) return;
+  e.preventDefault(); e.returnValue="";
 });
 /* v135: 作業先から戻ってきた時など、集中中なのに履歴位置がずれていたら補充する */
 document.addEventListener("visibilitychange",()=>{
