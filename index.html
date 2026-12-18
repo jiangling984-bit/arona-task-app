@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=132">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=132">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=133">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=133">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1760,6 +1760,42 @@
   #screen-tasks #homeNotices{margin:10px 0}
   #screen-records .habit-home{margin:0;width:100%}
   #screen-records .outfit-row{margin:10px 0 0}
+
+  /* v133: 2分ミッション集中画面。画面いっぱいに覆い、下部ナビ等を押せなくする。
+     やめる時は3秒長押し。終わったら完了／続ける／閉じるを選ぶ。 */
+  #firstStartModal{z-index:80;background:linear-gradient(180deg,#123a63,#0d2440);backdrop-filter:none;align-items:stretch}
+  #firstStartModal .focus-sheet{width:min(560px,100%);margin:0 auto;min-height:100dvh;overflow:auto;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    padding:calc(18px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+    color:#fff}
+  .focus-top{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .focus-badge{background:linear-gradient(180deg,#ff9dbd,var(--pink-deep));color:#fff;font-weight:800;
+    border-radius:999px;padding:7px 16px;font-size:15px;letter-spacing:.06em;
+    box-shadow:0 8px 18px rgba(242,78,131,.4),inset 0 1.5px 2px rgba(255,255,255,.55)}
+  .focus-state{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);color:#fff;
+    font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px}
+  #focusAronaImg{height:min(34dvh,300px);width:auto;max-width:78vw;object-fit:contain;margin-top:10px;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+  .focus-line{background:rgba(255,255,255,.94);color:var(--navy);font-weight:700;line-height:1.65;
+    border-radius:20px;padding:12px 16px;margin:12px 0 4px;width:100%;font-size:15.5px;
+    box-shadow:0 10px 22px rgba(0,0,0,.25)}
+  #firstStartModal .first-start-task{width:100%;margin:12px 0 2px;font-size:24px}
+  #focusTimer{font-size:clamp(64px,18vw,96px);font-weight:800;line-height:1.05;letter-spacing:.04em;
+    font-variant-numeric:tabular-nums;text-shadow:0 6px 22px rgba(0,0,0,.4);margin-top:8px}
+  .focus-progress{width:100%;height:14px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+  .focus-progress i{display:block;height:100%;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,#7cccf7,#ff9dbd);transition:width .25s linear}
+  .focus-note{color:rgba(255,255,255,.85);font-size:13px;font-weight:700;line-height:1.7;margin:10px 0}
+  #firstStartLinks{width:100%}
+  #firstStartLinks .work-link-row{justify-content:center}
+  .focus-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:auto;padding-top:16px}
+  .focus-actions[hidden]{display:none!important}
+  .focus-actions .act{min-height:56px;padding:14px 22px;font-size:16px}
+  #focusQuit{position:relative;overflow:hidden;--hold:0%}
+  #focusQuit::before{content:"";position:absolute;inset:0;width:var(--hold);
+    background:rgba(242,78,131,.35);pointer-events:none}
+  #focusQuit span{position:relative}
+  #focusHoldHint{color:#ffd3e2;font-size:13.5px;font-weight:800;min-height:1.4em;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -2031,16 +2067,27 @@ document.addEventListener("click",function(e){
 
 
 
-<!-- 2分だけ始めるモーダル（時間は測らず、始める合図だけ） -->
-<div class="modal" id="firstStartModal"><div class="sheet">
-  <h2>2分だけ始める</h2>
-  <p class="hint">時間は測りません、先生。下のタスクを、2分くらいの気持ちでやってみましょう。全部終わらなくて大丈夫です。</p>
+<!-- v133: 2分ミッション集中画面（画面いっぱい・タイマー付き・やめる時は3秒長押し） -->
+<div class="modal" id="firstStartModal" aria-hidden="true"><div class="focus-sheet">
+  <h2 class="sr-only">2分ミッション</h2>
+  <div class="focus-top"><span class="focus-badge">2分ミッション</span><span class="focus-state" id="focusState">集中中</span></div>
+  <img id="focusAronaImg" alt="アロナ">
+  <p class="focus-line" id="focusAronaLine">先生、2分だけです。私もここで見ていますから、一緒にやりましょうね。</p>
   <div class="first-start-task" id="firstStartTask"></div>
+  <div id="focusTimer" role="timer" aria-label="残り時間">2:00</div>
+  <div class="focus-progress" aria-hidden="true"><i id="focusProgressFill"></i></div>
+  <p class="focus-note">この画面の間は、アプリの他のボタンは押せません。作業先を開いてもタイマーは進みます。<br>
+  アプリを閉じるとタイマーは止まります。他のアプリまでは止められないので、そこは先生にお任せしますね。</p>
   <div id="firstStartLinks"></div>
-  <p class="hint">できたら、下の「完了にする」を押してください。途中まででも、始めたら勝ちですよ。続きは閉じてからどうぞ。</p>
-  <div class="row">
+  <p id="focusHoldHint" role="status"></p>
+  <div class="focus-actions" id="focusRunningActions">
+    <button type="button" class="act" id="focusPause">一時停止</button>
+    <button type="button" class="act danger" id="focusQuit"><span>やめる（3秒長押し）</span></button>
+  </div>
+  <div class="focus-actions" id="focusDoneActions" hidden>
     <button type="button" class="act primary" id="firstStartDone">完了にする</button>
-    <button type="button" class="act" data-close="firstStartModal">閉じてやる</button>
+    <button type="button" class="act" id="focusContinue">続ける（もう2分）</button>
+    <button type="button" class="act" id="focusClose">閉じる</button>
   </div>
 </div></div>
 
@@ -2673,7 +2720,7 @@ try{
 }catch(e){ navHistoryOk=false; }
 window.addEventListener("popstate",e=>{
   const openModal=[...document.querySelectorAll(".modal.open")].pop();
-  if(openModal){ openModal.classList.remove("open"); navPushHistory(navIndex); return; }
+  if(openModal){ if(!(openModal.id==="firstStartModal"&&document.body.classList.contains("focus-locked"))) openModal.classList.remove("open"); navPushHistory(navIndex); return; }
   const st=e.state;
   if(!st||typeof st.aronaIdx!=="number"){ navPushHistory(navIndex); return; }
   if(st.aronaIdx===navIndex){ if(navIndex===0) navPushHistory(0); return; }
@@ -2683,7 +2730,7 @@ window.addEventListener("popstate",e=>{
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g) go(g.dataset.go);
   if(e.target.closest("[data-navback]")) goBack();
-  const c=e.target.closest("[data-close]"); if(c) $("#"+c.dataset.close).classList.remove("open");
+  const c=e.target.closest("[data-close]"); if(c&&!(c.dataset.close==="firstStartModal"&&document.body.classList.contains("focus-locked"))) $("#"+c.dataset.close).classList.remove("open");
 });
 
 /* ルールベース整形（AIなし） */
@@ -6075,7 +6122,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=132",badge:"icons/icon-192.png?v=132",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=133",badge:"icons/icon-192.png?v=133",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6140,7 +6187,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=132",badge:"icons/icon-192.png?v=132",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=133",badge:"icons/icon-192.png?v=133",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6932,6 +6979,11 @@ $("#importFile").addEventListener("change",e=>{
    normalize() はこの定義より前に走るため、normalizeNightNotes は
    後段の const / let を参照せず、リテラルだけで持つ。 */
 let firstStartTaskId="";
+/* v133: 2分ミッション集中画面の状態。初期化 render() より前に定義する（v98 TDZ防止）。 */
+const FOCUS_SECONDS=120;
+let focusTimerId=null, focusEndsAt=0, focusRemainMs=FOCUS_SECONDS*1000;
+let focusPaused=false, focusFinished=false, focusAudioCtx=null;
+let focusHoldTimer=null, focusHoldTick=null;
 function normalizeNightNotes(){
   const raw=Array.isArray(db.nightNotes)?db.nightNotes:[];
   const seen=new Set(), out=[];
@@ -6953,6 +7005,161 @@ function normalizeNightNotes(){
 }
 /* v132: カードには「2分だけ始める」ボタンだけを出す（説明文は出さない）。
    既存データの t.firstStep は保持するが、どこにも表示しない。 */
+
+/* v133: 2分ミッション集中画面。画面いっぱいに覆って他のボタンを押せなくし、
+   やめる時は3秒長押し。作業先を開いてもタイマーは進む（壁時計で数える）。
+   アプリを閉じたらタイマーは止まる（保存しない）。 */
+function focusLine(text){
+  const line=$("#focusAronaLine"); if(!line) return;
+  const o=typeof effectiveOutfit==="function"?effectiveOutfit(new Date()):"";
+  line.textContent=(o==="balloon"||o==="balloon_black")?"先生、本当に愛してます。大好きですから捨てないで"
+    :(o==="catballoon"||o==="catballoon_black")?"にゃん♡にゃん♡":text;
+}
+function focusFmt(ms){
+  const s=Math.max(0,Math.ceil(ms/1000));
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function drawFocusTimer(){
+  const remain=focusPaused||focusFinished?focusRemainMs:Math.max(0,focusEndsAt-Date.now());
+  const el=$("#focusTimer"); if(el) el.textContent=focusFmt(remain);
+  const fill=$("#focusProgressFill");
+  if(fill) fill.style.width=Math.max(0,Math.min(100,remain/(FOCUS_SECONDS*1000)*100))+"%";
+  const st=$("#focusState");
+  if(st) st.textContent=focusFinished?"2分できました！":focusPaused?"一時停止中":"集中中";
+  const pause=$("#focusPause");
+  if(pause) pause.textContent=focusPaused?"再開する":"一時停止";
+}
+function focusBeep(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    if(!focusAudioCtx) focusAudioCtx=new AC();
+    if(focusAudioCtx.state==="suspended") focusAudioCtx.resume();
+    const t0=focusAudioCtx.currentTime;
+    [880,1174].forEach((f,i)=>{
+      const o=focusAudioCtx.createOscillator(), g=focusAudioCtx.createGain();
+      o.type="sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t0+i*0.22);
+      g.gain.exponentialRampToValueAtTime(0.18,t0+i*0.22+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.22+0.2);
+      o.connect(g); g.connect(focusAudioCtx.destination);
+      o.start(t0+i*0.22); o.stop(t0+i*0.22+0.22);
+    });
+  }catch(e){}
+}
+function stopFocusInterval(){
+  if(focusTimerId){ clearInterval(focusTimerId); focusTimerId=null; }
+}
+function finishFocusMission(){
+  stopFocusInterval();
+  focusRemainMs=0; focusFinished=true; focusPaused=false;
+  drawFocusTimer();
+  focusLine("やりましたね、先生！ 2分できましたよ。始めたら勝ちです。完了にしますか？ もう2分続けますか？");
+  const run=$("#focusRunningActions"), done=$("#focusDoneActions");
+  if(run) run.hidden=true; if(done) done.hidden=false;
+  const hint=$("#focusHoldHint"); if(hint) hint.textContent="";
+  try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+  focusBeep();
+}
+function tickFocusMission(){
+  if(focusPaused||focusFinished) return;
+  if(Date.now()>=focusEndsAt){ finishFocusMission(); return; }
+  drawFocusTimer();
+}
+function runFocusTimer(){
+  stopFocusInterval();
+  focusEndsAt=Date.now()+focusRemainMs;
+  focusTimerId=setInterval(tickFocusMission,200);
+  drawFocusTimer();
+}
+function startFocusMission(t){
+  firstStartTaskId=t.id;
+  focusRemainMs=FOCUS_SECONDS*1000; focusPaused=false; focusFinished=false;
+  $("#firstStartTask").textContent=t.title;
+  $("#firstStartLinks").innerHTML=workLinkButtonsHtml(t);
+  const home=$("#aronaImg"), img=$("#focusAronaImg");
+  if(img&&home) img.src=home.getAttribute("src")||"";
+  focusLine("先生、2分だけです。私もここで見ていますから、一緒にやりましょうね。");
+  const run=$("#focusRunningActions"), done=$("#focusDoneActions");
+  if(run) run.hidden=false; if(done) done.hidden=true;
+  const hint=$("#focusHoldHint"); if(hint) hint.textContent="";
+  const quit=$("#focusQuit"); if(quit) quit.style.setProperty("--hold","0%");
+  document.body.classList.add("focus-locked");
+  const m=$("#firstStartModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
+  /* 終了音を鳴らせるよう、押した合図のうちに音の準備をしておく */
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){ if(!focusAudioCtx) focusAudioCtx=new AC(); if(focusAudioCtx.state==="suspended") focusAudioCtx.resume(); }
+  }catch(e){}
+  runFocusTimer();
+}
+function toggleFocusPause(){
+  if(focusFinished) return;
+  if(focusPaused){
+    focusPaused=false; runFocusTimer();
+    focusLine("再開ですね、先生。残りの時間、一緒にいきましょう。");
+  }else{
+    focusRemainMs=Math.max(0,focusEndsAt-Date.now());
+    focusPaused=true; stopFocusInterval(); drawFocusTimer();
+    focusLine("一時停止しました、先生。戻ったら「再開する」を押してくださいね。");
+  }
+}
+function continueFocusMission(){
+  focusRemainMs=FOCUS_SECONDS*1000; focusPaused=false; focusFinished=false;
+  const run=$("#focusRunningActions"), done=$("#focusDoneActions");
+  if(run) run.hidden=false; if(done) done.hidden=true;
+  focusLine("もう2分ですね、先生。さすがです。私も付き合いますからね。");
+  runFocusTimer();
+}
+function cancelFocusHold(){
+  if(focusHoldTimer){ clearTimeout(focusHoldTimer); focusHoldTimer=null; }
+  if(focusHoldTick){ clearInterval(focusHoldTick); focusHoldTick=null; }
+  const quit=$("#focusQuit"); if(quit) quit.style.setProperty("--hold","0%");
+}
+function closeFocusMission(){
+  stopFocusInterval(); cancelFocusHold();
+  focusPaused=false; focusFinished=false; firstStartTaskId="";
+  document.body.classList.remove("focus-locked");
+  const m=$("#firstStartModal");
+  if(m){ m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
+}
+/* やめるボタンは3秒長押し。短く押しただけでは出られない。 */
+function bindFocusQuit(){
+  const quit=$("#focusQuit"); if(!quit||quit.dataset.focusBound) return;
+  quit.dataset.focusBound="1";
+  const begin=e=>{
+    if(focusFinished) return;
+    if(e&&e.type==="keydown"&&(e.repeat||(e.key!=="Enter"&&e.key!==" "))) return;
+    if(e&&e.preventDefault) e.preventDefault();
+    cancelFocusHold();
+    const started=Date.now();
+    const hint=$("#focusHoldHint");
+    if(hint) hint.textContent="そのまま押し続けてください、先生…";
+    focusHoldTick=setInterval(()=>{
+      const p=Math.min(100,(Date.now()-started)/3000*100);
+      quit.style.setProperty("--hold",p+"%");
+    },50);
+    focusHoldTimer=setTimeout(()=>{
+      cancelFocusHold();
+      closeFocusMission();
+      toast("2分ミッションをやめました、先生。また始めたくなったら声をかけてくださいね");
+    },3000);
+  };
+  const end=()=>{
+    if(!focusHoldTimer) return;
+    cancelFocusHold();
+    const hint=$("#focusHoldHint");
+    if(hint) hint.textContent="やめる時は、3秒長押ししてくださいね、先生。";
+  };
+  quit.addEventListener("pointerdown",begin);
+  quit.addEventListener("pointerup",end);
+  quit.addEventListener("pointerleave",end);
+  quit.addEventListener("pointercancel",end);
+  quit.addEventListener("keydown",begin);
+  quit.addEventListener("keyup",end);
+  quit.addEventListener("click",e=>{ e.preventDefault(); });
+}
+bindFocusQuit();
+
 function twoMinButtonHtml(t){
   if(!t||t.status==="done"||t.status==="archived") return "";
   return '<div class="two-min-row"><button type="button" class="act primary" data-first-start="'
@@ -7023,24 +7230,21 @@ document.addEventListener("click",e=>{
     const todos=sorted(db.tasks.filter(t=>t.status==="todo"));
     const t=db.tasks.find(x=>x.id===db.todayId&&x.status==="todo")||pickToday(todos);
     if(!t){ toast("今日のタスクは空っぽです、先生。まず「タスク追加」から1つだけ入れてみましょう"); return; }
-    firstStartTaskId=t.id;
-    $("#firstStartTask").textContent=t.title;
-    $("#firstStartLinks").innerHTML=workLinkButtonsHtml(t);
-    const m=$("#firstStartModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
+    startFocusMission(t);
     return;
   }
   const fs=e.target.closest("[data-first-start]");
   if(fs){
     const t=db.tasks.find(x=>x.id===fs.dataset.firstStart); if(!t) return;
-    firstStartTaskId=t.id;
-    $("#firstStartTask").textContent=t.title;
-    $("#firstStartLinks").innerHTML=workLinkButtonsHtml(t);
-    const m=$("#firstStartModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
+    startFocusMission(t);
     return;
   }
+  if(e.target.closest("#focusPause")){ toggleFocusPause(); return; }
+  if(e.target.closest("#focusContinue")){ continueFocusMission(); return; }
+  if(e.target.closest("#focusClose")){ closeFocusMission(); return; }
   if(e.target.closest("#firstStartDone")){
-    const id=firstStartTaskId; firstStartTaskId="";
-    $("#firstStartModal").classList.remove("open");
+    const id=firstStartTaskId;
+    closeFocusMission();
     if(id) completeTask(id);
     return;
   }
@@ -7491,9 +7695,9 @@ function chatAnswerQuestion(t){
   if(/最初の一手/.test(t)){
     return "「最初の一手」は、今のアプリには入っていないんです、先生。分かりにくかったので外しました。\nタスクはそのまま見られますし、ホームの「2分ミッション」で今日のタスクを2分だけ始められますよ。";
   }
-  /* 集中タイマーは外したので、使えるふりをしない */
+  /* v133: タイマーは2分ミッションの集中画面にある */
   if(/集中タイマー|タイマー|ポモドーロ/.test(t)){
-    return "集中タイマーは、今のアプリには入っていないんです、先生。使わないので外しました。\n代わりに、ホームの「2分ミッション」やタスクの「2分だけ始める」ボタンで、今日のタスクを2分だけ始められますよ。";
+    return "タイマーは、ホームの「2分ミッション」にありますよ、先生。\n始めると画面いっぱいの集中画面になって、2:00から数えます。やめる時は3秒長押しです。";
   }
   /* 外した機能は、使えるふりをしない */
   if(/始めやすくする|止まってる|決められないので|思いつきを置く|寄り道の受け皿/.test(t)){
@@ -8013,11 +8217,11 @@ checkLoginBonus();
   document.querySelectorAll(".modal").forEach(m=>{
     syncModal(m);
     new MutationObserver(()=>syncModal(m)).observe(m,{attributes:true,attributeFilter:["class"]});
-    m.addEventListener("click",e=>{ if(e.target===m) m.classList.remove("open"); });
+    m.addEventListener("click",e=>{ if(e.target===m&&!(m.id==="firstStartModal"&&document.body.classList.contains("focus-locked"))) m.classList.remove("open"); });
   });
   document.addEventListener("keydown",e=>{
     const open=[...document.querySelectorAll(".modal.open")].pop(); if(!open) return;
-    if(e.key==="Escape"){ e.preventDefault(); open.classList.remove("open"); }
+    if(e.key==="Escape"){ e.preventDefault(); if(!(open.id==="firstStartModal"&&document.body.classList.contains("focus-locked"))) open.classList.remove("open"); }
     if(e.key==="Tab"){
       const f=[...open.querySelectorAll("button,input,select,textarea,a[href]")].filter(x=>!x.disabled&&x.offsetParent!==null);
       if(!f.length) return;
