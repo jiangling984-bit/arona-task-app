@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=109">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=109">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=110">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=110">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1628,6 +1628,36 @@
     font-size:13.5px;font-weight:700;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
   @media(max-width:420px){.hb-checks{grid-template-columns:1fr}.hb-check{min-height:52px}}
 
+
+  /* v110: 全タスクに1つ1つの完了ボタン（丸チェックだけにせず「完了」と分かる形） */
+  .complete-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-width:72px;min-height:52px;padding:8px 14px;border:0;border-radius:18px;cursor:pointer;
+    background:linear-gradient(180deg,#5ec46a,#2e9e5b);color:#fff;font-size:15px;font-weight:800;
+    line-height:1.2;white-space:nowrap;
+    box-shadow:0 6px 14px rgba(46,158,91,.35),inset 0 1.5px 2px rgba(255,255,255,.65)}
+  .complete-btn:active{transform:scale(.96)}
+  .complete-btn .cb-mark{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;
+    color:#2e9e5b;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .complete-btn.stack{flex-direction:column;gap:3px;width:66px;min-width:66px;min-height:66px;
+    padding:8px 4px;border-radius:20px}
+  .complete-btn.stack .cb-mark{width:28px;height:28px;font-size:17px}
+  .complete-btn.small{min-width:62px;min-height:46px;padding:6px 11px;font-size:14px;border-radius:15px}
+  .complete-btn.small .cb-mark{width:21px;height:21px;font-size:13px}
+  .complete-btn.compact{min-width:54px;min-height:42px;padding:5px 8px;font-size:12.5px;border-radius:13px;gap:4px}
+  .complete-btn.compact .cb-mark{width:18px;height:18px;font-size:11px}
+  .complete-btn.restore{background:linear-gradient(180deg,#ffffff,#eef4f9);color:var(--navy);
+    border:2px solid #c9dcea;box-shadow:0 4px 10px rgba(18,64,105,.14)}
+  .complete-btn.restore .cb-mark{background:#e8f6ff;color:#0d6ea8}
+  .today-done-item .td-title{flex:1;min-width:0;overflow-wrap:anywhere}
+  .goal-task-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+  .goal-task-row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #eaf4fb;
+    border-left:6px solid var(--pc,#9db4c4);border-radius:16px;padding:8px 10px;
+    box-shadow:0 5px 14px rgba(18,64,105,.08)}
+  .goal-task-row .gt-main{flex:1;min-width:0}
+  .goal-task-row .gt-title{display:block;font-size:15px;font-weight:800;color:var(--navy);
+    line-height:1.4;overflow-wrap:anywhere}
+  .goal-task-row .gt-meta{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+
   /* v109: 曜日ごとの予定（毎週） */
   .weekly-panel{background:linear-gradient(180deg,#ffffff,#fff7fa);border:2px solid #f3c6d8;
     border-radius:20px;padding:14px 14px 12px;margin:0 0 14px;
@@ -2330,6 +2360,7 @@ function roadmapHtml(g){
     '<div class="week-plan">今週やる分: '+(pr.next?esc(pr.next.title):"全段階が完了")+
     (weekOpen.length?'／実行タスク'+weekOpen.length+'件が待っています':"")+
     (pr.actionDone?'／終わらせた実行タスク'+pr.actionDone+'件':"")+'</div>'+
+    (weekOpen.length?'<div class="goal-task-list">'+weekOpen.map(t=>'<div class="goal-task-row" style="'+colorStyle(colorForProject(t.project))+'"><span class="gt-main"><span class="gt-title">'+esc(t.title)+'</span><span class="gt-meta">'+esc(t.project||"その他")+'・締切 '+dueLabel(t).text+(t.due?"（"+fmt(t.due)+"）":"")+(t.estimate?"・約"+t.estimate+"分":"")+'</span></span>'+completeButtonHtml(t,"small")+'</div>').join("")+'</div>':"")+
     '<p class="rm-note">目の前の実行タスクを終わらせていくと、段階が進みます。終わらなかった分は来週の先頭に置き直します（量は増やしません）。</p>'+
     '<div class="ms-list">'+items+"</div>"+
     '<div class="ms-add"><input type="text" data-preserve="msin-'+esc(g.id)+'" id="msin-'+esc(g.id)+'" placeholder="段階を追加">'+
@@ -3739,6 +3770,14 @@ function snoozeDate(kind){
   else { const diff=(8-d.getDay())%7||7; d.setDate(d.getDate()+diff); }
   return isoDate(d);
 }
+/* v110: 全タスク共通の完了ボタン。未完了は「✓ 完了」、完了済みは「↩ 戻す」。
+   曜日予定には使わない。ボタンは編集ボタンとは別要素なので、押しても編集は開かない。 */
+function completeButtonHtml(t,cls){
+  const c="complete-btn"+(cls?" "+cls:"");
+  if(t.status==="done")
+    return '<button type="button" class="'+c+' restore" data-restore="'+esc(t.id)+'" data-restore-btn="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を未完了に戻す"><span class="cb-mark" aria-hidden="true">↩</span><span>戻す</span></button>';
+  return '<button type="button" class="'+c+'" data-done="'+esc(t.id)+'" data-complete-btn="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を完了にする"><span class="cb-mark" aria-hidden="true">✓</span><span>完了</span></button>';
+}
 function taskCard(t){
   const repeatLabel={daily:"毎日",weekly:"毎週",monthly:"毎月"}[t.repeat]||"";
   const pc=colorForProject(t.project);
@@ -3756,7 +3795,7 @@ function taskCard(t){
   const grp=dueGroup(t);
   return `<div class="card colored task-card due-${grp}" style="${colorStyle(pc)}">
     <div class="task-head">
-      ${t.status!=="done"?`<button type="button" class="task-check" data-done="${esc(t.id)}" aria-label="「${esc(t.title)}」を完了にする">✓</button>`:""}
+      ${completeButtonHtml(t,"stack")}
       <div class="task-body"><h3>${esc(t.title)}</h3>
       <div class="task-due-line">${dueText(t)}${t.dueTime?`<span class="due-pill time">${esc(t.dueTime)}まで</span>`:""}</div>
       <div class="task-tags">${tags}</div>
@@ -3819,7 +3858,7 @@ function todayTaskCard(t){
     +(t.estimate?'<span class="tag est">約'+t.estimate+'分</span>':"")
     +(t.tags||[]).map(x=>'<span class="tag label">#'+esc(x)+'</span>').join("");
   return '<div class="card colored today-card" style="'+colorStyle(pc)+'">'
-    +'<button type="button" class="today-check" data-done="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を完了にする">✓</button>'
+    +completeButtonHtml(t,"stack")
     +'<div class="today-body"><h3>'+esc(t.title)+'</h3>'
     +'<div class="meta">'+when+time+'<br>'+tags+'</div>'
     +taskLinksHtml(t)
@@ -3852,7 +3891,7 @@ function renderTodayScreen(){
   }
   if(s.doneToday.length){
     html+='<div class="today-sec">今日完了したもの（'+s.doneToday.length+'件）</div><div class="card">'
-      +s.doneToday.map(t=>'<div class="today-done-item"><span class="td-check" aria-hidden="true">✓</span><s>'+esc(t.title)+'</s></div>').join("")
+      +s.doneToday.map(t=>'<div class="today-done-item"><span class="td-check" aria-hidden="true">✓</span><s class="td-title">'+esc(t.title)+'</s>'+completeButtonHtml(t,"small")+'</div>').join("")
       +'</div>';
   }
   el.innerHTML=html;
@@ -3916,9 +3955,7 @@ function schedBadge(t,now){
 function schedChip(t,now,extraMeta){
   const pc=colorForProject(t.project), over=schedIsOver(t,now);
   return '<div class="sched-chip'+(over?" over":"")+(t.status==="done"?" done":"")+'" style="'+colorStyle(pc)+'">'
-    +(t.status!=="done"
-      ? '<button type="button" class="sc-check" data-done="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を完了にする">✓</button>'
-      : '<span class="sc-check" aria-hidden="true" style="color:var(--pc-deep,#4a657c)">✓</span>')
+    +completeButtonHtml(t,"small")
     +'<button type="button" class="sc-main" data-edit="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を編集する">'
     +'<span class="sc-title">'+esc(t.title)+schedBadge(t,now)+'</span>'
     +'<span class="sc-meta">'+esc(t.project||"その他")+(t.estimate?"・約"+t.estimate+"分":"")+(extraMeta?"・"+esc(extraMeta):"")+'</span>'
@@ -4237,9 +4274,7 @@ function schedTimeline(dayTasks,selectedIso,todayIso,now,dayEvents){
     const t=p.t, pc=colorForProject(t.project), over=schedIsOver(t,now);
     html+='<div class="tl-block'+(over?" over":"")+(t.status==="done"?" done":"")+'" data-sched-block="'+esc(t.id)+'"'
       +' style="'+colorStyle(pc)+pos+'">'
-      +(t.status!=="done"
-        ? '<button type="button" class="tb-check" data-done="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を完了にする">✓</button>'
-        : '<span class="tb-check" aria-hidden="true" style="color:var(--pc-deep,#4a657c)">✓</span>')
+      +completeButtonHtml(t,"compact")
       +'<button type="button" class="tb-main" data-edit="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を編集する">'
       +'<span class="tb-title">'+esc(t.title)+schedBadge(t,now)+'</span>'
       +'<span class="tb-meta">'+esc(schedTimeLabel(t))+'・'+esc(t.project||"その他")+(t.estimate?"・約"+t.estimate+"分":"")+'</span>'
@@ -4325,7 +4360,7 @@ function renderScheduleScreen(){
         return ma-mb;
       });
       html+='<div class="sched-sec">'+(sel.getMonth()+1)+'月'+sel.getDate()+'日のタスク'
-        +'<span class="sched-sec-sub">'+dayTasks.length+'件・時刻順、丸で完了、タップで編集</span></div>'
+        +'<span class="sched-sec-sub">'+dayTasks.length+'件・時刻順、「完了」ボタンで完了、タイトルをタップで編集</span></div>'
         +'<div class="sched-daylist">'+daySorted.map(t=>schedChip(t,now,
             schedTimeLabel(t))).join("")+'</div>';
     }
@@ -5678,10 +5713,10 @@ function render(){
     if(first) todayAction.innerHTML=`<a class="act link-btn" href="${esc(first.url)}" target="_blank" rel="noopener noreferrer">↗ その場で済ませる: ${esc(first.label||inferLinkLabel(today,first.url))}</a>`;
     else if(today.guide) todayAction.innerHTML=`<div class="guide">${esc(today.guide)}</div>`;
     else if(/価格.*決める|決める/.test(today.title)) todayAction.innerHTML=`<button class="act link-btn" data-go="tasks">価格を決める</button>`;
-    else todayAction.innerHTML=`<div class="row"><button class="act primary" data-done="${today.id}">完了にする</button><button class="act" data-focus="${today.id}">集中タイマー</button></div>`;
+    else todayAction.innerHTML=`<div class="row"><button type="button" class="complete-btn" data-done="${today.id}" data-complete-btn="${today.id}" aria-label="「${esc(today.title)}」を完了にする"><span class="cb-mark" aria-hidden="true">✓</span><span>完了</span></button><button class="act" data-focus="${today.id}">集中タイマー</button></div>`;
   }
-  else if(today.guide){ todayAction.innerHTML=`<div class="guide">${esc(today.guide)}</div><div class="row"><button class="act primary" data-done="${today.id}">完了にする</button><button class="act" data-focus="${today.id}">集中タイマー</button></div>`; }
-  else todayAction.innerHTML=`<div class="row"><button class="act primary" data-done="${today.id}">完了にする</button><button class="act" data-focus="${today.id}">集中タイマー</button></div>`;
+  else if(today.guide){ todayAction.innerHTML=`<div class="guide">${esc(today.guide)}</div><div class="row"><button type="button" class="complete-btn" data-done="${today.id}" data-complete-btn="${today.id}" aria-label="「${esc(today.title)}」を完了にする"><span class="cb-mark" aria-hidden="true">✓</span><span>完了</span></button><button class="act" data-focus="${today.id}">集中タイマー</button></div>`; }
+  else todayAction.innerHTML=`<div class="row"><button type="button" class="complete-btn" data-done="${today.id}" data-complete-btn="${today.id}" aria-label="「${esc(today.title)}」を完了にする"><span class="cb-mark" aria-hidden="true">✓</span><span>完了</span></button><button class="act" data-focus="${today.id}">集中タイマー</button></div>`;
   $("#btnRest").textContent=rested?"休みを取り消す":"今日は無理（正式に休み）";
   /* v98: 1つのパネルが壊れても、ほかの描画（ゲージ・チャット等）を止めない */
   try{ drawAronaSpeech(now,todos,waits,rested,today); }catch(e){ console.error(e); }
@@ -5792,7 +5827,7 @@ function render(){
   }
   const arch=db.tasks.filter(t=>t.status==="done"||t.status==="archived");
   if(activeScreen==="screen-records"){
-    $("#archiveList").innerHTML=arch.length?arch.slice(0,100).map(t=>`<div class="meta">・${esc(t.title)}（${t.status==="done"?"完了":"アーカイブ"}） <button class="act small" data-restore="${t.id}">戻す</button></div>`).join("")+(arch.length>100?'<div class="meta">ほか'+(arch.length-100)+'件</div>':""):'<div class="meta">まだありません。</div>';
+    $("#archiveList").innerHTML=arch.length?arch.slice(0,100).map(t=>`<div class="meta">・${esc(t.title)}（${t.status==="done"?"完了":"アーカイブ"}） <button type="button" class="complete-btn small restore" data-restore="${t.id}" data-restore-btn="${t.id}" aria-label="「${esc(t.title)}」を未完了に戻す"><span class="cb-mark" aria-hidden="true">↩</span><span>戻す</span></button></div>`).join("")+(arch.length>100?'<div class="meta">ほか'+(arch.length-100)+'件</div>':""):'<div class="meta">まだありません。</div>';
     $("#historyList").innerHTML=db.history.length?db.history.slice(0,20).map(h=>`<div>${esc(String(h.at).slice(0,10))} ${esc(h.text)}</div>`).join(""):'<div class="meta">まだ履歴はありません。</div>';
   }
   applyTheme(now);
@@ -6034,7 +6069,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=109",badge:"icons/icon-192.png?v=109",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=110",badge:"icons/icon-192.png?v=110",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6099,7 +6134,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=109",badge:"icons/icon-192.png?v=109",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=110",badge:"icons/icon-192.png?v=110",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
