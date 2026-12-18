@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=90">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=90">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=91">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=91">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -204,7 +204,7 @@
 
   /* ===== 下部ナビ ===== */
   nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);display:grid;
-    grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.97);border-top:2px solid #e2f1fa;
+    grid-template-columns:repeat(6,1fr);background:rgba(255,255,255,.97);border-top:2px solid #e2f1fa;
     padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20;
     box-shadow:0 -10px 26px rgba(18,64,105,.14)}
   nav button{border:0;background:none;font-size:11.5px;font-weight:800;color:#93a9ba;padding:7px 2px 6px;
@@ -1282,6 +1282,48 @@
   .login-next{margin:12px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
   .login-next b{color:var(--pink-deep)}
   .login-close{width:100%;min-height:52px;font-size:15.5px;margin-top:18px}
+
+  /* v91: 今日のタスク専用画面とホーム入口 */
+  #todayTasksHome{margin:10px 18px 0}
+  #todayTasksHome:empty{display:none}
+  .today-home{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+    background:linear-gradient(180deg,#4dbdf2,#1e9be0);border:0;border-radius:18px;
+    box-shadow:0 8px 18px rgba(30,155,224,.38),inset 0 1.5px 2px rgba(255,255,255,.65);
+    padding:13px 16px;color:#fff;font-weight:800;line-height:1.35}
+  .today-home:active{transform:scale(.99)}
+  .today-home .th-cal{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);
+    display:flex;align-items:center;justify-content:center;color:#fff}
+  .today-home .th-cal svg{width:24px;height:24px}
+  .today-home .th-main{flex:1;min-width:0;font-size:16.5px}
+  .today-home .th-main small{display:block;font-size:12.5px;font-weight:700;color:#e8f6ff}
+  .today-home .th-count{flex:none;background:#fff;color:#0d6ea8;border-radius:999px;
+    padding:5px 14px;font-size:15px;font-weight:800;white-space:nowrap}
+  .today-home .th-go{flex:none;color:#fff;font-size:18px;font-weight:800}
+  .today-head{background:linear-gradient(180deg,#4dbdf2,#1e9be0);border-radius:20px;color:#fff;
+    padding:16px 18px;box-shadow:0 10px 22px rgba(30,155,224,.35),inset 0 1.5px 2px rgba(255,255,255,.65)}
+  .today-head .td-date{font-size:14px;font-weight:800;color:#e8f6ff}
+  .today-head .td-big{font-size:24px;font-weight:800;line-height:1.3;margin:2px 0 4px}
+  .today-head .td-sub{font-size:13.5px;font-weight:700;color:#e8f6ff}
+  .today-bar{height:12px;border-radius:999px;background:rgba(255,255,255,.35);margin-top:12px;overflow:hidden}
+  .today-bar i{display:block;height:100%;border-radius:999px;background:#fff;transition:width .3s}
+  .today-sec{font-size:15px;font-weight:800;color:var(--navy);margin:18px 2px 9px}
+  .today-card{display:flex;gap:12px;align-items:flex-start}
+  .today-check{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--pc,#9db4c4);
+    background:#fff;color:transparent;font-size:26px;font-weight:800;cursor:pointer;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0}
+  .today-check:active{background:var(--pc-soft,#eef3f7);color:var(--pc-deep,#4a657c)}
+  .today-body{flex:1;min-width:0}
+  .today-body h3{font-size:18px}
+  .today-when{display:inline-block;border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:800;margin-right:6px}
+  .today-when.over{background:#fde3e3;color:#c62828}
+  .today-when.today{background:linear-gradient(180deg,#ffb25e,#f08a1d);color:#fff}
+  .today-when.time{background:#e8f6ff;color:#0d6ea8}
+  .today-done-item{display:flex;gap:9px;align-items:center;padding:7px 4px;color:var(--muted);
+    font-size:14px;font-weight:700}
+  .today-done-item .td-check{flex:none;width:24px;height:24px;border-radius:50%;
+    background:linear-gradient(180deg,#5ec46a,#2e9e5b);color:#fff;font-size:14px;font-weight:800;
+    display:flex;align-items:center;justify-content:center}
+  .today-done-item s{text-decoration-thickness:2px}
 </style>
 </head>
 <body>
@@ -1339,6 +1381,7 @@
     <button class="today-btn" id="todayBtn"></button>
     <div class="today-action" id="todayAction"></div>
     <div id="homeNotices"></div>
+    <div id="todayTasksHome"></div>
     <div id="loginHome"></div>
     <div id="adhdPanel"></div>
     <div class="home-row">
@@ -1355,6 +1398,7 @@
     </div>
   </section>
 
+  <section class="screen" id="screen-today"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>今日のタスク</h2><div id="todayTasksBody"></div></section>
   <section class="screen" id="screen-tasks"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>タスク一覧</h2>
     <div class="view-toggle">
       <button id="viewListBtn" class="on" data-view="list">一覧</button>
@@ -1466,7 +1510,7 @@
         <button class="act" id="btnGcalNext">直近の締切をGoogleカレンダーに追加（通知付き）</button>
         <button class="act" data-send-today>今日の予定を送る</button>
       </div>
-      <p class="meta" style="margin-top:10px">PC用ショートカット: / 検索、n 音声入力、1〜5 画面切替</p>
+      <p class="meta" style="margin-top:10px">PC用ショートカット: / 検索、n 音声入力、1〜6 画面切替</p>
     </div>
     <div class="card"><h3>完了・アーカイブ</h3><div id="archiveList"></div></div>
     <div class="card"><h3>履歴</h3><div id="historyList" class="meta"></div></div>
@@ -1475,6 +1519,7 @@
 
 <nav id="nav">
   <button data-go="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>ホーム</button>
+  <button data-go="today"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 16 2 2 4-4"/></svg></span>今日</button>
   <button data-go="tasks"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 13 2 2 4-4"/></svg></span>タスク</button>
   <button data-go="waits"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>待ち</button>
   <button data-go="goals"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="lbl">目標</span></button>
@@ -3349,6 +3394,77 @@ function taskCard(t){
       <button class="act" data-edit="${t.id}">編集</button><button class="act danger" data-archive="${t.id}">アーカイブ</button>
     </div></details></div>`;
 }
+
+/* v91: 今日のタスク（今日が期限＋期限超過の未完了を、今日やる分として1画面に） */
+function todayTaskSets(){
+  const open=db.tasks.filter(t=>t.status==="todo"&&t.due&&diffDays(t.due)!==null&&diffDays(t.due)<=0);
+  open.sort((a,b)=>(a.due||"").localeCompare(b.due||"")
+    ||((a.dueTime||"99:99").localeCompare(b.dueTime||"99:99"))
+    ||((PRIO[a.priority]??1)-(PRIO[b.priority]??1)));
+  const doneToday=db.tasks.filter(t=>t.status==="done"&&t.completedAt===isoDate(new Date()));
+  return {open,overdue:open.filter(t=>diffDays(t.due)<0),dueToday:open.filter(t=>diffDays(t.due)===0),doneToday};
+}
+function renderTodayHome(){
+  const el=$("#todayTasksHome"); if(!el) return;
+  const s=todayTaskSets();
+  const sub=s.open.length
+    ? (s.overdue.length?("うち昨日以前から残ってる分 "+s.overdue.length+"件"):"今日が期限の分だけです")
+    : (s.doneToday.length?"今日の分は全部終わってます":"今日が期限のタスクはありません");
+  el.innerHTML='<button type="button" class="today-home" data-go="today" aria-label="今日のタスクを開く">'
+    +'<span class="th-cal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 16 2 2 4-4"/></svg></span>'
+    +'<span class="th-main">今日のタスク<small>'+esc(sub)+'</small></span>'
+    +'<span class="th-count">残り '+s.open.length+'件</span>'
+    +'<span class="th-go" aria-hidden="true">›</span></button>';
+}
+function todayTaskCard(t){
+  const diff=diffDays(t.due), pc=colorForProject(t.project);
+  const when=diff<0
+    ? '<span class="today-when over">'+(diff===-1?"昨日から残ってる":(-diff)+"日前から残ってる")+'</span>'
+    : '<span class="today-when today">今日が期限</span>';
+  const time=t.dueTime?'<span class="today-when time">'+esc(t.dueTime)+'まで</span>':"";
+  const tags='<span class="tag project"><i></i>'+esc(t.project)+'</span>'
+    +(t.priority==="high"?'<span class="tag high">急ぎ</span>':"")
+    +(t.estimate?'<span class="tag est">約'+t.estimate+'分</span>':"")
+    +(t.tags||[]).map(x=>'<span class="tag label">#'+esc(x)+'</span>').join("");
+  return '<div class="card colored today-card" style="'+colorStyle(pc)+'">'
+    +'<button type="button" class="today-check" data-done="'+esc(t.id)+'" aria-label="「'+esc(t.title)+'」を完了にする">✓</button>'
+    +'<div class="today-body"><h3>'+esc(t.title)+'</h3>'
+    +'<div class="meta">'+when+time+'<br>'+tags+'</div>'
+    +taskLinksHtml(t)
+    +'</div></div>';
+}
+function renderTodayScreen(){
+  const el=$("#todayTasksBody"); if(!el) return;
+  const now=new Date(), s=todayTaskSets();
+  const total=s.open.length+s.doneToday.length;
+  const pct=total?Math.round(s.doneToday.length/total*100):0;
+  const dateLabel=(now.getMonth()+1)+"月"+now.getDate()+"日（"+"日月火水木金土"[now.getDay()]+"）";
+  let html='<div class="today-head"><div class="td-date">'+dateLabel+'・今日のタスク</div>'
+    +'<div class="td-big">残り '+s.open.length+'件</div>'
+    +'<div class="td-sub">今日完了 '+s.doneToday.length+'件'
+    +(s.overdue.length?'／うち昨日以前から残ってる分 '+s.overdue.length+'件':'')
+    +(s.dueToday.length?'／今日が期限 '+s.dueToday.length+'件':'')
+    +'</div>'
+    +'<div class="today-bar" role="progressbar" aria-label="今日の進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div></div>';
+  if(s.open.length){
+    html+='<div class="today-sec">今日やる分（'+s.open.length+'件）</div>'+s.open.map(todayTaskCard).join("");
+  }else if(s.doneToday.length){
+    html+='<div class="empty"><p><b>今日のタスクは全部終わってます。</b><br>先生、えらいです。あとはゆっくりしてください。</p>'
+      +'<div class="row"><button class="act primary" data-open-input>タスクを追加する</button>'
+      +'<button class="act" data-go="tasks">タスク全体を見る</button></div></div>';
+  }else{
+    html+='<div class="empty"><p><b>今日のタスクはありません。</b><br>今日が期限のものも、昨日以前から残ってるものもありません。</p>'
+      +'<div class="row"><button class="act primary" data-open-input>タスクを追加する</button>'
+      +'<button class="act" data-go="tasks">タスク全体を見る</button></div></div>';
+  }
+  if(s.doneToday.length){
+    html+='<div class="today-sec">今日完了したもの（'+s.doneToday.length+'件）</div><div class="card">'
+      +s.doneToday.map(t=>'<div class="today-done-item"><span class="td-check" aria-hidden="true">✓</span><s>'+esc(t.title)+'</s></div>').join("")
+      +'</div>';
+  }
+  el.innerHTML=html;
+}
+
 /* Round 12: 再描画で入力中状態を消さない */
 let composing=false, renderQueued=false;
 const preserveCleared=new Set();
@@ -3927,6 +4043,8 @@ function render(){
   drawAronaSpeech(now,todos,waits,rested,today);
   renderAdhdPanel(today,todos,rested);
   renderHomeNotices(todos,waits);
+  renderTodayHome();
+  if(activeScreen==="screen-today") renderTodayScreen();
   renderLoginHome();
   const bt=$("#badgeTasks"), bw=$("#badgeWaits");
   bt.textContent=todos.length; bt.style.display=todos.length?"flex":"none";
@@ -4236,7 +4354,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"アロナが怒ってます、先生";
-  const opts={body,tag,icon:"icons/icon-192.png?v=90",badge:"icons/icon-192.png?v=90",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=91",badge:"icons/icon-192.png?v=91",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -4301,7 +4419,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=90",badge:"icons/icon-192.png?v=90",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=91",badge:"icons/icon-192.png?v=91",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6061,8 +6179,8 @@ document.addEventListener("keydown",e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable) return;
   if(e.key==="/"){ e.preventDefault(); go("tasks"); setTimeout(()=>$("#searchBox").focus(),50); }
   else if(e.key==="n"){ openInputModal(); }
-  else if(["1","2","3","4","5"].includes(e.key)){
-    go(["home","tasks","waits","goals","records"][+e.key-1]);
+  else if(["1","2","3","4","5","6"].includes(e.key)){
+    go(["home","today","tasks","waits","goals","records"][+e.key-1]);
   }
 });
 
