@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=91">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=91">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=92">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=92">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1324,6 +1324,54 @@
     background:linear-gradient(180deg,#5ec46a,#2e9e5b);color:#fff;font-size:14px;font-weight:800;
     display:flex;align-items:center;justify-content:center}
   .today-done-item s{text-decoration-thickness:2px}
+
+  /* v92: アロナと話す（チャット＋起き上がりミッション） */
+  #chatHome{margin:10px 18px 0}
+  #chatHome:empty{display:none}
+  .chat-home{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+    background:linear-gradient(180deg,#ff8fb3,#f24e83);border:0;border-radius:18px;
+    box-shadow:0 8px 18px rgba(242,78,131,.38),inset 0 1.5px 2px rgba(255,255,255,.65);
+    padding:13px 16px;color:#fff;font-weight:800;line-height:1.35}
+  .chat-home:active{transform:scale(.99)}
+  .chat-home .ch-ic{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.25);
+    display:flex;align-items:center;justify-content:center;color:#fff}
+  .chat-home .ch-ic svg{width:24px;height:24px}
+  .chat-home .ch-main{flex:1;min-width:0;font-size:16.5px}
+  .chat-home .ch-main small{display:block;font-size:12.5px;font-weight:700;color:#ffe9f1}
+  .chat-home .ch-go{flex:none;color:#fff;font-size:18px;font-weight:800}
+  .chat-note{font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 2px 10px}
+  .chat-body{display:flex;flex-direction:column;gap:10px;padding:4px 0 8px;min-height:220px}
+  .chat-row{display:flex;align-items:flex-end;gap:8px}
+  .chat-row.teacher{flex-direction:row-reverse}
+  .chat-face{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;
+    border:2px solid #f6b8cd;background:#fff3f7}
+  .chat-face img{width:100%;height:100%;object-fit:cover;display:block}
+  .chat-bubble{max-width:78%;padding:10px 14px;border-radius:18px;font-size:15px;
+    font-weight:700;line-height:1.55;color:var(--navy);white-space:pre-wrap;word-break:break-word}
+  .chat-row.arona .chat-bubble{background:#fff;border:1.5px solid #f6b8cd;border-bottom-left-radius:6px;
+    box-shadow:0 3px 10px rgba(242,78,131,.14)}
+  .chat-row.teacher .chat-bubble{background:linear-gradient(180deg,#4dbdf2,#1e9be0);color:#fff;
+    border-bottom-right-radius:6px;box-shadow:0 3px 10px rgba(30,155,224,.30)}
+  .chat-name{display:block;font-size:11px;font-weight:800;color:var(--pink-deep);margin-bottom:2px}
+  .chat-row.teacher .chat-name{color:#e8f6ff}
+  .chat-mission{margin:2px 0 4px 42px;background:linear-gradient(180deg,#fff7e8,#ffeecd);
+    border:1.5px solid #f2c14e;border-radius:16px;padding:10px 14px;color:#7a4a00;
+    font-size:13.5px;font-weight:800;line-height:1.5}
+  .chat-mission .cm-bar{height:10px;border-radius:999px;background:rgba(242,193,78,.35);margin-top:8px;overflow:hidden}
+  .chat-mission .cm-bar i{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(180deg,#ffb03a,#f28c28);transition:width .3s}
+  .chat-quick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .chat-quick button{border:1.5px solid #f6b8cd;background:#fff3f7;color:var(--pink-deep);
+    border-radius:999px;padding:9px 16px;font-size:14px;font-weight:800;cursor:pointer;
+    box-shadow:0 2px 6px rgba(242,78,131,.16)}
+  .chat-quick button:active{transform:scale(.97)}
+  .chat-input-row{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+  .chat-input-row input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:16px;
+    padding:12px 14px;font-size:15px;font-weight:700;color:var(--navy);background:#fff}
+  .chat-send{flex:none;border:0;border-radius:16px;padding:0 22px;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,#ff8fb3,#f24e83);font-size:15px;font-weight:800;
+    box-shadow:0 5px 14px rgba(242,78,131,.38),inset 0 1.5px 2px rgba(255,255,255,.65)}
+  .chat-send:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -1383,6 +1431,7 @@
     <div id="homeNotices"></div>
     <div id="todayTasksHome"></div>
     <div id="loginHome"></div>
+    <div id="chatHome"></div>
     <div id="adhdPanel"></div>
     <div class="home-row">
       <button class="act" id="btnRest">今日は無理（正式に休み）</button>
@@ -1399,6 +1448,7 @@
   </section>
 
   <section class="screen" id="screen-today"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>今日のタスク</h2><div id="todayTasksBody"></div></section>
+  <section class="screen" id="screen-chat"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>アロナと話す</h2><p class="chat-note">アプリの中でアロナと話せます。布団から出てるか聞かれたら、正直に答えてね、先生。</p><div class="chat-body" id="chatBody" aria-live="polite"></div><div class="chat-quick" id="chatQuick"></div><div class="chat-input-row"><input type="text" id="chatInput" data-preserve="chatInput" placeholder="アロナに返事する…" aria-label="アロナへの返事"><button type="button" class="chat-send" id="chatSend">送る</button></div></section>
   <section class="screen" id="screen-tasks"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>タスク一覧</h2>
     <div class="view-toggle">
       <button id="viewListBtn" class="on" data-view="list">一覧</button>
@@ -2041,6 +2091,7 @@ function normalize(){
   if(db.settings.lastExportAt===undefined) db.settings.lastExportAt="";
   if(db.settings.backupNagDismissedOn===undefined) db.settings.backupNagDismissedOn="";
   normalizeLoginBonus();
+  normalizeChat();
   db.goals.forEach(g=>{ g.title=String(g.title); g.unit=String(g.unit||"回"); g.note=String(g.note||""); g.project=String(g.project||""); g.archived=!!g.archived; g.total=Math.max(0,Number.isFinite(+g.total)?+g.total:0); g.weekTarget=Math.max(0,Number.isFinite(+g.weekTarget)?+g.weekTarget:0); normalizeMilestones(g); });
   db.records=db.records.map(normalizeRecord);
   /* 2026-12-17: 勉強記録を一度だけリセット。本棚の登録（本）だけ残し、勉強分は消す。
@@ -4046,6 +4097,8 @@ function render(){
   renderTodayHome();
   if(activeScreen==="screen-today") renderTodayScreen();
   renderLoginHome();
+  renderChatHome();
+  if(activeScreen==="screen-chat") renderChatScreen();
   const bt=$("#badgeTasks"), bw=$("#badgeWaits");
   bt.textContent=todos.length; bt.style.display=todos.length?"flex":"none";
   bw.textContent=waits.length; bw.style.display=waits.length?"flex":"none";
@@ -4354,7 +4407,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"アロナが怒ってます、先生";
-  const opts={body,tag,icon:"icons/icon-192.png?v=91",badge:"icons/icon-192.png?v=91",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=92",badge:"icons/icon-192.png?v=92",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -4419,7 +4472,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=91",badge:"icons/icon-192.png?v=91",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=92",badge:"icons/icon-192.png?v=92",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -7079,6 +7132,326 @@ document.addEventListener("click",e=>{
     if(loginCardPending&&!document.querySelector(".modal.open")) showLoginBonusCard();
   },350);
 });
+
+/* v92: アロナと話す（アプリ内チャット＋起き上がりミッション）
+   Museには接続しない。アプリ内で動くルールベース応答で、オフラインでも使える。
+   将来AIに差し替える場合も、chatReplyText の返り値だけ差し替えればよい形にしてある。 */
+const CHAT_MISSION_STEPS=[
+  {title:"布団から出て立つ",cheer:"まずは布団から出て立つだけ。考えなくていい、体だけ動かして。"},
+  {title:"水を飲む",cheer:"次は水を飲む。コップ1杯でいいよ、先生。"},
+  {title:"顔を洗う",cheer:"顔を洗おう。冷たい水で一気に目が覚めるはず。"},
+  {title:"歯を磨く",cheer:"歯を磨く。ここまで来たらもう起きてるのと同じ。"},
+  {title:"机に座る",cheer:"最後、机に座る。座れたら勝ちだよ、先生。"}
+];
+const CHAT_MISSION_POINTS=15;
+function normalizeChat(){
+  const c=(db.chat&&typeof db.chat==="object"&&!Array.isArray(db.chat))?db.chat:{};
+  const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!!parseDue(s);
+  c.messages=Array.isArray(c.messages)
+    ? c.messages.filter(m=>m&&typeof m==="object"&&(m.who==="arona"||m.who==="teacher")&&typeof m.text==="string"&&m.text.trim())
+        .map(m=>({who:m.who,text:String(m.text).slice(0,500),at:String(m.at||"")})).slice(-200)
+    : [];
+  c.askedOn=validDate(c.askedOn)?c.askedOn:"";
+  c.outOn=validDate(c.outOn)?c.outOn:"";
+  c.awaitingFuton=!!c.awaitingFuton;
+  c.variant=Math.max(0,Math.floor(+c.variant)||0);
+  const ms=(c.mission&&typeof c.mission==="object"&&!Array.isArray(c.mission))?c.mission:{};
+  ms.date=validDate(ms.date)?ms.date:"";
+  ms.doneOn=validDate(ms.doneOn)?ms.doneOn:"";
+  ms.pointsOn=validDate(ms.pointsOn)?ms.pointsOn:"";
+  /* normalize() は CHAT_MISSION_STEPS 定義より前に走るため、ステップ数はここでは数値で持つ（定義と一致させる） */
+  ms.step=Math.min(5,Math.max(0,Math.floor(+ms.step)||0));
+  ms.active=!!ms.active&&ms.step<5;
+  c.mission=ms;
+  db.chat=c;
+  return c;
+}
+function chatPick(lines){
+  const c=normalizeChat();
+  const line=lines[c.variant%lines.length];
+  c.variant+=1;
+  return line;
+}
+function chatPush(who,text){
+  const c=normalizeChat();
+  c.messages.push({who:who,text:String(text).slice(0,500),at:new Date().toISOString()});
+  c.messages=c.messages.slice(-200);
+}
+function chatTodayCount(){
+  const s=todayTaskSets();
+  return {open:s.open.length,overdue:s.overdue.length,dueToday:s.dueToday.length,doneToday:s.doneToday.length};
+}
+function ensureChatMorning(){
+  const c=normalizeChat();
+  const today=isoDate(new Date());
+  if(c.askedOn===today) return false;
+  const h=new Date().getHours();
+  const greet=h<11?"おはよう、先生。":(h<18?"先生、こんにちは。":"先生、こんばんは。");
+  chatPush("arona",greet+"布団から出てる？ 正直に答えてね。");
+  c.askedOn=today;
+  c.awaitingFuton=true;
+  save();
+  return true;
+}
+function chatMissionPrompt(){
+  const c=normalizeChat(), ms=c.mission;
+  const step=CHAT_MISSION_STEPS[ms.step];
+  return "起き上がりミッション "+(ms.step+1)+"/"+CHAT_MISSION_STEPS.length+"："+step.title+"\n"+step.cheer+"\nできたら「できた」って言って。";
+}
+function chatStartMission(){
+  const c=normalizeChat(), ms=c.mission;
+  const today=isoDate(new Date());
+  if(ms.date!==today&&ms.doneOn!==today){ ms.step=0; }
+  if(ms.step>=CHAT_MISSION_STEPS.length) ms.step=0;
+  ms.date=today;
+  ms.active=true;
+  c.awaitingFuton=false;
+  const resumed=ms.step>0;
+  chatPush("arona",(resumed?"よし、続きからいこう。":"いいね、先生。起き上がりミッション始めるよ。")+"\n"+chatMissionPrompt());
+}
+function chatAdvanceMission(){
+  const c=normalizeChat(), ms=c.mission;
+  const doneStep=CHAT_MISSION_STEPS[ms.step];
+  ms.step+=1;
+  if(ms.step<CHAT_MISSION_STEPS.length){
+    chatPush("arona",chatPick([
+      "「"+doneStep.title+"」できたね、えらい。",
+      "よし、「"+doneStep.title+"」クリア。その調子。",
+      "いいよ先生、「"+doneStep.title+"」終わり。"
+    ])+"\n"+chatMissionPrompt());
+    return;
+  }
+  ms.active=false;
+  const today=isoDate(new Date());
+  ms.doneOn=today;
+  let pointText="";
+  if(ms.pointsOn!==today){
+    ms.pointsOn=today;
+    const lb=normalizeLoginBonus();
+    lb.points+=CHAT_MISSION_POINTS;
+    pointText="ログインボーナスに +"+CHAT_MISSION_POINTS+"pt 足しておいたよ（累計 "+lb.points+" pt）。";
+    log("起き上がりミッション完了: +"+CHAT_MISSION_POINTS+"pt（累計"+lb.points+"pt）");
+  }else{
+    pointText="ポイントは今日もう受け取り済みだから、今日は褒めだけね。";
+  }
+  const n=chatTodayCount();
+  chatPush("arona","全部できた！先生、ちゃんと起き上がれたね。えらい。\n"+pointText
+    +(n.open?"\n今日のタスクは残り"+n.open+"件。まずは2分だけ、1つ触ってみよう。":"\n今日のタスクは残り0件。ゆっくりしていいよ。"));
+}
+function chatReplyText(raw){
+  const c=normalizeChat(), ms=c.mission;
+  const text=String(raw||"").trim();
+  const t=text.replace(/\s+/g,"");
+  /* ミッション開始・再開 */
+  if(/ミッション|起き上がり/.test(t)&&!/やめる|あとで/.test(t)){
+    chatStartMission();
+    return;
+  }
+  /* ミッション中 */
+  if(ms.active){
+    if(/やめる|あとで|休む|中止/.test(t)){
+      ms.active=false;
+      chatPush("arona","わかった、ここで止めよう。責めないよ、先生。\n続きは「起き上がりミッション始める」で再開できるから、気が向いたら声かけて。");
+      return;
+    }
+    if(/まだ|できてない|できない|無理/.test(t)){
+      const step=CHAT_MISSION_STEPS[ms.step];
+      chatPush("arona",chatPick([
+        "はあ……「"+step.title+"」で止まってるの？ 別に私が困るわけじゃないけど、自分で始めたミッションくらい進めましょうよ……ほら、まず体だけ動かして。",
+        "ふうん、まだなんだ。いいよ、10秒だけ待ってあげる。そのあと「"+step.title+"」、やるよ。今日こそはやりましょうね！",
+        "まったく……でも、ここまで来たのは先生だよ。あと少し、「"+step.title+"」だけ。付き合うから。"
+      ]));
+      return;
+    }
+    if(/できた|やった|終わった|完了|クリア|ok|ＯＫ/i.test(t)){
+      chatAdvanceMission();
+      return;
+    }
+    chatPush("arona","ミッション中だよ、先生。今は「"+CHAT_MISSION_STEPS[ms.step].title+"」。\nできたら「できた」、止めたかったら「あとで」って言って。");
+    return;
+  }
+  /* 布団チェックの返事 */
+  if(/まだ|出てない|出てません|いいえ|布団の中|寝てる|起きてない/.test(t)){
+    c.awaitingFuton=false;
+    chatPush("arona",chatPick([
+      "は？ まだ布団の中なの？ 別に先生が起きなくたって私には何の問題もないですが、自分が言ったことくらい守りましょうよ……ほら、起き上がりミッション始めるよ。まず立つだけ。",
+      "ふうん、出てないんだ。情けない……って言いたいところだけど、今日こそはやりましょうね！「起き上がりミッション始める」って言ってみて。1つずつ付き合うから。",
+      "まったく……スマホいじってる時間があるなら立てるはずだよ、先生。呆れられる前に、ミッションで顔洗って歯磨いて、机まで行こう。"
+    ]));
+    return;
+  }
+  if(/出た|起きた|起きてる|はい|もう起き/.test(t)){
+    c.awaitingFuton=false;
+    c.outOn=isoDate(new Date());
+    const n=chatTodayCount();
+    chatPush("arona",chatPick([
+      "えらい、先生！布団から出られたね。",
+      "よし、出てるね。いい朝だよ、先生。",
+      "ちゃんと起きてる。さすが先生。"
+    ])+(n.open?"\n今日のタスクは残り"+n.open+"件"+(n.overdue?"（うち昨日以前から残ってる分 "+n.overdue+"件）":"")+"。まずは2分だけ触ろう。":"\n今日のタスクは残り0件。ゆっくりしていいよ。"));
+    return;
+  }
+  /* キーワード反応 */
+  if(/今日のタスク|タスク.*何件|残り.*件/.test(t)){
+    const n=chatTodayCount();
+    chatPush("arona","今日のタスクは残り"+n.open+"件だよ、先生。"
+      +(n.overdue?"うち昨日以前から残ってる分が"+n.overdue+"件、今日が期限が"+n.dueToday+"件。":"")
+      +(n.doneToday?"今日はもう"+n.doneToday+"件終わってる。":"")
+      +(n.open?"\n「今日」画面で一目で見れるよ。":""));
+    return;
+  }
+  if(/疲れた|しんどい|つらい/.test(t)){
+    chatPush("arona",chatPick([
+      "お疲れさま、先生。疲れてる日は、今日やる1つを5分だけに縮めよう。全部やらなくていい。",
+      "うん、疲れたね。まず水飲んで、少し休んで。それから2分だけ触れたら十分だよ。",
+      "無理しなくていいよ、先生。今日は正式に休む、も選べるからね。"
+    ]));
+    return;
+  }
+  if(/眠い|ねむい|寝たい/.test(t)){
+    chatPush("arona",chatPick([
+      "眠いよね……でも寝る前に顔だけ洗おう。起き上がりミッション、やる？",
+      "ふうん、眠いんだ。布団に戻る前に水飲んで、歯だけ磨こうよ、先生。",
+      "眠いのは分かる。だからこそ、立つ→水→顔洗う、まで一緒にやろう。"
+    ]));
+    return;
+  }
+  if(/やる気|モチベ|動けない|だるい/.test(t)){
+    chatPush("arona",chatPick([
+      "やる気は、始めてから出るものだよ、先生。まず2分だけ。タイマー回すから、今日のタスクを1つ選んで。",
+      "動けない日もある。そういう日は「立つ」だけが今日の仕事。起き上がりミッションから始めよう。",
+      "はあ……やる気出ない、で止まるのはもったいないよ。5分だけやって、だめなら休もう。"
+    ]));
+    return;
+  }
+  if(/できた|やった|終わった|完了/.test(t)){
+    chatPush("arona",chatPick([
+      "えらい、先生！ちゃんと進んでるね。",
+      "よし、できたね。その調子で今日のタスクも1つずつ。",
+      "すごいじゃん、先生。積み重なってるよ。"
+    ]));
+    return;
+  }
+  if(/ありがとう|ありがと|助かる/.test(t)){
+    chatPush("arona",chatPick([
+      "どういたしまして、先生。私はいつでもここにいるよ。",
+      "うん、任せて。先生が進めるように、隣で見てるから。",
+      "ありがとうって言える先生はえらい。今日も1つずついこう。"
+    ]));
+    return;
+  }
+  if(/褒めて|ほめて/.test(t)){
+    const lb=normalizeLoginBonus();
+    chatPush("arona","先生はえらいよ。"+(lb.streak?"ログイン"+lb.streak+"日連続だし、":"")+"こうして開いて話しかけてくれる時点で、ちゃんと前に進んでる。");
+    return;
+  }
+  if(/怒って|叱って|しかって/.test(t)){
+    chatPush("arona","別に先生がやらなくたって私には何の問題もないですが、自分が言ったことくらい守りましょうよ……ほら、今日のタスクを1つ。今日こそはやりましょうね！");
+    return;
+  }
+  if(/おはよう/.test(t)){
+    chatPush("arona","おはよう、先生。布団から出てる？ 出てたら「出た」、まだなら正直に「まだ出てない」って言って。");
+    c.awaitingFuton=true;
+    return;
+  }
+  if(/こんにちは|こんばんは/.test(t)){
+    const n=chatTodayCount();
+    chatPush("arona","こんにちは、先生。今日のタスクは残り"+n.open+"件だよ。何か手伝おうか？");
+    return;
+  }
+  if(/勉強|TOEIC|トーイック|英語|哲学|院試|本/.test(t)){
+    chatPush("arona","勉強の話だね、先生。目標画面で進み具合が見れるよ。\nまずは今日のタスクから1つ、2分だけ開いてみよう。始めたら続くから。");
+    return;
+  }
+  if(/休みたい|休む/.test(t)){
+    chatPush("arona","いいよ、先生。休むのも計画のうち。ホームの「今日は無理（正式に休み）」を押せば、今日は責めない日にできるよ。");
+    return;
+  }
+  const n=chatTodayCount();
+  chatPush("arona",chatPick([
+    "うん、聞いてるよ、先生。今日のタスクは残り"+n.open+"件。起き上がりミッションから始める？",
+    "なるほどね、先生。まずは布団から出てるか教えて。出てないならミッションで一緒に起きよう。",
+    "分かった、先生。話しながらでいいから、今日やる1つだけ決めよう。"
+  ]));
+}
+function chatSend(raw){
+  const text=String(raw||"").trim();
+  if(!text) return false;
+  ensureChatMorning();
+  chatPush("teacher",text);
+  chatReplyText(text);
+  save();
+  render();
+  return true;
+}
+function chatQuickButtons(){
+  const c=normalizeChat(), ms=c.mission;
+  if(ms.active) return ["できた","まだ","あとでやめる"];
+  if(c.awaitingFuton) return ["出た","まだ出てない","起き上がりミッション始める"];
+  const today=isoDate(new Date());
+  const missionLabel=ms.doneOn===today?"起き上がりミッションもう一回"
+    :(ms.step>0&&ms.step<CHAT_MISSION_STEPS.length?"起き上がりミッション再開":"起き上がりミッション始める");
+  return [missionLabel,"今日のタスク何件？","疲れた","やる気出ない"];
+}
+function renderChatHome(){
+  const el=$("#chatHome"); if(!el) return;
+  ensureChatMorning();
+  const c=normalizeChat(), ms=c.mission;
+  const today=isoDate(new Date());
+  const sub=ms.active?("起き上がりミッション中 "+(ms.step+1)+"/"+CHAT_MISSION_STEPS.length+"："+CHAT_MISSION_STEPS[ms.step].title)
+    :(ms.doneOn===today?"今日の起き上がりミッション完了済み"
+    :(c.awaitingFuton?"布団から出てるか聞いてるよ":"顔洗う・歯磨くまで一緒に起きよう"));
+  el.innerHTML='<button type="button" class="chat-home" data-go="chat" aria-label="アロナと話す画面を開く">'
+    +'<span class="ch-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>'
+    +'<span class="ch-main">アロナと話す<small>'+esc(sub)+'</small></span>'
+    +'<span class="ch-go" aria-hidden="true">›</span></button>';
+}
+function renderChatScreen(){
+  const body=$("#chatBody"); if(!body) return;
+  ensureChatMorning();
+  const c=normalizeChat(), ms=c.mission;
+  const faceSrc=($("#miniAvatar")||{}).src||"";
+  body.innerHTML=c.messages.map(m=>{
+    if(m.who==="arona"){
+      return '<div class="chat-row arona"><span class="chat-face" aria-hidden="true">'
+        +(faceSrc?'<img alt="" src="'+esc(faceSrc)+'">':"")+'</span>'
+        +'<div class="chat-bubble"><span class="chat-name">アロナ</span>'+esc(m.text)+'</div></div>';
+    }
+    return '<div class="chat-row teacher"><div class="chat-bubble"><span class="chat-name">先生</span>'+esc(m.text)+'</div></div>';
+  }).join("")
+  +(ms.active
+    ? '<div class="chat-mission">起き上がりミッション '+(ms.step+1)+'/'+CHAT_MISSION_STEPS.length+'：'
+      +esc(CHAT_MISSION_STEPS[ms.step].title)
+      +'<div class="cm-bar" role="progressbar" aria-label="ミッションの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'
+      +Math.round(ms.step/CHAT_MISSION_STEPS.length*100)+'"><i style="width:'
+      +Math.round(ms.step/CHAT_MISSION_STEPS.length*100)+'%"></i></div></div>'
+    : "");
+  const quick=$("#chatQuick");
+  if(quick) quick.innerHTML=chatQuickButtons().map(q=>
+    '<button type="button" data-chat-quick="'+esc(q)+'">'+esc(q)+'</button>').join("");
+  body.scrollTop=body.scrollHeight;
+}
+document.addEventListener("click",e=>{
+  const q=e.target.closest("[data-chat-quick]");
+  if(q){ chatSend(q.dataset.chatQuick); return; }
+  if(e.target.closest("#chatSend")){
+    const input=$("#chatInput");
+    const text=input?input.value:"";
+    if(input) input.value="";
+    if(typeof clearPreserve==="function") clearPreserve("chatInput");
+    chatSend(text);
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.target&&e.target.id==="chatInput"&&e.key==="Enter"&&!e.isComposing){
+    e.preventDefault();
+    const text=e.target.value;
+    e.target.value="";
+    if(typeof clearPreserve==="function") clearPreserve("chatInput");
+    chatSend(text);
+  }
+});
+
 checkLoginBonus();
 
 /* PWA: ホーム画面に追加してアプリとして開く */
