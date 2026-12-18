@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=131">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=131">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=132">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=132">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1681,14 +1681,11 @@
   @media(max-width:420px){.weekly-row{align-items:flex-start;flex-wrap:wrap}
     .weekly-actions{width:100%}.weekly-actions .act{flex:1}}
 
-  /* v114: 最初の一手・夜の終了儀式・できたことだけの週表示 */
-  .first-step{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;
-    background:linear-gradient(180deg,#eaf7ff,#dff1fd);border:2px solid #bfe6fb;border-radius:16px;
-    padding:9px 11px;box-shadow:0 5px 12px rgba(18,64,105,.10)}
-  .fs-label{flex:none;font-size:11.5px;font-weight:800;color:#0d6ea8;background:#fff;
-    border:1.5px solid #bfe6fb;border-radius:999px;padding:3px 9px}
-  .fs-text{flex:1;min-width:110px;font-size:15px;font-weight:800;color:var(--navy);overflow-wrap:anywhere}
-  .fs-btn{flex:none;min-height:46px;border-radius:14px}
+  /* v114: 夜の終了儀式・できたことだけの週表示（v132でタスクの小さな動き表示は削除） */
+  .tomorrow-label{align-self:flex-start;font-size:11.5px;font-weight:800;color:#8a5a00;background:#fff;
+    border:1.5px solid #ffd98a;border-radius:999px;padding:3px 9px}
+  .two-min-row{margin:10px 0 2px}
+  .two-min-row .act{min-height:46px;border-radius:14px}
   .tomorrow-step{display:flex;flex-direction:column;gap:5px;margin:12px 18px 0;
     background:linear-gradient(180deg,#fff7e8,#ffeecf);border:2px solid #ffd98a;border-radius:18px;
     padding:12px 14px;box-shadow:0 6px 14px rgba(150,100,10,.14)}
@@ -1709,11 +1706,10 @@
     color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}
   .week-done-item .wd-date{flex:none;font-size:12px;font-weight:800;color:var(--muted);padding-top:4px}
   .week-done-item .wd-title{flex:1;min-width:0;overflow-wrap:anywhere}
-  .first-start-big{font-size:30px;font-weight:800;line-height:1.45;color:var(--navy);text-align:center;
+  .first-start-task{font-size:23px;font-weight:800;line-height:1.5;color:var(--navy);text-align:center;
     background:linear-gradient(180deg,#eaf7ff,#dff1fd);border:3px solid #7cccf7;border-radius:22px;
-    padding:24px 16px;margin:14px 0;overflow-wrap:anywhere;
+    padding:20px 16px;margin:14px 0;overflow-wrap:anywhere;
     box-shadow:0 10px 22px rgba(18,64,105,.16),inset 0 1.5px 2px rgba(255,255,255,.8)}
-  .first-start-task{text-align:center;font-size:14px;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
 
   /* v121: ホームの丸ボタンを少し小さく（84px→64px）して左列に「2分ミッション」を追加。
      左列4つでも列の高さは 64px*4 + gap8px*3 = 280px で、従来3つ分（84px*3+14px*2=280px）と同じ。
@@ -1805,7 +1801,7 @@
         <button type="button" class="round-btn pink" id="btnVoice"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></span><span class="lbl">タスク追加</span></button>
         <button class="round-btn" data-go="tasks"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 13 2 2 4-4"/></svg></span><span class="lbl">タスク一覧</span><span class="badge" id="badgeTasks">0</span></button>
         <button type="button" class="round-btn" id="btnTodayTop" data-go="today" aria-label="今日のタスク画面を開く"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 16 2 2 4-4"/></svg></span><span class="lbl">今日のタスク</span><span class="today-top-count" id="todayTopCount">残り0件</span><span class="badge" id="badgeTodayOverdue" hidden>0</span></button>
-        <button type="button" class="round-btn teal" id="btnTwoMin" aria-label="2分ミッション。今日のタスクの最初の一手を2分だけ始める"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><span class="lbl">2分ミッション</span></button>
+        <button type="button" class="round-btn teal" id="btnTwoMin" aria-label="2分ミッション。今日のタスクを2分だけ始める"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><span class="lbl">2分ミッション</span></button>
       </div>
       <div class="round-col right">
         <button type="button" class="round-btn amber" id="btnScheduleTop" data-go="schedule" aria-label="スケジュール画面を開く"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="3.2"/><path d="M12 13.8v1.7l1.2.8"/></svg></span><span class="lbl">スケジュール</span><span class="badge" id="badgeSchedule" hidden>0</span></button>
@@ -1854,7 +1850,7 @@
     <section class="screen" id="screen-night">
     <div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div>
     <h2>夜の終了儀式</h2>
-    <p class="hint">眠る前に、1日の終わりにできたことを残して、明日の最初の一手を1つだけ決める画面です、先生。毎日やらなくて大丈夫です。書けるところだけで大丈夫ですよ。</p>
+    <p class="hint">眠る前に、1日の終わりにできたことを残して、明日やることを1つだけ決める画面です、先生。毎日やらなくて大丈夫です。書けるところだけで大丈夫ですよ。</p>
     <div id="nightBody"></div>
   </section>
   <section class="screen" id="screen-records">
@@ -2005,7 +2001,6 @@ document.addEventListener("click",function(e){
   <h2>確認して登録</h2>
   <p class="hint">読み取りが違ったら、ここでタップして直してください。</p>
   <label>タイトル</label><input type="text" id="fTitle">
-  <label>最初の一手（任意・最初にやる小さな動き）</label><input type="text" id="fFirstStep" placeholder="例: ファイルを開く／靴を履く">
   <label>締切（なければ空欄）</label><input type="date" id="fDue">
   <label>確認する日（待ち状態の時・任意）</label><input type="date" id="fCheckDate">
   <label>目標（勉強タスクの場合・完了すると記録になります）</label>
@@ -2036,12 +2031,11 @@ document.addEventListener("click",function(e){
 
 
 
-<!-- 最初の一手モーダル（v114: 時間は測らず、始める合図だけ） -->
+<!-- 2分だけ始めるモーダル（時間は測らず、始める合図だけ） -->
 <div class="modal" id="firstStartModal"><div class="sheet">
   <h2>2分だけ始める</h2>
-  <p class="hint">時間は測りません、先生。下の1つだけ、2分くらいの気持ちでやってみましょう。全部終わらなくて大丈夫です。</p>
+  <p class="hint">時間は測りません、先生。下のタスクを、2分くらいの気持ちでやってみましょう。全部終わらなくて大丈夫です。</p>
   <div class="first-start-task" id="firstStartTask"></div>
-  <div class="first-start-big" id="firstStartStep"></div>
   <div id="firstStartLinks"></div>
   <p class="hint">できたら、下の「完了にする」を押してください。途中まででも、始めたら勝ちですよ。続きは閉じてからどうぞ。</p>
   <div class="row">
@@ -2909,7 +2903,7 @@ $("#btnParse").addEventListener("click",()=>{ editingTaskId="";
     p.links=goalReference(g)==="studyplus"?[{url:"https://www.studyplus.jp/",label:"スタディプラスへ"}]
       :goalReference(g)==="booklog"?[{url:booklogReadingShelfUrl(),label:"ブクログの本棚へ"}]:p.links;
   }
-  $("#fTitle").value=p.title; $("#fFirstStep").value=""; $("#fDue").value=p.due; $("#fCheckDate").value="";
+  $("#fTitle").value=p.title; $("#fDue").value=p.due; $("#fCheckDate").value="";
   $("#fPriority").value=p.priority; $("#fStatus").value=p.status; $("#fOriginal").textContent=p.original;
   $("#fRepeat").value=p.repeat||"";
   $("#fEstimate").value=String(p.estimate||0); $("#fRemind").value=""; $("#fLinks").value=linksToText(p.links); $("#fMode").value=p.mode||"online";
@@ -2933,14 +2927,14 @@ $("#btnRegister").addEventListener("click",()=>{
   const title=$("#fTitle").value.trim(); if(!title){ toast("タイトルを入れてください"); return; }
   if(editingTaskId){
     const t=db.tasks.find(x=>x.id===editingTaskId);
-    if(t){ Object.assign(t,{title,firstStep:$("#fFirstStep").value.trim().slice(0,80),due:$("#fDue").value,checkDate:$("#fCheckDate").value,goalId:$("#fGoal").value,
+    if(t){ Object.assign(t,{title,due:$("#fDue").value,checkDate:$("#fCheckDate").value,goalId:$("#fGoal").value,
       priority:$("#fPriority").value,status:$("#fStatus").value,mode:$("#fMode").value,
       repeat:$("#fRepeat").value,estimate:(+$("#fEstimate").value||($("#fGoal").value?15:0)),
       remindAt:$("#fRemind").value,links:parseLinkLines($("#fLinks").value)});
       log("編集: "+title); save(); toast("直しました、先生"); }
     editingTaskId=""; $("#confirmModal").classList.remove("open"); render(); return;
   }
-  db.tasks.push({id:uid(),title,firstStep:$("#fFirstStep").value.trim().slice(0,80),due:$("#fDue").value,checkDate:$("#fCheckDate").value,goalId:$("#fGoal").value,
+  db.tasks.push({id:uid(),title,firstStep:"",due:$("#fDue").value,checkDate:$("#fCheckDate").value,goalId:$("#fGoal").value,
     priority:$("#fPriority").value,status:$("#fStatus").value,mode:$("#fMode").value,
     repeat:$("#fRepeat").value,estimate:(+$("#fEstimate").value||($("#fGoal").value?15:0)),subtasks:[],
     remindAt:$("#fRemind").value,links:parseLinkLines($("#fLinks").value),sortOrder:db.tasks.length,
@@ -3891,7 +3885,7 @@ function taskCard(t){
       </div>
     </div>
     ${subs}
-    ${firstStepHtml(t)}
+    ${twoMinButtonHtml(t)}
     ${taskLinksHtml(t)}
     <div class="row">
       ${t.status==="todo"?`<button class="act primary" data-today="${t.id}">今日やる1つにする</button>`:""}
@@ -3945,7 +3939,7 @@ function todayTaskCard(t){
     +completeButtonHtml(t,"stack")
     +'<div class="today-body"><h3>'+esc(t.title)+'</h3>'
     +'<div class="meta">'+when+time+'<br>'+chips+'</div>'
-    +firstStepHtml(t)
+    +twoMinButtonHtml(t)
     +taskLinksHtml(t)
     +'</div></div>';
 }
@@ -6081,7 +6075,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=131",badge:"icons/icon-192.png?v=131",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=132",badge:"icons/icon-192.png?v=132",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6146,7 +6140,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=131",badge:"icons/icon-192.png?v=131",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=132",badge:"icons/icon-192.png?v=132",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6933,7 +6927,7 @@ $("#importFile").addEventListener("change",e=>{
 });
 
 
-/* v114: ADHD案3件（最初の一手 / 夜の終了儀式 / できたことだけの週表示）。
+/* v114: ADHD案（夜の終了儀式 / できたことだけの週表示。タスクの小さな動き表示はv132で削除）。
    状態変数は初期化 render() より前に定義する（v98 TDZ 再発防止）。
    normalize() はこの定義より前に走るため、normalizeNightNotes は
    後段の const / let を参照せず、リテラルだけで持つ。 */
@@ -6957,16 +6951,12 @@ function normalizeNightNotes(){
   out.sort((a,b)=>b.date.localeCompare(a.date));
   db.nightNotes=out.slice(0,180);
 }
-function firstStepText(t){
-  const own=t&&typeof t.firstStep==="string"?t.firstStep.trim():"";
-  return own||firstStepFor(t);
-}
-function firstStepHtml(t){
+/* v132: カードには「2分だけ始める」ボタンだけを出す（説明文は出さない）。
+   既存データの t.firstStep は保持するが、どこにも表示しない。 */
+function twoMinButtonHtml(t){
   if(!t||t.status==="done"||t.status==="archived") return "";
-  const own=typeof t.firstStep==="string"&&t.firstStep.trim();
-  return '<div class="first-step"><span class="fs-label">最初の一手'+(own?"":"（おすすめ）")+'</span>'
-    +'<span class="fs-text">'+esc(firstStepText(t))+'</span>'
-    +'<button type="button" class="act primary fs-btn" data-first-start="'+esc(t.id)+'">2分だけ始める</button></div>';
+  return '<div class="two-min-row"><button type="button" class="act primary" data-first-start="'
+    +esc(t.id)+'">2分だけ始める</button></div>';
 }
 function tomorrowStepNote(){
   const today=isoDate(new Date());
@@ -6974,7 +6964,7 @@ function tomorrowStepNote(){
 }
 function tomorrowStepHtml(){
   const n=tomorrowStepNote(); if(!n) return "";
-  return '<div class="tomorrow-step"><span class="fs-label">昨日の夜に決めた、今日の最初の一手</span>'
+  return '<div class="tomorrow-step"><span class="tomorrow-label">昨日の夜に決めた、今日やること</span>'
     +'<strong>'+esc(n.tomorrowStep)+'</strong>'
     +'<span class="meta">これだけやれば、今日は始まってますよ、先生。</span></div>';
 }
@@ -7009,16 +6999,16 @@ function renderNightScreen(){
     +'<textarea id="nightDone" data-preserve="nightDone" placeholder="例: 問題集を5問解いた／買い物に行った">'+esc(donePrefill)+'</textarea></label>'
     +'<label class="night-field">2. 頭に残ってる未完了<small>気になってるものを書き出すと、頭から離せます。全部書かなくて大丈夫です。</small>'
     +'<textarea id="nightOpen" data-preserve="nightOpen" placeholder="例: レポートの続き／返事を待ってる件">'+esc(note?note.openText:"")+'</textarea></label>'
-    +'<label class="night-field">3. その次の一手（1つだけ）<small>未完了の中で、次にやる物理的な動きを1つだけ。例: ファイルを開く、靴を履く。</small>'
+    +'<label class="night-field">3. 次にやること（1つだけ）<small>未完了の中で、次にやることを1つだけ決めます。</small>'
     +'<input type="text" id="nightNext" data-preserve="nightNext" placeholder="例: ファイルを開く" value="'+esc(note?note.nextStep:"")+'"></label>'
-    +'<label class="night-field">4. 明日の最初の一手<small>明日、最初にやる小さな動きを1つだけ決めます。保存すると、明日のホームと「今日のタスク」に出ます。</small>'
+    +'<label class="night-field">4. 明日やること<small>明日やることを1つだけ決めます。保存すると、明日の「今日のタスク」に出ます。</small>'
     +'<input type="text" id="nightTomorrow" data-preserve="nightTomorrow" placeholder="例: 机に座って問題集を開く" value="'+esc(note?note.tomorrowStep:"")+'"></label>'
     +'<div class="row"><button type="button" class="act primary" data-night-save>保存して、今日を終わる</button></div>'
     +(note?'<p class="meta" style="margin-top:10px">今日の分は保存済みです。直して、もう一度保存しても大丈夫ですよ、先生。</p>':"")
     +'</div>'
     +(past.length?'<div class="card"><h3>前に書いた夜の記録</h3>'+past.map(n=>'<div class="night-past"><b>'+esc(fmt(n.date))+'</b>'
       +(n.doneText?'<br>できたこと: '+esc(n.doneText):"")
-      +(n.tomorrowStep?'<br>次の日の最初の一手: '+esc(n.tomorrowStep):"")+'</div>').join("")+'</div>':"");
+      +(n.tomorrowStep?'<br>次の日やること: '+esc(n.tomorrowStep):"")+'</div>').join("")+'</div>':"");
 }
 document.addEventListener("click",e=>{
   if(e.target.closest("#btnMorningCall")){
@@ -7035,7 +7025,6 @@ document.addEventListener("click",e=>{
     if(!t){ toast("今日のタスクは空っぽです、先生。まず「タスク追加」から1つだけ入れてみましょう"); return; }
     firstStartTaskId=t.id;
     $("#firstStartTask").textContent=t.title;
-    $("#firstStartStep").textContent=firstStepText(t);
     $("#firstStartLinks").innerHTML=workLinkButtonsHtml(t);
     const m=$("#firstStartModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
     return;
@@ -7045,7 +7034,6 @@ document.addEventListener("click",e=>{
     const t=db.tasks.find(x=>x.id===fs.dataset.firstStart); if(!t) return;
     firstStartTaskId=t.id;
     $("#firstStartTask").textContent=t.title;
-    $("#firstStartStep").textContent=firstStepText(t);
     $("#firstStartLinks").innerHTML=workLinkButtonsHtml(t);
     const m=$("#firstStartModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
     return;
@@ -7072,20 +7060,11 @@ document.addEventListener("click",e=>{
     db.nightNotes.unshift(note);
     log("夜の終了儀式を保存しました");
     save(); render();
-    toast(note.tomorrowStep?"保存しました、先生。明日の最初の一手は「"+note.tomorrowStep+"」です。おやすみなさい"
+    toast(note.tomorrowStep?"保存しました、先生。明日やることは「"+note.tomorrowStep+"」です。おやすみなさい"
       :"保存しました、先生。今日はここまでで大丈夫です。おやすみなさい");
   }
 });
 
-/* 最初の一手のおすすめ（未登録タスク用） */
-function firstStepFor(t){
-  const links=normalizeLinks(t.links);
-  if(links.length||t.mode==="online") return "作業先を開くだけ";
-  if(/読|本|ページ/.test(t.title)) return "本を開いて1ページだけ見る";
-  if(/書|作|決め/.test(t.title)) return "1行だけ書く";
-  if(t.mode==="onsite") return "持ち物を1つ出す";
-  return "道具を目の前に出す";
-}
 document.addEventListener("keydown",e=>{
   if(e.key!=="Enter"||e.isComposing) return;
   const subIn=e.target&&e.target.closest?e.target.closest(".subin"):null;
@@ -7123,7 +7102,7 @@ document.addEventListener("click",e=>{
   if(ed){
     const t=db.tasks.find(x=>x.id===ed.dataset.edit); if(!t) return;
     editingTaskId=t.id;
-    $("#fTitle").value=t.title; $("#fFirstStep").value=t.firstStep||""; $("#fDue").value=t.due||""; $("#fCheckDate").value=t.checkDate||"";
+    $("#fTitle").value=t.title; $("#fDue").value=t.due||""; $("#fCheckDate").value=t.checkDate||"";
     $("#fPriority").value=t.priority||"normal";
     $("#fStatus").value=t.status==="waiting"?"waiting":"todo"; $("#fMode").value=t.mode||"online";
     $("#fRepeat").value=t.repeat||"";
@@ -7508,13 +7487,17 @@ function chatOpenSorted(){
 }
 function chatAnswerQuestion(t){
   const now=new Date(), today=isoDate(now);
+  /* 外した表示は、使えるふりをしない */
+  if(/最初の一手/.test(t)){
+    return "「最初の一手」は、今のアプリには入っていないんです、先生。分かりにくかったので外しました。\nタスクはそのまま見られますし、ホームの「2分ミッション」で今日のタスクを2分だけ始められますよ。";
+  }
   /* 集中タイマーは外したので、使えるふりをしない */
   if(/集中タイマー|タイマー|ポモドーロ/.test(t)){
-    return "集中タイマーは、今のアプリには入っていないんです、先生。使わないので外しました。\n代わりに、今日のタスクを1つ選んで、最初の一歩だけ小さく始めるのがおすすめです。タスクの「2分だけ始める」ボタンで、最初の一手だけ大きく出せますよ。";
+    return "集中タイマーは、今のアプリには入っていないんです、先生。使わないので外しました。\n代わりに、ホームの「2分ミッション」やタスクの「2分だけ始める」ボタンで、今日のタスクを2分だけ始められますよ。";
   }
   /* 外した機能は、使えるふりをしない */
   if(/始めやすくする|止まってる|決められないので|思いつきを置く|寄り道の受け皿/.test(t)){
-    return "「始めやすくする」は、今のアプリには入っていないんです、先生。何に使うか分かりにくかったので外しました。\n代わりに、タスクの「最初の一手」と「2分だけ始める」ボタンがありますよ。";
+    return "「始めやすくする」は、今のアプリには入っていないんです、先生。何に使うか分かりにくかったので外しました。\n代わりに、ホームの「2分ミッション」とタスクの「2分だけ始める」ボタンがありますよ。";
   }
   if(/今日の予定を送る|予定を送る|予定文|朝のプレビュー/.test(t)){
     return "「今日の予定を送る」は、今のアプリには入っていないんです、先生。使わないので外しました。\n今日の分は「今日」画面で見られますよ。";
