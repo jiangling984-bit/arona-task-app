@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=94">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=94">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=95">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=95">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1374,6 +1374,10 @@
   .chat-send:active{transform:scale(.97)}
   /* v93: ホーム上部の丸ボタン列（チャット追加で3つ） */
   .round-col{top:11%;gap:14px}
+  /* v95: 衣装矢印が右列3つ目の「アロナと話す」と被っていたため、矢印を丸ボタン列の下へ。
+     列の下端は top11% + 84px*3 + gap14px*2 = 11% + 280px。+294pxで14px空ける（76px時は38px）。
+     矢印だけ透過の見た目は維持。 */
+  .outfit-arrow{top:calc(11% + 294px)}
 </style>
 </head>
 <body>
@@ -4428,7 +4432,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=94",badge:"icons/icon-192.png?v=94",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=95",badge:"icons/icon-192.png?v=95",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -4493,7 +4497,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=94",badge:"icons/icon-192.png?v=94",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=95",badge:"icons/icon-192.png?v=95",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
