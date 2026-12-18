@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=104">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=104">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=105">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=105">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -54,6 +54,11 @@
   .music-player iframe{display:block;width:176px;height:99px;border:0}
   .music-player .music-note{font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.35;
     padding:5px 8px 6px;background:#fff}
+  /* v105: 端末内保存の音楽 */
+  #musicLocalStatus{font-weight:800;color:var(--navy)}
+  #musicLocalStatus .music-size{color:var(--muted);font-weight:700}
+  #btnMusicDelete.armed{background:#ffe3ec;border-color:#e0658a;color:#b03060}
+
   .date{display:inline-block;background:var(--navy);color:#fff;font-size:12px;font-weight:800;
     padding:3px 10px;border-radius:999px;letter-spacing:.05em}
   .gauge{margin-top:6px;width:128px}
@@ -1719,6 +1724,18 @@
         <button class="act" id="btnImport">JSONを読み込む</button>
         <input type="file" id="importFile" accept="application/json" hidden>
       </div>
+    </div>
+    <div class="card" id="musicCard">
+      <h3>音楽（端末に保存してネットなしで再生）</h3>
+      <p class="meta">先生の端末にある曲ファイルを選ぶと、このアプリが端末の中に保存します。次からはネットがなくても、上の♪ボタンでその曲がループ再生されます。曲は端末の外へ送られません。</p>
+      <p class="meta" id="musicLocalStatus">保存された曲を確認しています…</p>
+      <div class="row">
+        <button class="act primary" id="btnMusicPick">音楽ファイルを選ぶ</button>
+        <button class="act" id="btnMusicDelete" hidden>保存した曲を消す</button>
+        <input type="file" id="musicFile" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.mp4" hidden>
+      </div>
+      <p class="meta">mp3・m4a・wav・ogg・mp4などが選べます。保存できるのは1曲で、選び直すと入れ替わります。目安として100MBまでのファイルにしてください（普通の曲なら数MBです）。保存した曲がない時は、♪でYouTube再生（ネット必須）になります。</p>
+      <p class="meta" id="musicStorageNote"></p>
     </div>
     <div class="card">
       <h3>カレンダー同期（.ics）</h3>
@@ -5275,7 +5292,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=104",badge:"icons/icon-192.png?v=104",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=105",badge:"icons/icon-192.png?v=105",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -5340,7 +5357,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=104",badge:"icons/icon-192.png?v=104",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=105",badge:"icons/icon-192.png?v=105",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -5394,29 +5411,161 @@ $("#btnGcalNext").addEventListener("click",()=>{
   window.open(gcalReminderUrl(t),"_blank","noopener");
   toast("「"+t.title+"」をGoogleカレンダーに追加できます。保存するとカレンダー側の通知が付きます");
 });
-/* 音楽: 先生指定のYouTube動画を公式埋め込みプレーヤーで再生する。
-   音声のダウンロード・抽出はしない。再生にはネット接続が必要。
-   自動再生はブラウザ制限があるため、♪ボタンを押した時に読み込んで再生する。
-   プレーヤーは画面右下に小さく表示し、画面を移動しても途切れないよう
-   画面（.screen）の外（body直下）に置く。オフにしたらプレーヤーごと取り除く。 */
+/* 音楽: 先生が選んだ曲ファイルを端末内（IndexedDB）に保存して、
+   ネットなしでループ再生する。保存済みの曲が優先。
+   保存した曲がない時だけ、先生指定のYouTube動画を公式埋め込み
+   プレーヤーで再生する（ネット必須）。音声のダウンロード・抽出はしない。
+   プレーヤー／audio要素は画面（.screen）の外（body直下）に置き、
+   画面を移動しても途切れないようにする。 */
 let musicOn=false;
+let musicMode=null; /* "local" | "youtube" | null */
+let musicLocalMeta=null; /* {name,type,size,savedAt} */
+let musicLocalBlob=null;
+let musicLocalUrl="";
+let musicAudio=null;
+let musicDeleteArmed=false;
+const MUSIC_MAX_BYTES=100*1024*1024;
 function musicEmbedUrl(){
   const id="o71F6jOWn_8";
   return "https://www.youtube-nocookie.com/embed/"+id+
     "?autoplay=1&loop=1&playlist="+id+"&playsinline=1&rel=0";
 }
+function musicFormatBytes(n){
+  if(!Number.isFinite(n)||n<0) return "";
+  if(n<1024) return n+"B";
+  if(n<1024*1024) return (n/1024).toFixed(0)+"KB";
+  if(n<1024*1024*1024) return (n/1024/1024).toFixed(1)+"MB";
+  return (n/1024/1024/1024).toFixed(2)+"GB";
+}
+function musicIdbOpen(){
+  return new Promise((resolve,reject)=>{
+    if(typeof indexedDB==="undefined"||!indexedDB){
+      reject(new Error("indexedDB unavailable")); return;
+    }
+    const req=indexedDB.open("arona-task-music",1);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains("tracks")) db.createObjectStore("tracks");
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error("indexedDB open failed"));
+  });
+}
+function musicIdbOp(mode,run){
+  return musicIdbOpen().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction("tracks",mode);
+    const store=tx.objectStore("tracks");
+    let req;
+    try{ req=run(store); }catch(e){ try{db.close();}catch(_){} reject(e); return; }
+    tx.oncomplete=()=>{ try{db.close();}catch(_){} resolve(req?req.result:undefined); };
+    tx.onerror=()=>{ try{db.close();}catch(_){} reject(tx.error||new Error("indexedDB tx failed")); };
+    tx.onabort=()=>{ try{db.close();}catch(_){} reject(tx.error||new Error("indexedDB tx aborted")); };
+  }));
+}
 function setMusicButton(on){
   const btn=$("#btnMusic");
   if(!btn) return;
   btn.setAttribute("aria-pressed",on?"true":"false");
-  btn.setAttribute("aria-label",on?"音楽を止める（音なしにする）":"音楽を流す（YouTube・ネット必須）");
-  btn.title=on?"音楽を止める":"音楽 オン／オフ（YouTube・ネット必須）";
+  if(on){
+    btn.setAttribute("aria-label","音楽を止める（音なしにする）");
+    btn.title="音楽を止める";
+  }else if(musicLocalMeta){
+    btn.setAttribute("aria-label","保存した曲を流す（ネットなしで再生できます）");
+    btn.title="音楽 オン／オフ（保存した曲・ネットなしで再生）";
+  }else{
+    btn.setAttribute("aria-label","音楽を流す（YouTube・ネット必須）");
+    btn.title="音楽 オン／オフ（YouTube・ネット必須）";
+  }
+}
+function renderMusicLocalStatus(){
+  const st=$("#musicLocalStatus");
+  const pick=$("#btnMusicPick");
+  const del=$("#btnMusicDelete");
+  if(st){
+    if(musicLocalMeta){
+      st.innerHTML="保存済み："+esc(musicLocalMeta.name||"曲ファイル")
+        +' <span class="music-size">（'+esc(musicFormatBytes(musicLocalMeta.size))+"）</span>"
+        +"。♪ボタンでネットなしで再生できます。";
+    }else{
+      st.textContent="まだ保存された曲はありません。下のボタンで曲ファイルを選ぶと、端末に保存してネットなしで再生できるようになります。";
+    }
+  }
+  if(pick) pick.textContent=musicLocalMeta?"曲を変える（選び直す）":"音楽ファイルを選ぶ";
+  if(del){
+    del.hidden=!musicLocalMeta;
+    if(!musicDeleteArmed){ del.textContent="保存した曲を消す"; del.classList.remove("armed"); }
+  }
+  setMusicButton(musicOn);
+  const note=$("#musicStorageNote");
+  if(note && navigator && navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(est=>{
+      if(est && Number.isFinite(est.quota)){
+        const free=Math.max(0,(est.quota||0)-(est.usage||0));
+        note.textContent="端末に保存できる空きの目安：約"+musicFormatBytes(free)
+          +"（ブラウザの見積もりです）。";
+      }
+    }).catch(()=>{});
+  }
+}
+function loadMusicLocal(){
+  return musicIdbOp("readonly",store=>store.get("current")).then(rec=>{
+    if(rec && rec.blob){
+      musicLocalMeta={name:rec.name||"",type:rec.type||"",size:rec.size||0,savedAt:rec.savedAt||""};
+      musicLocalBlob=rec.blob;
+    }else{
+      musicLocalMeta=null; musicLocalBlob=null;
+    }
+    renderMusicLocalStatus();
+    return musicLocalMeta;
+  }).catch(()=>{
+    musicLocalMeta=null; musicLocalBlob=null;
+    const st=$("#musicLocalStatus");
+    if(st) st.textContent="この開き方では端末内への保存が使えないかもしれません。♪ボタンではYouTube再生（ネット必須）になります。";
+    renderMusicLocalStatus();
+    if(st && !musicLocalMeta) st.textContent="この開き方では端末内への保存が使えないかもしれません。♪ボタンではYouTube再生（ネット必須）になります。";
+    return null;
+  });
+}
+function stopYouTubePlayer(){
+  const box=document.querySelector("#musicPlayer");
+  if(box){
+    const frame=box.querySelector("iframe");
+    if(frame) frame.removeAttribute("src");
+    box.remove();
+  }
+}
+function playLocalMusic(){
+  if(!musicLocalBlob){
+    toast("保存した曲が見つかりませんでした、先生。記録画面から選び直してください");
+    musicOn=false; musicMode=null; setMusicButton(false);
+    return;
+  }
+  stopYouTubePlayer();
+  if(!musicAudio){
+    musicAudio=document.createElement("audio");
+    musicAudio.id="musicLocalAudio";
+    musicAudio.loop=true;
+    musicAudio.preload="auto";
+    musicAudio.style.display="none";
+    document.body.appendChild(musicAudio);
+  }
+  if(musicLocalUrl) { try{URL.revokeObjectURL(musicLocalUrl);}catch(e){} }
+  musicLocalUrl=URL.createObjectURL(musicLocalBlob);
+  musicAudio.src=musicLocalUrl;
+  const p=musicAudio.play();
+  musicOn=true; musicMode="local"; setMusicButton(true);
+  if(p && p.catch) p.catch(()=>{
+    musicOn=false; musicMode=null; setMusicButton(false);
+    toast("曲を再生できませんでした、先生。ファイルの形式が合わないかもしれません。別のファイルで試してください");
+  });
+  toast("保存した曲を流します、先生。ネットなしで大丈夫です。♪をもう一度押すと止まります");
 }
 function setMusic(on){
   if(on){
+    if(musicLocalMeta){ playLocalMusic(); return; }
     if(navigator && navigator.onLine===false){
-      musicOn=false; setMusicButton(false);
-      toast("ネットに繋がっていないので音楽は鳴りません、先生。繋がったら♪を押してください");
+      musicOn=false; musicMode=null; setMusicButton(false);
+      toast("ネットに繋がっていないので音楽は鳴りません、先生。記録画面で曲ファイルを保存すると、ネットなしでも鳴るようになります");
       return;
     }
     let box=document.querySelector("#musicPlayer");
@@ -5430,27 +5579,86 @@ function setMusic(on){
     }
     const frame=box.querySelector("iframe");
     if(frame && frame.getAttribute("src")!==musicEmbedUrl()) frame.setAttribute("src",musicEmbedUrl());
-    musicOn=true; setMusicButton(true);
+    musicOn=true; musicMode="youtube"; setMusicButton(true);
     toast("音楽を流します、先生。YouTube再生なのでネット接続が必要です。♪をもう一度押すと止まります");
   }else{
-    const box=document.querySelector("#musicPlayer");
-    if(box){
-      const frame=box.querySelector("iframe");
-      if(frame) frame.removeAttribute("src");
-      box.remove();
-    }
-    musicOn=false; setMusicButton(false);
+    stopYouTubePlayer();
+    if(musicAudio){ try{musicAudio.pause();}catch(e){} }
+    musicOn=false; musicMode=null; setMusicButton(false);
     toast("音楽を止めました");
   }
 }
+function saveMusicFile(file){
+  if(!file) return Promise.resolve(false);
+  if(file.size>MUSIC_MAX_BYTES){
+    toast("ファイルが大きすぎて保存できません、先生（"+musicFormatBytes(file.size)
+      +"）。100MBまでのファイルにしてください");
+    return Promise.resolve(false);
+  }
+  if(!file.size){
+    toast("空のファイルみたいです、先生。別のファイルを選んでください");
+    return Promise.resolve(false);
+  }
+  const rec={name:file.name||"曲ファイル",type:file.type||"",size:file.size,
+    savedAt:new Date().toISOString(),blob:file};
+  return musicIdbOp("readwrite",store=>store.put(rec,"current")).then(()=>{
+    musicLocalMeta={name:rec.name,type:rec.type,size:rec.size,savedAt:rec.savedAt};
+    musicLocalBlob=file;
+    musicDeleteArmed=false;
+    renderMusicLocalStatus();
+    if(navigator && navigator.storage && navigator.storage.persist){
+      navigator.storage.persist().catch(()=>{});
+    }
+    toast("曲を端末に保存しました、先生（"+musicFormatBytes(rec.size)
+      +"）。♪ボタンでネットなしで再生できます");
+    if(musicOn) playLocalMusic();
+    return true;
+  }).catch(()=>{
+    toast("曲を保存できませんでした、先生。ファイルが大きいか、端末の空き容量が足りないか、この開き方では保存が使えないかもしれません");
+    return false;
+  });
+}
+function deleteMusicFile(){
+  return musicIdbOp("readwrite",store=>store.delete("current")).then(()=>{
+    if(musicMode==="local" && musicAudio){ try{musicAudio.pause();}catch(e){} }
+    if(musicMode==="local"){ musicOn=false; musicMode=null; }
+    musicLocalMeta=null; musicLocalBlob=null; musicDeleteArmed=false;
+    if(musicLocalUrl){ try{URL.revokeObjectURL(musicLocalUrl);}catch(e){} musicLocalUrl=""; }
+    renderMusicLocalStatus();
+    toast("保存した曲を消しました、先生。♪ではYouTube再生（ネット必須）に戻ります");
+    return true;
+  }).catch(()=>{
+    toast("曲を消せませんでした、先生。もう一度試してください");
+    return false;
+  });
+}
+{ const pick=$("#btnMusicPick"), file=$("#musicFile"), del=$("#btnMusicDelete");
+  if(pick && file) pick.addEventListener("click",()=>file.click());
+  if(file) file.addEventListener("change",()=>{
+    const f=file.files && file.files[0];
+    file.value="";
+    if(f) saveMusicFile(f);
+  });
+  if(del) del.addEventListener("click",()=>{
+    if(!musicDeleteArmed){
+      musicDeleteArmed=true;
+      del.textContent="本当に消す（もう一度押す）";
+      del.classList.add("armed");
+      setTimeout(()=>{ musicDeleteArmed=false; renderMusicLocalStatus(); },6000);
+      return;
+    }
+    deleteMusicFile();
+  });
+}
+loadMusicLocal();
 window.addEventListener("offline",()=>{
-  if(!musicOn) return;
+  if(!musicOn || musicMode!=="youtube") return;
   const note=document.querySelector("#musicNote");
   if(note) note.textContent="ネットが切れたので音楽は止まります（再接続で続きが流れることがあります）";
   toast("ネットが切れたので音楽は止まります、先生");
 });
 window.addEventListener("online",()=>{
-  if(!musicOn) return;
+  if(!musicOn || musicMode!=="youtube") return;
   const note=document.querySelector("#musicNote");
   if(note) note.textContent="YouTubeで再生中（ネット必須）・♪で止まります";
 });
