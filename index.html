@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=110">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=110">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=111">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=111">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1263,7 +1263,7 @@
     background:linear-gradient(180deg,#ffb03a,#f28c28);color:#fff;font-size:16px;box-shadow:0 2px 6px rgba(242,140,40,.45)}
   .lh-main{flex:1;min-width:0}
   .lh-main b{color:var(--pink-deep);font-size:15px}
-  .lh-points{flex:none;background:#fff;border:1.5px solid #f6b8cd;color:var(--pink-deep);
+  .lh-days{flex:none;background:#fff;border:1.5px solid #f6b8cd;color:var(--pink-deep);
     border-radius:999px;padding:3px 11px;font-weight:800;font-size:12.5px;white-space:nowrap}
   .lh-go{flex:none;color:var(--pink-deep);font-weight:800;white-space:nowrap}
   .login-sheet{text-align:center}
@@ -1271,12 +1271,12 @@
     font-weight:800;font-size:13px;letter-spacing:.14em;border-radius:999px;padding:6px 20px;
     box-shadow:0 3px 10px rgba(242,140,40,.45)}
   .login-praise{margin:16px 4px 4px;font-size:16.5px;font-weight:800;line-height:1.65;color:var(--navy)}
-  .login-points{margin:14px auto 4px;display:inline-flex;align-items:baseline;gap:6px;
+  .login-days{margin:14px auto 4px;display:inline-flex;align-items:baseline;gap:6px;
     background:linear-gradient(180deg,#ff8fb3,var(--pink-deep));color:#fff;border-radius:20px;
     padding:12px 34px;box-shadow:0 6px 18px rgba(242,78,131,.40)}
-  .login-points .lp-plus{font-size:20px;font-weight:800}
-  .login-points .lp-num{font-size:42px;font-weight:800;line-height:1}
-  .login-points .lp-unit{font-size:16px;font-weight:800}
+  .login-days .lp-plus{font-size:20px;font-weight:800}
+  .login-days .lp-num{font-size:42px;font-weight:800;line-height:1}
+  .login-days .lp-unit{font-size:16px;font-weight:800}
   .login-breakdown{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}
   .login-stats{display:flex;gap:8px;margin:18px 0 4px}
   .login-stat{flex:1;background:#f2faff;border:1.5px solid var(--line);border-radius:16px;padding:10px 4px}
@@ -1784,7 +1784,7 @@
   <section class="screen" id="screen-today"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>今日のタスク</h2><div class="sched-switch" role="group" aria-label="今日のタスクとスケジュールの切り替え"><button type="button" class="on" aria-pressed="true">今日のタスク</button><button type="button" data-go="schedule" aria-pressed="false">スケジュール</button></div><div id="todayTasksBody"></div></section>
   <section class="screen" id="screen-schedule"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>スケジュール</h2><p class="sched-note">アプリ内のタスクと、毎週の曜日予定を、カレンダーと1日の時間の流れで表示します。Googleカレンダーとは自動同期していません（記録画面からの .ics 書き出し・読み込みはタスクだけです。曜日予定はアプリの中で使います）。</p><div class="row" style="margin:0 0 12px"><button type="button" class="act" data-go="waits" id="schedWaitsLink">待ち状態を見る</button></div><div id="scheduleBody"></div></section>
   <section class="screen" id="screen-habit"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>60日習慣</h2><p class="hint">同じ合図で、同じ行動を繰り返すと習慣になります、先生。60日を1〜14日目・15〜42日目・43〜60日目に分けて、毎日3択でチェックするだけです。できなかった日も責めません。2分の最小版でつなげば大丈夫です。</p><div id="habitBody"></div></section>
-  <section class="screen" id="screen-chat"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>アロナと話す</h2><p class="chat-note">アプリの中でアロナと話せます。「今日のタスクは？」「次に何すればいい？」みたいなワードで聞いてくれたら、アプリの中身を見て答えますよ、先生。上のボタンからでもどうぞ。</p><div class="chat-ask" id="chatAsk" aria-label="よく聞く質問"><button type="button" data-chat-quick="今日のタスクは？">今日のタスクは？</button><button type="button" data-chat-quick="次に何すればいい？">次に何すればいい？</button><button type="button" data-chat-quick="待ち状態は？">待ち状態は？</button><button type="button" data-chat-quick="ポイント何点？">ポイント何点？</button><button type="button" data-chat-quick="起き上がりミッション">起き上がりミッション</button><button type="button" data-chat-quick="使い方">使い方</button></div><div class="chat-body" id="chatBody" aria-live="polite"></div><div class="chat-quick" id="chatQuick"></div><div class="chat-input-row"><input type="text" id="chatInput" data-preserve="chatInput" placeholder="アロナに返事する…" aria-label="アロナへの返事"><button type="button" class="chat-send" id="chatSend">送る</button></div></section>
+  <section class="screen" id="screen-chat"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>アロナと話す</h2><p class="chat-note">アプリの中でアロナと話せます。「今日のタスクは？」「次に何すればいい？」みたいなワードで聞いてくれたら、アプリの中身を見て答えますよ、先生。上のボタンからでもどうぞ。</p><div class="chat-ask" id="chatAsk" aria-label="よく聞く質問"><button type="button" data-chat-quick="今日のタスクは？">今日のタスクは？</button><button type="button" data-chat-quick="次に何すればいい？">次に何すればいい？</button><button type="button" data-chat-quick="待ち状態は？">待ち状態は？</button><button type="button" data-chat-quick="何日連続？">何日連続？</button><button type="button" data-chat-quick="起き上がりミッション">起き上がりミッション</button><button type="button" data-chat-quick="使い方">使い方</button></div><div class="chat-body" id="chatBody" aria-live="polite"></div><div class="chat-quick" id="chatQuick"></div><div class="chat-input-row"><input type="text" id="chatInput" data-preserve="chatInput" placeholder="アロナに返事する…" aria-label="アロナへの返事"><button type="button" class="chat-send" id="chatSend">送る</button></div></section>
   <section class="screen" id="screen-tasks"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>タスク一覧</h2>
     <div class="view-toggle">
       <button id="viewListBtn" class="on" data-view="list">一覧</button>
@@ -4505,7 +4505,7 @@ function habitAward(delta,label){
   if(!delta) return;
   const lb=normalizeLoginBonus();
   lb.points=Math.max(0,lb.points+delta);
-  log(label+": "+(delta>0?"+"+delta:delta)+"pt（累計"+lb.points+"pt）");
+  log(label);
 }
 function habitReviewDueWeek(h,todayIso){
   const day=habitDayNum(h,todayIso);
@@ -4587,11 +4587,11 @@ function renderHabitScreen(){
       +'<p class="meta">緑＝やった、水色＝最小版、ピンク＝できなかった日。枠が今日です。</p></div>';
 
     html+='<div class="card"><h3>今日のチェック</h3>'
-      +'<p class="meta">合図が来たら、習慣をやるだけです。ポイントは「今日やった」+10pt、「最小版だけ」+5pt、「できなかった」0ptです。あとから直しても、二重には付きません。</p>'
+      +'<p class="meta">合図が来たら、習慣をやるだけです。やったら「今日やった」、2分だけなら「最小版だけやった」を押してください。あとから直しても大丈夫です。</p>'
       +'<div class="hb-checks">'
-      +'<button type="button" class="hb-check'+(c&&c.status==="done"?" on-done":"")+'" data-habit-check="done" aria-pressed="'+!!(c&&c.status==="done")+'">今日やった<small>+10pt</small></button>'
-      +'<button type="button" class="hb-check'+(c&&c.status==="mini"?" on-mini":"")+'" data-habit-check="mini" aria-pressed="'+!!(c&&c.status==="mini")+'">最小版だけやった<small>2分・+5pt</small></button>'
-      +'<button type="button" class="hb-check'+(c&&c.status==="miss"?" on-miss":"")+'" data-habit-check="miss" aria-pressed="'+!!(c&&c.status==="miss")+'">できなかった<small>0pt・責めません</small></button>'
+      +'<button type="button" class="hb-check'+(c&&c.status==="done"?" on-done":"")+'" data-habit-check="done" aria-pressed="'+!!(c&&c.status==="done")+'">今日やった<small>しっかりやった</small></button>'
+      +'<button type="button" class="hb-check'+(c&&c.status==="mini"?" on-mini":"")+'" data-habit-check="mini" aria-pressed="'+!!(c&&c.status==="mini")+'">最小版だけやった<small>2分・つないだ</small></button>'
+      +'<button type="button" class="hb-check'+(c&&c.status==="miss"?" on-miss":"")+'" data-habit-check="miss" aria-pressed="'+!!(c&&c.status==="miss")+'">できなかった<small>責めません</small></button>'
       +'</div>'
       +(c?(c.status==="done"?'<p class="hb-voice">さすが先生です！同じ合図で、同じことができましたね。この繰り返しが一番効くんです。</p>'
         :c.status==="mini"?'<p class="hb-voice">最小版でも、合図と行動はつながりましたよ、先生。2分でつなげた日は、立派な1日です。</p>'
@@ -4609,7 +4609,7 @@ function renderHabitScreen(){
   html+='<div class="card"><h3>朝の土台（光と睡眠）</h3>'
     +'<p class="meta">朝に光を浴びることと、睡眠の記録です。生活の土台を整えるための記録で、医学的な効果を約束するものではありません。</p>'
     +'<div class="row"><button type="button" class="act'+(h.light[today]?" done":" primary")+'" data-habit-light aria-pressed="'+!!h.light[today]+'">'
-    +(h.light[today]?"☀ 朝の光、済みです（+5pt）":"☀ 光を浴びた（カーテンを開ける／外に出る）+5pt")+'</button></div>'
+    +(h.light[today]?"☀ 朝の光、済みです":"☀ 光を浴びた（カーテンを開ける／外に出る）")+'</button></div>'
     +'<p class="as-section">睡眠の記録（実際の時間）</p>'
     +'<p class="as-section-note">昨夜寝た時間と、今朝起きた時間を入れてください。目標の起きる・寝る時間（スケジュール自動作成と共通：起きる '
     +esc(sched.wake||"未設定")+'／寝る '+esc(sched.sleep||"未設定")+'）とは別の、実際の記録です。</p>'
@@ -4635,7 +4635,7 @@ function renderHabitScreen(){
     const formWeek=dueWeek||curWeek;
     const r=h.reviews[String(formWeek)]||{kept:"",broke:"",change:""};
     html+='<div class="card"><h3>7日ごとの振り返り</h3>'
-      +'<p class="meta">7日に1回だけ、3つ書きます。保存すると、その週の分として+20pt付きます（直しても二重に付きません）。'
+      +'<p class="meta">7日に1回だけ、3つ書きます。書いた週の分として記録されます（直しても大丈夫です）。'
       +(dueWeek?' <b>先生、今が'+dueWeek+'週目の振り返りの時期ですよ。</b>':"")+'</p>'
       +'<label class="hb-field">何週目の振り返りか<select id="hbReviewWeek" data-preserve="hbReviewWeek">'
       +Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===formWeek?" selected":"")+'>'+(i+1)+'週目'+(h.reviews[String(i+1)]?"（保存済み）":"")+'</option>').join("")
@@ -4646,7 +4646,7 @@ function renderHabitScreen(){
       +'<textarea id="hbReviewBroke" data-preserve="hbReviewBroke" placeholder="例：夜遅くまでスマホを見て、朝がつらかった">'+esc(r.broke)+'</textarea></label>'
       +'<label class="hb-field">来週変える点（1つだけ）<small>変えるのは1つだけにすると、効いたかどうかが分かります</small>'
       +'<textarea id="hbReviewChange" data-preserve="hbReviewChange" placeholder="例：寝る前にスマホを机の外へ置く">'+esc(r.change)+'</textarea></label>'
-      +'<div class="row"><button type="button" class="act primary" data-habit-review-save>振り返りを保存する（+20pt）</button></div>'
+      +'<div class="row"><button type="button" class="act primary" data-habit-review-save>振り返りを保存する</button></div>'
       +Object.keys(h.reviews).sort().map(k=>{
           const rr=h.reviews[k];
           return '<div class="hb-review-past" style="margin-top:10px"><b>'+k+'週目の振り返り</b>'
@@ -4719,15 +4719,15 @@ document.addEventListener("click",e=>{
     habitAward(points-(prev?prev.points:0),"60日習慣チェック");
     h.checks[today]={status:status,points:points};
     save(); render();
-    toast(status==="done"?"今日やりましたね、先生！ +10pt"
-      :status==="mini"?"最小版でつなぎました、先生。 +5pt"
+    toast(status==="done"?"今日やりましたね、先生！"
+      :status==="mini"?"最小版でつなぎました、先生。"
       :"大丈夫です、先生。明日は最小版から再開しましょう");
     return;
   }
   if(e.target.closest("[data-habit-light]")){
     const h=normalizeHabit60(), today=isoDate(new Date());
     if(h.light[today]){ delete h.light[today]; habitAward(-5,"朝の光チェック取り消し"); save(); render(); toast("朝の光チェックを取り消しました"); }
-    else{ h.light[today]=true; habitAward(5,"朝の光チェック"); save(); render(); toast("朝の光、済みですね、先生！ +5pt"); }
+    else{ h.light[today]=true; habitAward(5,"朝の光チェック"); save(); render(); toast("朝の光、済みですね、先生！"); }
     return;
   }
   if(e.target.closest("[data-habit-sleep-save]")){
@@ -4752,7 +4752,7 @@ document.addEventListener("click",e=>{
     h.reviews[week]={kept:kept,broke:broke,change:change,at:isoDate(new Date()),pointsAwarded:true};
     if(!awarded) habitAward(20,"60日習慣 "+week+"週目の振り返り");
     save(); render();
-    toast(awarded?"振り返りを直しました、先生":"振り返りを保存しました、先生！ +20pt");
+    toast(awarded?"振り返りを直しました、先生":"振り返りを保存しました、先生！");
     return;
   }
   if(e.target.closest("[data-habit-settings]")){ habitSettingsOpen=!habitSettingsOpen; habitRestartArm=false; render(); return; }
@@ -5320,7 +5320,7 @@ atsugi:["厚着です、先生！ これなら寒くありませんよ。", "も
 cardigan:["カーディガンです、先生。ちょうどいい暖かさですよ。", "今日はカーディガンです。落ち着いて始めましょうね。", "袖をまくって、先生の予定を整えますね。お任せください！"],
 tanktop:["タンクトップです、先生。動きやすくて軽いですよ。", "今日は身軽な格好です。さっと1つ進めちゃいましょう！", "暑い日はこれくらいがいいですね。水分も忘れずに、先生。"],
 shorts:["短パンです、先生。運動少年みたいですか……？", "動きやすい格好です！ まずは5分だけ走り出しましょう。", "今日は短パンです。先生の予定も軽く片付けちゃいますね。"],
-cardigan_black:["黒いカーディガンにピンクのリボンです、先生。少し大人っぽいですか？", "今日は黒基調です。落ち着いた気分で進めましょうね。", "リボンがポイントです。予定もポイントを絞りましょう、先生。"],
+cardigan_black:["黒いカーディガンにピンクのリボンです、先生。少し大人っぽいですか？", "今日は黒基調です。落ち着いた気分で進めましょうね。", "リボンが目印です。予定も1つに絞りましょう、先生。"],
 tanktop_black:["黒いタンクトップです、先生。ピンクのリボンが目印ですよ。", "今日は黒で身軽に。さっと1つ終わらせちゃいましょう！", "いつもと少し違う雰囲気ですね、先生。えへへ。"],
 shorts_black:["黒い短パンです、先生。リボンはピンクですよ。", "今日は黒基調で動きやすく。まずは下の1つです！", "運動しやすい格好です。先生も軽く始めましょうね。"],
 parka:["アイドルパーカーです、先生！ フードは被らず、ステージ気分だけどうぞ。", "パーカーにジーンズ短パンです。動きやすいので、さっと1つ進めましょう。", "リボンがたくさんです、先生。予定もきれいに結んでおきました、えへへ。"],
@@ -6069,7 +6069,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=110",badge:"icons/icon-192.png?v=110",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=111",badge:"icons/icon-192.png?v=111",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6134,7 +6134,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=110",badge:"icons/icon-192.png?v=110",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=111",badge:"icons/icon-192.png?v=111",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -7268,8 +7268,8 @@ if(instantToggleEl) instantToggleEl.addEventListener("change",e=>{
 
 /* ===== v90: ログインボーナス =====
    その日初めて開いたら1日1回だけ付与する。日付は端末のローカル日付。
-   ポイント: 基本10 + 連続ボーナス(2日目から+2ずつ、上限+20) + 節目ボーナス。
-   1日空いたら連続は1に戻るが、累計ポイントは減らない。責める文言は使わない。
+   表示は日数だけ（連続日数・通算日数）。内部の計算は残すが画面には出さない。
+   1日空いたら連続は1に戻るが、通算日数は減らない。責める文言は使わない。
    褒めはカード側の文面で出し、吹き出しの固定セリフ(猫耳・風船)や
    怒り・激怒・励ましの優先表示は上書きしない。 */
 var loginCardPending=false;
@@ -7299,7 +7299,7 @@ function loginPraiseText(lb){
   const s=lb.streak;
   if(lb.totalDays<=1) return "先生、来てくれたんですね！"+s+"日連続です！今日から一緒に積み上げていきましょう。嬉しいです、えへへ。";
   if(loginMilestoneBonus(s)) return "すごいです、先生！"+s+"日連続です！節目達成ですね。毎日来てくれて、本当に嬉しいです！";
-  if(lb.comeback) return "おかえりなさい、先生！"+s+"日連続です！また会えて嬉しいです。累計ポイントはそのまま残っていますよ。";
+  if(lb.comeback) return "おかえりなさい、先生！"+s+"日連続です！また会えて嬉しいです。通算"+lb.totalDays+"日分、積み重なっていますよ。";
   const lines=[
     s+"日連続です！先生、ちゃんと続いていますね。さすがです！",
     s+"日連続です！開いてくれるたび、私も嬉しくなっちゃいます。",
@@ -7328,22 +7328,18 @@ function showLoginBonusCard(){
   const other=document.querySelector(".modal.open:not(#loginModal)");
   if(other){ loginCardPending=true; return; }
   loginCardPending=false;
-  const p=loginPointsFor(lb.streak);
   const isToday=lb.lastDate===isoDate(new Date());
-  const breakdown="基本 "+p.base+"pt"
-    +(p.cont?" ＋ 連続ボーナス "+p.cont+"pt":"")
-    +(p.mile?" ＋ 節目ボーナス "+p.mile+"pt":"");
   $("#loginBody").innerHTML=
     '<p class="login-praise">'+esc(loginPraiseText(lb))+'</p>'
-    +'<div><span class="login-points"><span class="lp-plus">+</span><span class="lp-num">'+lb.lastPoints+'</span><span class="lp-unit">pt</span></span></div>'
-    +'<p class="login-breakdown">'+(isToday?"今日のボーナス":"前回のボーナス")+"（"+breakdown+"）</p>"
+    +'<div><span class="login-days"><span class="lp-num">'+lb.streak+'</span><span class="lp-unit">日連続</span></span></div>'
+    +'<p class="login-breakdown">'+(isToday?"今日も来てくれてありがとうございます":"前回までの記録です")+'</p>'
     +'<div class="login-stats">'
     +'<div class="login-stat"><b>'+lb.streak+'日</b><span>連続ログイン</span></div>'
-    +'<div class="login-stat"><b>'+lb.points+' pt</b><span>累計ボーナス</span></div>'
-    +'<div class="login-stat"><b>'+lb.totalDays+'日</b><span>通算ログイン</span></div>'
+    +'<div class="login-stat"><b>'+lb.totalDays+'日</b><span>累計ログイン</span></div>'
+    +'<div class="login-stat"><b>'+lb.history.filter(d=>{const t=parseDue(isoDate(new Date()));t.setDate(t.getDate()-6);return d>=isoDate(t);}).length+'日</b><span>直近7日</span></div>'
     +'</div>'
     +'<div class="login-stamps" aria-label="直近7日のログイン">'+loginStampsHtml(lb)+'</div>'
-    +'<p class="login-next">先生、明日も開くと <b>+'+loginPointsFor(lb.streak+1).total+' pt</b> もらえます</p>';
+    +'<p class="login-next">先生、明日も開くと <b>'+(lb.streak+1)+'日連続</b>になります</p>';
   $("#loginModal").classList.add("open");
 }
 function renderLoginHome(){
@@ -7353,7 +7349,7 @@ function renderLoginHome(){
   el.innerHTML='<button type="button" class="login-home" data-login-open aria-label="ログインボーナスを見る">'
     +'<span class="lh-star" aria-hidden="true">★</span>'
     +'<span class="lh-main"><b>'+lb.streak+'日連続</b>ログイン中</span>'
-    +'<span class="lh-points">累計 '+lb.points+' pt</span>'
+    +'<span class="lh-days">累計 '+lb.totalDays+'日</span>'
     +'<span class="lh-go">ボーナス ›</span></button>';
 }
 function checkLoginBonus(now){
@@ -7376,7 +7372,7 @@ function checkLoginBonus(now){
   lb.lastDate=today;
   if(!lb.history.includes(today)) lb.history.push(today);
   lb.history=lb.history.slice(-400);
-  log("ログインボーナス: "+lb.streak+"日連続、+"+p.total+"pt（累計"+lb.points+"pt）");
+  log("ログインボーナス: "+lb.streak+"日連続（累計"+lb.totalDays+"日）");
   save(); render();
   showLoginBonusCard();
   return p;
@@ -7479,10 +7475,10 @@ function chatAdvanceMission(){
     ms.pointsOn=today;
     const lb=normalizeLoginBonus();
     lb.points+=CHAT_MISSION_POINTS;
-    pointText="ログインボーナスに +"+CHAT_MISSION_POINTS+"pt 足しておきましたよ（累計 "+lb.points+" pt）。";
-    log("起き上がりミッション完了: +"+CHAT_MISSION_POINTS+"pt（累計"+lb.points+"pt）");
+    pointText="今日の起き上がり、記録しておきましたよ。ログインは"+lb.streak+"日連続です。";
+    log("起き上がりミッション完了");
   }else{
-    pointText="ポイントは今日もう受け取り済みですから、今日は褒めるだけにしますね。";
+    pointText="今日はもう記録済みですから、今日は褒めるだけにしますね。";
   }
   const n=chatTodayCount();
   chatPush("arona","全部できました！先生、ちゃんと起き上がれましたね。さすが先生です！\n"+pointText
@@ -7491,7 +7487,7 @@ function chatAdvanceMission(){
 
 /* v96: 質問への回答（アプリ内の実データで答える。答えられないものは正直に案内する） */
 function chatAskExamples(){
-  return "「今日のタスクは？」「次に何すればいい？」「待ち状態は？」「ポイント何点？」みたいなワードで聞いてくれたら、アプリの中身を見て答えられますよ。";
+  return "「今日のタスクは？」「次に何すればいい？」「待ち状態は？」「何日連続？」みたいなワードで聞いてくれたら、アプリの中身を見て答えられますよ。";
 }
 function chatCantAnswer(){
   const lines=[
@@ -7530,16 +7526,16 @@ function chatAnswerQuestion(t){
   const now=new Date(), today=isoDate(now);
   const wd="日月火水木金土"[now.getDay()];
   /* 日付・時刻 */
-  if(/何曜日|何日|今日は.*日|日付|なんにち|何月/.test(t)&&!/タスク|期限|締切|待ち|確認/.test(t)){
+  if(/何曜日|何日|今日は.*日|日付|なんにち|何月/.test(t)&&!/タスク|期限|締切|待ち|確認|連続|ログイン/.test(t)){
     return "今日は"+now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日、"+wd+"曜日ですよ、先生。";
   }
   if(/今何時|何時ですか|何時です|いま何時|時刻/.test(t)){
     return "今は"+now.getHours()+"時"+String(now.getMinutes()).padStart(2,"0")+"分ですよ、先生。";
   }
-  /* ポイント・連続ログイン */
+  /* 連続ログイン日数（旧い聞き方でも日数で答える） */
   if(/ポイント|何点|連続|ログイン.*何日|何日目/.test(t)){
     const lb=normalizeLoginBonus();
-    return "報告しますね、先生。累計ポイントは "+lb.points+" pt、ログインは"+lb.streak+"日連続です（通算"+lb.totalDays+"日）。\n毎日開くとポイントが貯まりますし、起き上がりミッションを全部やると +"+CHAT_MISSION_POINTS+"pt ですよ。";
+    return "報告しますね、先生。ログインは"+lb.streak+"日連続です（累計"+lb.totalDays+"日）。\n毎日開いてくれるのが一番嬉しいです。明日も開くと"+(lb.streak+1)+"日連続になりますよ。";
   }
   /* 起き上がりミッションのやり方・今日やったか */
   if(/(ミッション|起き上がり)/.test(t)&&/やり方|どうやる|どうする|何する|もうやった|終わったか|済ん|やったか|できてる/.test(t)){
@@ -7548,7 +7544,7 @@ function chatAnswerQuestion(t){
     const state=ms.doneOn===today?"今日はもう完了済みです。さすが先生です！"
       :(ms.active?"今は途中ですよ。「"+CHAT_MISSION_STEPS[ms.step].title+"」のところです。"
       :"今日はまだですよ。「起き上がりミッション」って言ってくれたら始めます。");
-    return "起き上がりミッションは、1つずつ順番にやるだけです、先生。\n"+steps+"\nできたら「できた」って言ってくださいね。全部できたら +"+CHAT_MISSION_POINTS+"pt です。\n"+state;
+    return "起き上がりミッションは、1つずつ順番にやるだけです、先生。\n"+steps+"\nできたら「できた」って言ってくださいね。全部できたら完了です。\n"+state;
   }
   /* 待ち状態 */
   if(/待ち|まちじょうたい|待ってる|待っている|確認する日/.test(t)){
