@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=122">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=122">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=124">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=124">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6071,7 +6071,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=122",badge:"icons/icon-192.png?v=122",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=124",badge:"icons/icon-192.png?v=124",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6136,7 +6136,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=122",badge:"icons/icon-192.png?v=122",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=124",badge:"icons/icon-192.png?v=124",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -7094,9 +7094,8 @@ const CHAT_MISSION_STEPS=[
 ];
 const CHAT_FUTON_MISSION_STEPS=[
   {title:"布団の中で座る",cheer:"まずは布団の中で座るだけです、先生。まだ出なくて大丈夫ですよ。"},
-  {title:"水を飲む",cheer:"水を飲みましょう、先生。コップ1杯で大丈夫ですよ。"},
   {title:"布団から出て立つ",cheer:"ここで布団から出て立ちましょう。考えなくて大丈夫です、体だけ動かしましょう。"},
-  {title:"顔を洗う",cheer:"顔を洗いましょう。冷たい水で一気に切り替わりますよ、先生。"},
+  {title:"水を飲む",cheer:"次は水を飲みましょう、先生。コップ1杯で大丈夫ですよ。"},
   {title:"机に座る",cheer:"最後に、机に座りましょう。座れたら勝ちですよ、先生！"}
 ];
 const CHAT_MISSION_POINTS=15;
@@ -7355,13 +7354,13 @@ function normalizeChat(){
     m.pointsOn=validDate(m.pointsOn)?m.pointsOn:"";
     m.countOn=validDate(m.countOn)?m.countOn:"";
     m.count=Math.max(0,Math.floor(+m.count)||0);
-    /* normalize() はミッション定義より前に走るため、ステップ数は数値で持つ（朝6・布団5） */
+    /* normalize() はミッション定義より前に走るため、ステップ数は数値で持つ（朝6・布団4） */
     m.step=Math.min(maxStep,Math.max(0,Math.floor(+m.step)||0));
     m.active=!!m.active&&m.step<maxStep;
     return m;
   };
   const ms=normMission(c.mission,6);
-  const fm=normMission(c.futonMission,5);
+  const fm=normMission(c.futonMission,4);
   /* 同時に進めるのは1つだけ。壊れた旧データで両方activeなら布団側を止める */
   if(ms.active&&fm.active) fm.active=false;
   c.mission=ms;
@@ -7765,9 +7764,9 @@ function chatReplyText(raw){
     chatPush("arona",chatPick([
       "えっ、先生……まだ布団の中なんですか？ もう、頬が膨らんじゃいますよ。ほら、布団から出るミッションを始めましょう。まず布団の中で座るだけです！",
       "うう、出ていないんですね、先生……。でも大丈夫です、今日こそはやりましょうね！「布団から出るミッション始める」って言ってみてください。座るところから1つずつ付き合いますから。",
-      "もう、先生……スマホを見ている時間があるなら、座れますよ。布団から出るミッションで水を飲んで、顔を洗って、机まで行きましょうね。",
+      "もう、先生……スマホを見ている時間があるなら、座れますよ。布団から出るミッションで立って、水を飲んで、机まで行きましょうね。",
       "はぁ……まだ布団の中なんですか、先生。「本当に、呆れますね。自分が言ったことくらい守りましょうよ」……なんて、本当は思ってませんからね！ ほら、布団から出るミッションです。まず座るだけですよ。",
-      "先生……「別に先生が起きなくたって私には何の問題もないですが、先生が困るんですよ？」本当は思ってないですから！ ほら、布団から出るミッションを始めましょう。座って、水を飲んで、机までです。",
+      "先生……「別に先生が起きなくたって私には何の問題もないですが、先生が困るんですよ？」本当は思ってないですから！ ほら、布団から出るミッションを始めましょう。座って、立って、水を飲んで、机までです。",
       "先生……スマホを見ている時間があるなら、座れますよね？「言われるまで動けないんですか？」……うう、本当は思ってないですからね？ もう、頬が膨らんじゃいます。布団から出るミッション、始めましょう。"
     ]));
     return;
@@ -7805,7 +7804,7 @@ function chatReplyText(raw){
     chatPush("arona",chatPick([
       "眠いですよね、先生……。布団でのんびりしてるなら、布団から出るミッションで座るところからいきましょうか？",
       "眠いんですね、先生。布団に戻る前に水を飲んで、歯だけ磨きましょうね。",
-      "眠いのは分かります。朝なら立つ→水→サプリ→顔洗う、布団なら座る→水を飲む、まで一緒にやりましょう。"
+      "眠いのは分かります。朝なら立つ→水→サプリ→顔洗う、布団なら座る→立つ→水を飲む、まで一緒にやりましょう。"
     ]));
     return;
   }
