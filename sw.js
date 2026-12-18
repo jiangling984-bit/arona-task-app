@@ -1,7 +1,7 @@
 /* アロナのタスク service worker
    版を上げると古いキャッシュを捨てて新しい版に切り替わります。
    アプリを更新したら CACHE_VERSION を上げてください。 */
-const CACHE_VERSION = "v96";
+const CACHE_VERSION = "v97";
 const CACHE_NAME = "arona-task-" + CACHE_VERSION;
 const PRECACHE = [
   "./",
