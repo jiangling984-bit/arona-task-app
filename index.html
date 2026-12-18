@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=95">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=95">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=96">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=96">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1378,6 +1378,13 @@
      列の下端は top11% + 84px*3 + gap14px*2 = 11% + 280px。+294pxで14px空ける（76px時は38px）。
      矢印だけ透過の見た目は維持。 */
   .outfit-arrow{top:calc(11% + 294px)}
+  /* v96: チャット上部の質問ボタン（横スクロールで収める） */
+  .chat-ask{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chat-ask::-webkit-scrollbar{display:none}
+  .chat-ask button{flex:none;border:1.5px solid #f6b8cd;background:linear-gradient(180deg,#fff,#fff3f7);
+    color:var(--pink-deep);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:800;cursor:pointer;
+    box-shadow:0 2px 6px rgba(242,78,131,.16)}
+  .chat-ask button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -1455,7 +1462,7 @@
   </section>
 
   <section class="screen" id="screen-today"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>今日のタスク</h2><div id="todayTasksBody"></div></section>
-  <section class="screen" id="screen-chat"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>アロナと話す</h2><p class="chat-note">アプリの中でアロナと話せます。布団から出ているか聞かれたら、正直に答えてくださいね、先生。</p><div class="chat-body" id="chatBody" aria-live="polite"></div><div class="chat-quick" id="chatQuick"></div><div class="chat-input-row"><input type="text" id="chatInput" data-preserve="chatInput" placeholder="アロナに返事する…" aria-label="アロナへの返事"><button type="button" class="chat-send" id="chatSend">送る</button></div></section>
+  <section class="screen" id="screen-chat"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>アロナと話す</h2><p class="chat-note">アプリの中でアロナと話せます。「今日のタスクは？」「次に何すればいい？」みたいなワードで聞いてくれたら、アプリの中身を見て答えますよ、先生。上のボタンからでもどうぞ。</p><div class="chat-ask" id="chatAsk" aria-label="よく聞く質問"><button type="button" data-chat-quick="今日のタスクは？">今日のタスクは？</button><button type="button" data-chat-quick="次に何すればいい？">次に何すればいい？</button><button type="button" data-chat-quick="待ち状態は？">待ち状態は？</button><button type="button" data-chat-quick="ポイント何点？">ポイント何点？</button><button type="button" data-chat-quick="起き上がりミッション">起き上がりミッション</button><button type="button" data-chat-quick="使い方">使い方</button></div><div class="chat-body" id="chatBody" aria-live="polite"></div><div class="chat-quick" id="chatQuick"></div><div class="chat-input-row"><input type="text" id="chatInput" data-preserve="chatInput" placeholder="アロナに返事する…" aria-label="アロナへの返事"><button type="button" class="chat-send" id="chatSend">送る</button></div></section>
   <section class="screen" id="screen-tasks"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>タスク一覧</h2>
     <div class="view-toggle">
       <button id="viewListBtn" class="on" data-view="list">一覧</button>
@@ -4432,7 +4439,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=95",badge:"icons/icon-192.png?v=95",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=96",badge:"icons/icon-192.png?v=96",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -4497,7 +4504,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=95",badge:"icons/icon-192.png?v=95",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=96",badge:"icons/icon-192.png?v=96",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -7213,7 +7220,7 @@ function ensureChatMorning(){
   if(c.askedOn===today) return false;
   const h=new Date().getHours();
   const greet=h<11?"おはようございます、先生！":(h<18?"先生、こんにちは！":"先生、こんばんは。");
-  chatPush("arona",greet+"布団から出ていますか？ 正直に答えてくださいね。");
+  chatPush("arona",greet+"布団から出ていますか？ 正直に答えてくださいね。\n「今日のタスクは？」「次に何すればいい？」みたいなワードで聞いてくれたら、アプリの中身を見て答えますよ。");
   c.askedOn=today;
   c.awaitingFuton=true;
   save();
@@ -7264,12 +7271,225 @@ function chatAdvanceMission(){
   chatPush("arona","全部できました！先生、ちゃんと起き上がれましたね。さすが先生です！\n"+pointText
     +(n.open?"\n今日のタスクは残り"+n.open+"件です。まずは2分だけ、1つ触ってみましょう。":"\n今日のタスクは残り0件です。ゆっくりして大丈夫ですよ。"));
 }
+
+/* v96: 質問への回答（アプリ内の実データで答える。答えられないものは正直に案内する） */
+function chatAskExamples(){
+  return "「今日のタスクは？」「次に何すればいい？」「待ち状態は？」「ポイント何点？」みたいなワードで聞いてくれたら、アプリの中身を見て答えられますよ。";
+}
+function chatCantAnswer(){
+  const lines=[
+    "うう、先生……その質問は、オフラインの私には答えられないんです。ごめんなさい。\n"+chatAskExamples(),
+    "先生、そのお話は私の担当の外みたいです……。アプリの中のことなら分かりますよ。\n"+chatAskExamples(),
+    "うーん、それは分からないです、先生。正直に言いますね、私はアプリの中身しか見られないんです。\n"+chatAskExamples(),
+    "ごめんなさい、先生。そのワードには反応できないんです……。\n"+chatAskExamples()
+  ];
+  return lines[Math.floor(Math.random()*lines.length)];
+}
+function chatShortTitle(t){ const s=String(t.title||""); return s.length>36?s.slice(0,36)+"…":s; }
+function chatDueWord(t){
+  const d=diffDays(t.due);
+  if(d===null) return "期限なし";
+  if(d<0) return (-d)+"日過ぎてる";
+  if(d===0) return "今日が期限";
+  if(d===1) return "明日が期限";
+  if(d===2) return "明後日が期限";
+  return "あと"+d+"日";
+}
+function chatTaskLine(t){
+  return "・『"+chatShortTitle(t)+"』（"+chatDueWord(t)+(t.dueTime?" "+t.dueTime+"まで":"")+"）";
+}
+function chatTaskList(list,max){
+  const lines=list.slice(0,max||5).map(chatTaskLine);
+  if(list.length>(max||5)) lines.push("・ほか"+(list.length-(max||5))+"件");
+  return lines.join("\n");
+}
+function chatOpenSorted(){
+  return db.tasks.filter(t=>t.status==="todo").sort((a,b)=>
+    ((a.due||"9999-99-99").localeCompare(b.due||"9999-99-99"))
+    ||((a.dueTime||"99:99").localeCompare(b.dueTime||"99:99"))
+    ||((PRIO[a.priority]??1)-(PRIO[b.priority]??1)));
+}
+function chatAnswerQuestion(t){
+  const now=new Date(), today=isoDate(now);
+  const wd="日月火水木金土"[now.getDay()];
+  /* 日付・時刻 */
+  if(/何曜日|何日|今日は.*日|日付|なんにち|何月/.test(t)&&!/タスク|期限|締切|待ち|確認/.test(t)){
+    return "今日は"+now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日、"+wd+"曜日ですよ、先生。";
+  }
+  if(/今何時|何時ですか|何時です|いま何時|時刻/.test(t)){
+    return "今は"+now.getHours()+"時"+String(now.getMinutes()).padStart(2,"0")+"分ですよ、先生。";
+  }
+  /* ポイント・連続ログイン */
+  if(/ポイント|何点|連続|ログイン.*何日|何日目/.test(t)){
+    const lb=normalizeLoginBonus();
+    return "報告しますね、先生。累計ポイントは "+lb.points+" pt、ログインは"+lb.streak+"日連続です（通算"+lb.totalDays+"日）。\n毎日開くとポイントが貯まりますし、起き上がりミッションを全部やると +"+CHAT_MISSION_POINTS+"pt ですよ。";
+  }
+  /* 起き上がりミッションのやり方・今日やったか */
+  if(/(ミッション|起き上がり)/.test(t)&&/やり方|どうやる|どうする|何する|もうやった|終わったか|済ん|やったか|できてる/.test(t)){
+    const ms=normalizeChat().mission;
+    const steps=CHAT_MISSION_STEPS.map((s,i)=>(i+1)+". "+s.title).join(" → ");
+    const state=ms.doneOn===today?"今日はもう完了済みです。さすが先生です！"
+      :(ms.active?"今は途中ですよ。「"+CHAT_MISSION_STEPS[ms.step].title+"」のところです。"
+      :"今日はまだですよ。「起き上がりミッション」って言ってくれたら始めます。");
+    return "起き上がりミッションは、1つずつ順番にやるだけです、先生。\n"+steps+"\nできたら「できた」って言ってくださいね。全部できたら +"+CHAT_MISSION_POINTS+"pt です。\n"+state;
+  }
+  /* 待ち状態 */
+  if(/待ち|まちじょうたい|待ってる|待っている|確認する日/.test(t)){
+    const waits=db.tasks.filter(x=>x.status==="waiting").sort((a,b)=>
+      ((a.checkDate||"9999-99-99").localeCompare(b.checkDate||"9999-99-99")));
+    if(!waits.length) return "待ち状態のものは今ありませんよ、先生。平和ですね、えへへ。";
+    const lines=waits.slice(0,5).map(x=>{
+      const d=x.checkDate?diffDays(x.checkDate):null;
+      const when=!x.checkDate?"確認する日は未設定"
+        :(d<0?"確認する日を"+(-d)+"日過ぎてます":d===0?"今日が確認する日":"確認する日は"+fmt(x.checkDate));
+      return "・『"+chatShortTitle(x)+"』（"+when+"）";
+    });
+    if(waits.length>5) lines.push("・ほか"+(waits.length-5)+"件");
+    const dueCheck=waits.filter(x=>x.checkDate&&diffDays(x.checkDate)<=0).length;
+    return "待ち状態は"+waits.length+"件です、先生。\n"+lines.join("\n")
+      +(dueCheck?"\nうち"+dueCheck+"件は確認の時期ですよ。":"")
+      +"\n届いたら待ち画面で「届いた・進める」を押してくださいね。";
+  }
+  /* 目標の進み具合 */
+  if(/目標|進み具合|進捗|どこまで進ん|すすみ/.test(t)){
+    let goals=activeGoals();
+    if(/toeic|トーイック/i.test(t)) goals=goals.filter(g=>/TOEIC/i.test(g.title));
+    else if(/哲学|院試/.test(t)) goals=goals.filter(g=>/哲学/.test(g.title));
+    else if(/大学|卒業|単位/.test(t)) goals=goals.filter(g=>/大学|卒業/.test(g.title));
+    if(!goals.length) return "その目標はアプリに登録されていないみたいです、先生。目標画面から追加できますよ。";
+    const lines=goals.map(g=>{
+      const p=goalProgress(g);
+      return "・『"+g.title+"』 "+p.done+"/"+p.total+"段階（"+p.pct+"%）"
+        +(p.next?"、今は「"+p.next.title+"」":"、全段階が完了です")
+        +(p.actionOpen?"、実行タスク残り"+p.actionOpen+"件":"");
+    });
+    return "目標の進み具合ですね、先生。\n"+lines.join("\n")
+      +"\n目の前の実行タスクを終わらせていくと、段階が進みますよ。";
+  }
+  /* 勉強・本の記録 */
+  if(/(勉強|学習).*(記録|時間|何分|何時間|どれくらい|どれぐらい)|勉強時間|学習時間/.test(t)){
+    const recs=db.records.filter(r=>r.minutes>0);
+    if(!recs.length) return "アプリの中には、勉強時間の記録がまだないみたいです、先生。\n勉強したら私に言ってくれれば、記録のしかたを案内しますよ。目標画面でも進み具合が見られます。";
+    const ws=weekStartIso();
+    const sum=list=>list.reduce((a,r)=>a+(+r.minutes||0),0);
+    return "勉強の記録ですね、先生。今日は"+formatMinutes(sum(recs.filter(r=>r.date===today)))
+      +"、今週は"+formatMinutes(sum(recs.filter(r=>r.date>=ws&&r.date<=today)))
+      +"、全部で"+formatMinutes(sum(recs))+"ですよ。積み重なっていますね、えへへ。";
+  }
+  if(/本.*(何冊|記録|読んでる|読んでいる)|読書|ブクログ|本棚/.test(t)){
+    const books=db.records.filter(r=>r.type==="book");
+    if(!books.length) return "アプリの本棚には、まだ本が登録されていないみたいです、先生。\n目標画面の本棚から登録できますし、ブクログと連携もできますよ。";
+    const seen=new Map();
+    for(const r of books){ const k=materialKey(r); if(!seen.has(k)) seen.set(k,r); }
+    const uniq=[...seen.values()];
+    const reading=uniq.filter(r=>r.status==="reading");
+    const done=uniq.filter(r=>r.status==="done");
+    return "本棚は全部で"+uniq.length+"冊、いま読んでるのが"+reading.length+"冊、読み終わったのが"+done.length+"冊です、先生。"
+      +(reading.length?"\nいま読んでるのは "+reading.slice(0,3).map(r=>"『"+String(r.title).slice(0,30)+"』").join("、")+" ですよ。":"");
+  }
+  /* 使い方 */
+  if(/バックアップ|書き出し|書きだし|json|データ.*保存|機種変更/i.test(t)){
+    return "バックアップは「記録・書き出し」画面からです、先生。\n「JSONを書き出す」でデータをファイルに保存できて、「JSONを読み込む」で戻せます。週に1回くらい書き出しておくと安心ですよ。";
+  }
+  if(/(タスク|やること).*(追加|入れ|登録).*(仕方|しかた|方法|どう)|追加の仕方|どうやって.*追加/.test(t)){
+    return "タスクの追加は、ホームの「タスク追加」ボタンからです、先生。\n喋るか文字で入れて、締切や対象を選べます。「明日 TOEICの問題集を15分」みたいに言うと読み取りますよ。";
+  }
+  if(/今日のタスク画面|今日画面|今日の画面/.test(t)){
+    return "「今日のタスク」画面は、ホームの青いカードか、下の「今日」ボタンから開けます、先生。\n今日が期限の分と、昨日以前から残ってる分が一目で見られて、その場で完了にもできますよ。";
+  }
+  if(/通知/.test(t)&&/仕方|しかた|方法|どう|設定|来ない|こない/.test(t)){
+    return "通知は「記録・書き出し」画面で許可できます、先生。\n期限の3時間前くらいに、私が声をかけます。アプリを閉じている間は確実には飛ばせないので、開いた時にもまとめてお知らせしますね。";
+  }
+  if(/衣装|着替え|服.*変え/.test(t)&&/仕方|しかた|方法|どう|変え/.test(t)){
+    return "衣装は、ホーム画面の左右の矢印で変えられます、先生。左上の「ランダム」でランダムに戻りますよ。";
+  }
+  if(/使い方|つかいかた|どうやって|どうすれば|ヘルプ|何ができる|できること|何を聞ける|質問.*例/.test(t)){
+    return "かしこまりました、先生。私に聞けるのは、アプリの中のことですね。\n"
+      +chatAskExamples()+"\n"
+      +"あとは「明日のタスクは？」「目標の進み具合は？」「勉強の記録は？」「バックアップの場所は？」も答えられます。\n"
+      +"タスクの追加はホームの「タスク追加」ボタン、今日の分は「今日」画面、バックアップは「記録・書き出し」画面ですよ。";
+  }
+  /* タスク系 */
+  const open=chatOpenSorted();
+  const todaySets=todayTaskSets();
+  if(/次に何|何すれば|何から|優先|おすすめ|お勧め|やること.*決めて|今日やる1つ|まず何/.test(t)){
+    const cand=todaySets.open[0]||open[0];
+    if(!cand) return "未完了のタスクは今ありませんよ、先生。ゆっくりして大丈夫です。えへへ、平和ですね。";
+    const why=diffDays(cand.due)<0?"昨日以前から残ってる分です"
+      :diffDays(cand.due)===0?"今日が期限です"
+      :cand.due?"期限が一番近い分です":"期限なしの中で先頭の分です";
+    return "次は『"+chatShortTitle(cand)+"』がいいと思います、先生（"+why+(cand.dueTime?"、"+cand.dueTime+"まで":"")+"）。\n"
+      +"まずは2分だけ触ってみましょう。始めたら続きますから、私も見ていますよ。";
+  }
+  if(/明後日|あさって/.test(t)&&/タスク|予定|何|ある/.test(t)){
+    const list=open.filter(x=>diffDays(x.due)===2);
+    return list.length?"明後日が期限のタスクは"+list.length+"件です、先生。\n"+chatTaskList(list)
+      :"明後日が期限のタスクはありませんよ、先生。";
+  }
+  if(/明日|あした|あす/.test(t)&&/タスク|予定|何|ある|やる/.test(t)){
+    const list=open.filter(x=>diffDays(x.due)===1);
+    return list.length?"明日が期限のタスクは"+list.length+"件です、先生。\n"+chatTaskList(list)
+      +(todaySets.open.length?"\n今日の分は残り"+todaySets.open.length+"件ですから、そちらが先ですね。":"")
+      :"明日が期限のタスクはありませんよ、先生。"
+      +(todaySets.open.length?"今日の分は残り"+todaySets.open.length+"件です。":"");
+  }
+  if(/今週|こんしゅう/.test(t)&&/タスク|予定|何|ある|やる/.test(t)){
+    const end=endOfWeekIso();
+    const list=open.filter(x=>x.due&&x.due>today&&x.due<=end);
+    return "今週のタスクですね、先生。今日の分が残り"+todaySets.open.length+"件"
+      +(todaySets.overdue.length?"（うち昨日以前から残ってる分 "+todaySets.overdue.length+"件）":"")
+      +"、明日以降・今週中が期限の分が"+list.length+"件です。"
+      +(list.length?"\n"+chatTaskList(list):"");
+  }
+  if(/期限.*近|締切.*近|近い順|期限順|締め切り/.test(t)){
+    const list=open.filter(x=>x.due);
+    return list.length?"期限が近い順ですね、先生。\n"+chatTaskList(list)
+      :"期限のある未完了タスクは今ありませんよ、先生。";
+  }
+  if(/過ぎた|期限切れ|遅れて|残ってる.*タスク/.test(t)){
+    const list=todaySets.overdue;
+    return list.length?"昨日以前から残ってる分は"+list.length+"件です、先生。\n"+chatTaskList(list)
+      +"\n今日のタスクに盛り込んでありますから、1つずついきましょうね。"
+      :"期限を過ぎて残ってるタスクはありませんよ、先生。さすがです！";
+  }
+  if(/今日.*(終わった|完了した|やった)|何件終わ|完了.*何件/.test(t)){
+    const done=todaySets.doneToday;
+    return done.length?"今日はもう"+done.length+"件終わっていますよ、先生。さすがです！\n"
+      +done.slice(0,5).map(x=>"・『"+chatShortTitle(x)+"』").join("\n")
+      :"今日終わったタスクは、まだ記録にないみたいです、先生。1つ終わらせたら教えてくださいね。";
+  }
+  if(/全部で何件|未完了|タスク.*全部|全部.*タスク/.test(t)){
+    const waits=db.tasks.filter(x=>x.status==="waiting").length;
+    return "未完了のタスクは全部で"+open.length+"件です、先生。うち今日の分が"+todaySets.open.length
+      +"件、待ち状態が"+waits+"件です。\nまずは今日の分から1つずついきましょうね。";
+  }
+  if(/今日.*(タスク|予定|やる|何)|きょう.*タスク|タスク.*(何件|ある|教えて|見せて|一覧|は？|は$)|残り.*件|やること.*(何|ある|教えて)/.test(t)){
+    const n=chatTodayCount();
+    if(!n.open) return "今日のタスクは残り0件です、先生。"
+      +(n.doneToday?"今日はもう"+n.doneToday+"件終わっていますよ。さすが先生です！":"今日が期限のものも、残ってるものもありません。")
+      +"\nゆっくりして大丈夫ですよ。";
+    return "報告しますね、先生。今日のタスクは残り"+n.open+"件です"
+      +(n.overdue?"（うち昨日以前から残ってる分 "+n.overdue+"件、今日が期限 "+n.dueToday+"件）":"")
+      +"。\n"+chatTaskList(todaySets.open)
+      +(n.doneToday?"\n今日はもう"+n.doneToday+"件終わっていますよ。":"")
+      +"\n「今日」画面でも一目で見られますよ。";
+  }
+  /* 答えられない質問（一般知識・天気・ニュース等） */
+  if(/天気|ニュース|株価|為替|今日の占い|占い|何歳|誕生日|首都|意味は|とは何|どうして|なぜ|なんで|誰が|いつから|どこにある/.test(t)){
+    return chatCantAnswer();
+  }
+  if(/[?？]$/.test(t)||/教えて|知ってる|分かりますか|わかりますか/.test(t)){
+    return chatCantAnswer();
+  }
+  return null;
+}
+
 function chatReplyText(raw){
   const c=normalizeChat(), ms=c.mission;
   const text=String(raw||"").trim();
   const t=text.replace(/\s+/g,"");
   /* ミッション開始・再開 */
-  if(/ミッション|起き上がり/.test(t)&&!/やめる|あとで/.test(t)){
+  if(/ミッション|起き上がり/.test(t)&&!/やめる|あとで|やり方|どうやる|どうする|何する|もうやった|終わったか|済ん|やったか/.test(t)){
     chatStartMission();
     return;
   }
@@ -7295,7 +7515,16 @@ function chatReplyText(raw){
       chatAdvanceMission();
       return;
     }
+    const qaMission=chatAnswerQuestion(t);
+    if(qaMission){ chatPush("arona",qaMission+"\nミッションの途中ですよ、先生。今は「"+CHAT_MISSION_STEPS[ms.step].title+"」です。できたら「できた」って言ってくださいね。"); return; }
     chatPush("arona","ミッション中ですよ、先生。今は「"+CHAT_MISSION_STEPS[ms.step].title+"」です。\nできたら「できた」、止めたかったら「あとで」って言ってくださいね。");
+    return;
+  }
+  /* 質問への回答（実データ） */
+  const qa=chatAnswerQuestion(t);
+  if(qa){
+    if(/出た|起きた|起きてる/.test(t)){ c.awaitingFuton=false; c.outOn=isoDate(new Date()); }
+    chatPush("arona",qa);
     return;
   }
   /* 布団チェックの返事 */
@@ -7402,12 +7631,7 @@ function chatReplyText(raw){
     chatPush("arona","いいですよ、先生。休むのも計画のうちです。ホームの「今日は無理（正式に休み）」を押せば、今日は責めない日にできますよ。");
     return;
   }
-  const n=chatTodayCount();
-  chatPush("arona",chatPick([
-    "はい、聞いていますよ、先生。今日のタスクは残り"+n.open+"件です。起き上がりミッションから始めますか？",
-    "なるほどですね、先生。まずは布団から出ているか教えてください。出ていないなら、ミッションで一緒に起きましょう。",
-    "かしこまりました、先生。お話しながらで大丈夫ですから、今日やる1つだけ決めましょうね。"
-  ]));
+  chatPush("arona",chatCantAnswer());
 }
 function chatSend(raw){
   const text=String(raw||"").trim();
@@ -7426,7 +7650,7 @@ function chatQuickButtons(){
   const today=isoDate(new Date());
   const missionLabel=ms.doneOn===today?"起き上がりミッションもう一回"
     :(ms.step>0&&ms.step<CHAT_MISSION_STEPS.length?"起き上がりミッション再開":"起き上がりミッション始める");
-  return [missionLabel,"今日のタスク何件？","疲れた","やる気出ない"];
+  return [missionLabel,"今日のタスク何件？","次に何すればいい？","やる気出ない"];
 }
 function renderChatHome(){
   const el=$("#chatHome"); if(!el) return;
