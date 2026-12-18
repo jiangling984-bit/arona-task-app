@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=113">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=113">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=118">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=118">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,12 +174,8 @@
 
   .home-row{display:flex;gap:10px;margin:14px 18px 0}
   .home-row .act{flex:1}
-  .send-row{margin:10px 18px 0}
-  .send-row .act{width:100%}
-  #sendText{min-height:230px;line-height:1.7;font-size:15px}
   .toggle-row{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:700;cursor:pointer}
   .toggle-row input{width:22px;height:22px;flex:none;accent-color:var(--blue);margin-top:1px}
-  .send-status{margin-top:10px}
 
   /* ===== 一覧・カード ===== */
   #screen-tasks,#screen-waits,#screen-goals,#screen-records{padding:2px 16px 0}
@@ -314,7 +310,7 @@
   .subtasks .done-sub{text-decoration:line-through;color:var(--muted)}
   .sub-add{display:flex;gap:7px;margin-top:9px}.sub-add input{flex:1;padding:9px 11px;border:1.5px solid var(--line);border-radius:999px;font-size:14px}
   details.more{margin-top:10px}details.more summary{cursor:pointer;font-weight:800;color:var(--deep);font-size:13.5px;padding:4px 0}
-  .tag.label{background:#efe7ff;color:#6a4fc3}.tag.repeat{background:#e2f7f2;color:#0d7a68}.tag.est{background:#fff4df;color:#96650a}
+  .tag.repeat{background:#e2f7f2;color:#0d7a68}.tag.est{background:#fff4df;color:#96650a}
   .toast button{margin-left:12px;border:0;background:#fff;color:var(--navy);border-radius:999px;padding:5px 13px;font-weight:800;cursor:pointer}
   .toast{pointer-events:none}.toast.show{pointer-events:auto}
   .stats-bars{display:flex;align-items:flex-end;gap:8px;height:96px;margin:14px 4px 4px}
@@ -495,9 +491,7 @@
   .today-btn{background:linear-gradient(180deg,#ff8fb3 0,#f75c8d 48%,#dd3a6f 100%);
     filter:drop-shadow(0 12px 20px rgba(221,58,111,.38));transition:transform .12s var(--ease-out)}
   .today-btn::after{animation-duration:6.5s}
-  .send-row .act.primary{background:#fff;color:#c92f62;
-    box-shadow:inset 0 0 0 1.5px #f6c3d4,var(--shadow-soft)}
-  .home-row .act,.send-row .act{min-height:48px}
+  .home-row .act{min-height:48px}
 
   /* ボタン: ゲーム的な3D底影をやめ、薄い影＋押下の縮小に統一 */
   button.act,a.act{min-height:48px;padding:11px 18px;font-weight:700;
@@ -578,7 +572,7 @@
   @media (prefers-reduced-motion: reduce){
     .screen.active,.modal.open,.modal.open .sheet{animation:none}
   }
-  /* 色分け: 目標の色（左帯・目標タグ・進捗・カレンダーの点） */
+  /* 色分け: 目標の色（左帯・目標名・進捗・カレンダーの点） */
   .card.colored::before{background:var(--pc,#9db4c4)}
   .tag.goal{background:var(--pc-soft,#eef3f7);color:var(--pc-deep,#4a657c)}
   .tag.goal i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pc,#9db4c4);margin-right:6px;vertical-align:1px}
@@ -895,23 +889,6 @@
     .arona-pose{transition:none}
   }
 
-  /* ADHD支援: 開始・選択・外部化・時間の見える化 */
-  .adhd-panel{margin:12px 18px 0;padding:14px;border-radius:20px;background:rgba(255,255,255,.94);border:1px solid rgba(30,155,224,.25);box-shadow:0 8px 22px rgba(20,80,120,.12)}
-  .adhd-panel h3{margin:0 0 4px;font-size:16px}
-  .adhd-panel .meta{margin:0 0 10px}
-  .adhd-actions{display:flex;flex-wrap:wrap;gap:8px}
-  .adhd-actions .act{flex:1 1 140px;min-height:48px}
-  .cue-line{margin-top:10px;padding:10px 12px;border-radius:14px;background:#eef7ff;font-weight:700;line-height:1.55}
-  .cue-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .cue-row .chip[aria-pressed="true"]{background:#0878bd;color:#fff;border-color:#0878bd}
-  .parking{margin-top:10px}
-  .parking summary{cursor:pointer;font-weight:800;padding:8px 0}
-  .parking-form{display:flex;gap:8px}
-  .parking-form input{flex:1;min-width:0;padding:12px;border:2px solid var(--line);border-radius:14px;font-size:16px}
-  .parking-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e6eef5}
-  .parking-item span{flex:1;min-width:0;overflow-wrap:anywhere}
-  @media(max-width:420px){.adhd-panel{margin-left:12px;margin-right:12px}.adhd-actions .act{flex-basis:120px}}
-
   /* 表情画像: 大きさ・位置の演出ではなく、生成した顔画像そのものを切り替える */
   .stage[data-pose] .arona-pose{transform:none;filter:none}
   .stage[data-mood="shy"] .mood-badge{display:flex}
@@ -1133,8 +1110,6 @@
   button.act:active,a.act:active{transform:scale(.98);box-shadow:var(--btn-shadow)}
   .card button.act.primary{background:var(--btn-blue-soft);color:var(--btn-blue);border-color:#c4e2f5;box-shadow:none}
   .card button.act.done{box-shadow:0 4px 12px rgba(30,138,76,.26)}
-  .send-row .act.primary{background:var(--btn-blue);color:#fff;border-color:transparent;
-    box-shadow:0 4px 12px rgba(15,116,179,.28)}
   a.act.suggest-btn{background:#fff;color:var(--btn-blue);border:1.5px dashed #a9d2ee;box-shadow:none}
   a.act.suggest-btn .cand{background:var(--btn-blue-soft);color:var(--btn-blue)}
   .card button.act.primary.record-add{background:var(--pc-deep,#146c9e);color:#fff;border:0;
@@ -1206,7 +1181,7 @@
     color:var(--btn-blue);font-weight:800;box-shadow:none}
   .update-banner button{min-height:46px;border-radius:14px;background:var(--btn-blue);color:#fff;font-weight:800}
   .update-banner button.later{background:var(--btn-blue-soft);color:var(--btn-blue)}
-  details.more summary,details.goal-fold>summary,.parking summary{color:var(--btn-blue);font-weight:800}
+  details.more summary,details.goal-fold>summary{color:var(--btn-blue);font-weight:800}
   .book-status-select{border:1.5px solid var(--btn-border);border-radius:999px;background:#fff;
     color:var(--btn-blue);font-weight:800;min-height:44px;padding:8px 12px}
   .tools select,.tools input{border:1.5px solid var(--btn-border);border-radius:14px;background:#fff;
@@ -1515,8 +1490,8 @@
   .task-due-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
     font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.6}
   .due-pill.time{background:#e8f6ff;color:#0d6ea8}
-  .task-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-  .task-tags .tag{margin:0}
+  .task-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .task-chips .tag{margin:0}
   .task-sub{font-size:13px;font-weight:600;color:var(--muted);line-height:1.65;margin-top:5px;
     overflow-wrap:anywhere}
   .sched-daylist{display:flex;flex-direction:column;gap:8px}
@@ -1695,6 +1670,40 @@
   .today-weekly{margin:14px 0 2px}
   @media(max-width:420px){.weekly-row{align-items:flex-start;flex-wrap:wrap}
     .weekly-actions{width:100%}.weekly-actions .act{flex:1}}
+
+  /* v114: 最初の一手・夜の終了儀式・できたことだけの週表示 */
+  .first-step{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;
+    background:linear-gradient(180deg,#eaf7ff,#dff1fd);border:2px solid #bfe6fb;border-radius:16px;
+    padding:9px 11px;box-shadow:0 5px 12px rgba(18,64,105,.10)}
+  .fs-label{flex:none;font-size:11.5px;font-weight:800;color:#0d6ea8;background:#fff;
+    border:1.5px solid #bfe6fb;border-radius:999px;padding:3px 9px}
+  .fs-text{flex:1;min-width:110px;font-size:15px;font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+  .fs-btn{flex:none;min-height:46px;border-radius:14px}
+  .tomorrow-step{display:flex;flex-direction:column;gap:5px;margin:12px 18px 0;
+    background:linear-gradient(180deg,#fff7e8,#ffeecf);border:2px solid #ffd98a;border-radius:18px;
+    padding:12px 14px;box-shadow:0 6px 14px rgba(150,100,10,.14)}
+  .tomorrow-step strong{font-size:19px;color:var(--navy);overflow-wrap:anywhere}
+  #screen-today .tomorrow-step{margin:0 0 12px}
+  #screen-night{padding:2px 16px 24px}
+  .night-field{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:800;
+    color:var(--navy);margin:0 0 14px}
+  .night-field small{font-size:12px;font-weight:700;color:var(--muted);line-height:1.6}
+  .night-field textarea,.night-field input{min-height:52px;border:2px solid #cfe9f7;border-radius:14px;
+    padding:10px 12px;font-size:16px;font-weight:700;color:var(--ink);background:#fff;width:100%}
+  .night-field textarea{min-height:76px;line-height:1.6}
+  .night-past{background:#fbfdff;border:2px solid #eaf4fb;border-radius:14px;padding:10px 12px;
+    margin:0 0 8px;font-size:13.5px;font-weight:700;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+  .week-done-item{display:flex;gap:9px;align-items:flex-start;padding:8px 2px;
+    border-bottom:1.5px dashed #e3f1fa;font-size:14.5px;font-weight:700;color:var(--ink)}
+  .week-done-item .wd-check{flex:none;width:24px;height:24px;border-radius:50%;background:#2fb56a;
+    color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .week-done-item .wd-date{flex:none;font-size:12px;font-weight:800;color:var(--muted);padding-top:4px}
+  .week-done-item .wd-title{flex:1;min-width:0;overflow-wrap:anywhere}
+  .first-start-big{font-size:30px;font-weight:800;line-height:1.45;color:var(--navy);text-align:center;
+    background:linear-gradient(180deg,#eaf7ff,#dff1fd);border:3px solid #7cccf7;border-radius:22px;
+    padding:24px 16px;margin:14px 0;overflow-wrap:anywhere;
+    box-shadow:0 10px 22px rgba(18,64,105,.16),inset 0 1.5px 2px rgba(255,255,255,.8)}
+  .first-start-task{text-align:center;font-size:14px;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1753,19 +1762,17 @@
     </div>
     <button class="today-btn" id="todayBtn"></button>
     <div class="today-action" id="todayAction"></div>
+    <div id="tomorrowStepHome"></div>
     <div id="homeNotices"></div>
     <div id="todayTasksHome"></div>
     <div id="scheduleHome"></div>
     <div id="loginHome"></div>
     <div id="habitHome"></div>
     <div id="chatHome"></div>
-    <div id="adhdPanel"></div>
     <div class="home-row">
       <button class="act" id="btnRest">今日は無理（正式に休み）</button>
       <button class="act" data-go="records">記録・書き出し</button>
-    </div>
-    <div class="send-row">
-      <button class="act primary" data-send-today><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>今日の予定を送る</button>
+      <button class="act" data-go="night">夜の終了儀式</button>
     </div>
     <div class="chip-row" style="margin:12px 18px 0"><span class="meta">今ある時間で選ぶ:</span>
       <button class="chip" data-timepick="5">5分</button>
@@ -1777,7 +1784,7 @@
   <section class="screen" id="screen-today"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>今日のタスク</h2><div class="sched-switch" role="group" aria-label="今日のタスクとスケジュールの切り替え"><button type="button" class="on" aria-pressed="true">今日のタスク</button><button type="button" data-go="schedule" aria-pressed="false">スケジュール</button></div><div id="todayTasksBody"></div></section>
   <section class="screen" id="screen-schedule"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>スケジュール</h2><p class="sched-note">アプリ内のタスクと、毎週の曜日予定を、カレンダーと1日の時間の流れで表示します。Googleカレンダーとは自動同期していません（記録画面からの .ics 書き出し・読み込みはタスクだけです。曜日予定はアプリの中で使います）。</p><div class="row" style="margin:0 0 12px"><button type="button" class="act" data-go="waits" id="schedWaitsLink">待ち状態を見る</button></div><div id="scheduleBody"></div></section>
   <section class="screen" id="screen-habit"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>60日習慣</h2><p class="hint">同じ合図で、同じ行動を繰り返すと習慣になります、先生。60日を1〜14日目・15〜42日目・43〜60日目に分けて、毎日3択でチェックするだけです。できなかった日も責めません。2分の最小版でつなげば大丈夫です。</p><div id="habitBody"></div></section>
-  <section class="screen" id="screen-chat"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>アロナと話す</h2><p class="chat-note">アプリの中でアロナと話せます。「今日のタスクは？」「次に何すればいい？」みたいなワードで聞いてくれたら、アプリの中身を見て答えますよ、先生。上のボタンからでもどうぞ。</p><div class="chat-ask" id="chatAsk" aria-label="よく聞く質問"><button type="button" data-chat-quick="今日のタスクは？">今日のタスクは？</button><button type="button" data-chat-quick="次に何すればいい？">次に何すればいい？</button><button type="button" data-chat-quick="待ち状態は？">待ち状態は？</button><button type="button" data-chat-quick="何日連続？">何日連続？</button><button type="button" data-chat-quick="起き上がりミッション">起き上がりミッション</button><button type="button" data-chat-quick="使い方">使い方</button></div><div class="chat-body" id="chatBody" aria-live="polite"></div><div class="chat-quick" id="chatQuick"></div><div class="chat-input-row"><input type="text" id="chatInput" data-preserve="chatInput" placeholder="アロナに返事する…" aria-label="アロナへの返事"><button type="button" class="chat-send" id="chatSend">送る</button></div></section>
+  <section class="screen" id="screen-chat"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>アロナと話す</h2><p class="chat-note">アプリの中でアロナと話せます。「今日のタスクは？」「次に何すればいい？」みたいなワードで聞いてくれたら、アプリの中身を見て答えますよ、先生。上のボタンからでもどうぞ。履歴は24時間で消えます。</p><div class="chat-ask" id="chatAsk" aria-label="よく聞く質問"><button type="button" data-chat-quick="今日のタスクは？">今日のタスクは？</button><button type="button" data-chat-quick="次に何すればいい？">次に何すればいい？</button><button type="button" data-chat-quick="待ち状態は？">待ち状態は？</button><button type="button" data-chat-quick="何日連続？">何日連続？</button><button type="button" data-chat-quick="起き上がりミッション">起き上がりミッション</button><button type="button" data-chat-quick="使い方">使い方</button></div><div class="chat-body" id="chatBody" aria-live="polite"></div><div class="chat-quick" id="chatQuick"></div><div class="chat-input-row"><input type="text" id="chatInput" data-preserve="chatInput" placeholder="アロナに返事する…" aria-label="アロナへの返事"><button type="button" class="chat-send" id="chatSend">送る</button></div></section>
   <section class="screen" id="screen-tasks"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>タスク一覧</h2>
     <div class="view-toggle">
       <button id="viewListBtn" class="on" data-view="list">一覧</button>
@@ -1787,14 +1794,7 @@
     </div>
     <div id="listView">
       <div class="tools">
-        <input type="search" id="searchBox" aria-label="タスクを検索" placeholder="検索（タイトル・タグ・メモ）  / キーでも開けます">
-        <div class="row">
-          <select id="tagFilter" aria-label="タグで絞り込み"></select>
-          <select id="sortSelect" aria-label="並び替え">
-            <option value="due">締切順</option><option value="priority">優先度順</option>
-            <option value="manual">手動の順番</option><option value="estimate">短い順</option>
-          </select>
-        </div>
+        <input type="search" id="searchBox" aria-label="タスクを検索" placeholder="検索（タイトル・メモ）  / キーでも開けます">
       </div>
       <div class="color-legend" id="colorLegend"></div>
       <div class="date-tabs" id="dateTabs"></div>
@@ -1815,6 +1815,12 @@
   <section class="screen" id="screen-waits"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>待ち状態</h2><p class="hint">届いたら・返事が来たら進むものです。先生が今やることはありません。</p><div id="waitList"></div></section>
   <section class="screen" id="screen-goals"><div id="goalListView"><div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>目標・勉強記録</h2><p class="hint">目標を選ぶと、道のり・勉強記録などの詳細が開きます。TOEICはスタディプラス参照、哲学の大学院はブクログ参照（本棚）です。やっていない日は強調しません。</p><div class="row"><button class="act primary" data-goalnew>目標を追加する</button></div><div id="goalTodaySummary"></div><div id="goalList"></div><div id="archivedGoalList"></div></div><div id="goalDetailView" hidden></div></section>
 
+    <section class="screen" id="screen-night">
+    <div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div>
+    <h2>夜の終了儀式</h2>
+    <p class="hint">1日の終わりに、できたことを残して、明日の最初の一手を1つだけ決める画面です、先生。毎日やらなくて大丈夫です。書けるところだけで大丈夫ですよ。</p>
+    <div id="nightBody"></div>
+  </section>
   <section class="screen" id="screen-records">
     <div class="goal-back-row"><button type="button" class="act" data-navback>← 戻る</button></div><h2>記録・データ</h2>
     <div class="card"><h3>スマホのホーム画面から開く</h3>
@@ -1881,19 +1887,13 @@
       <p class="meta"><b>自動同期はできません。</b>スタディプラスの連携APIは教材アプリから記録を投稿する事業者向けで、個人の学習記録を取り出す公開APIはありません。パスワードを預かる自動取得もしないため、合わせ方は手動です：①スタディプラスで進み具合を見る　②このアプリの目標→問題集・講義に、単元チェック・進捗率・学習時間を記録する。問題集・講義を記録すると、チェックを外さない限りスタディプラスが新しいタブで開きます。</p>
       <div class="row"><a class="act primary" href="https://www.studyplus.jp/" target="_blank" rel="noopener noreferrer" style="flex:1">スタディプラスを開く</a></div>
     </div>
-    <div class="card"><h3>今日の予定を送る</h3>
-      <p class="meta">今日やる1つ、今日が期限のタスク、待ちもの、今日の勉強記録、3日以内の締切から予定文を作ります。プレビューを直してから、スマホの共有シートかコピーで送れます。勝手に送信はしません。</p>
-      <div class="row">
-        <button class="act primary" data-send-today>今日の予定を送る</button>
-      </div>
-      <label class="toggle-row"><input type="checkbox" id="morningPreviewToggle"><span>朝（5〜11時）に開いたら、予定文のプレビューを自動で出す（1日1回まで）</span></label>
-    </div>
+    <div class="card"><h3>今週できたことだけ</h3><div id="weekDoneBox"></div><div class="row" style="margin-top:10px"><button type="button" class="act" data-go="night">夜の終了儀式へ</button></div></div>
     <div class="card"><h3>積み上がり</h3><div id="statsBox"></div></div>
     <div class="card"><h3>入力の設定</h3>
       <label class="toggle-row"><input type="checkbox" id="instantSaveToggle"><span>音声・テキスト入力を確認なしで即登録する（登録後に「元に戻す」で取り消せます）</span></label>
     </div>
     <div class="card"><h3>通知と見た目</h3>
-      <p class="meta">リマインダーは、このページを開いている間にブラウザ通知でお知らせします。通知が使えない環境では、下の代替（Googleカレンダー追加・今日の予定の共有）を使ってください。</p>
+      <p class="meta">リマインダーは、このページを開いている間にブラウザ通知でお知らせします。通知が使えない環境では、下のGoogleカレンダー追加を使ってください。</p>
       <div class="row">
         <button class="act primary" id="btnNotify">通知を許可する</button>
       </div>
@@ -1901,11 +1901,10 @@
       <div class="notify-status" id="notifyStatus" role="status">通知が使えるか確認しています…</div>
       <div class="row" style="margin-top:10px">
         <button class="act" id="btnGcalNext">直近の締切をGoogleカレンダーに追加（通知付き）</button>
-        <button class="act" data-send-today>今日の予定を送る</button>
       </div>
       <p class="meta" style="margin-top:10px">PC用ショートカット: / 検索、n タスク追加（音声入力）、1〜6 画面切替</p>
     </div>
-    <div class="card"><h3>完了・アーカイブ</h3><div id="archiveList"></div></div>
+    <div class="card"><h3>完了・アーカイブ</h3><p class="meta">完了・アーカイブは、完了した日（アーカイブした日）から3日で自動で消えます。3日の間は「戻す」で未完了に戻せます。「今週できたことだけ」には、その週の間は残ります。</p><div id="archiveList"></div></div>
     <div class="card"><h3>履歴</h3><div id="historyList" class="meta"></div></div>
   </section>
 </div>
@@ -1956,6 +1955,7 @@ document.addEventListener("click",function(e){
   <h2>確認して登録</h2>
   <p class="hint">読み取りが違ったら、ここでタップして直してください。</p>
   <label>タイトル</label><input type="text" id="fTitle">
+  <label>最初の一手（任意・最初にやる小さな動き）</label><input type="text" id="fFirstStep" placeholder="例: ファイルを開く／靴を履く">
   <label>締切（なければ空欄）</label><input type="date" id="fDue">
   <label>確認する日（待ち状態の時・任意）</label><input type="date" id="fCheckDate">
   <label>目標（勉強タスクの場合・完了すると記録になります）</label>
@@ -1971,7 +1971,6 @@ document.addEventListener("click",function(e){
     <option value="waiting">待ち（届く・返事を待つ）</option>
     <option value="consult">相談して決める</option>
   </select>
-  <label>タグ（カンマ区切り、任意）</label><input type="text" id="fTags" placeholder="例: 急ぎではない, 外出">
   <label>繰り返し</label>
   <select id="fRepeat"><option value="">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週</option><option value="monthly">毎月</option></select>
   <label>見積もり時間</label>
@@ -1986,6 +1985,19 @@ document.addEventListener("click",function(e){
 </div></div>
 
 
+
+<!-- 最初の一手モーダル（v114: 時間は測らず、始める合図だけ） -->
+<div class="modal" id="firstStartModal"><div class="sheet">
+  <h2>2分だけ始める</h2>
+  <p class="hint">時間は測りません、先生。下の1つだけ、2分くらいの気持ちでやってみましょう。全部終わらなくて大丈夫です。</p>
+  <div class="first-start-task" id="firstStartTask"></div>
+  <div class="first-start-big" id="firstStartStep"></div>
+  <p class="hint">できたら、下の「完了にする」を押してください。途中まででも、始めたら勝ちですよ。続きは閉じてからどうぞ。</p>
+  <div class="row">
+    <button type="button" class="act primary" id="firstStartDone">完了にする</button>
+    <button type="button" class="act" data-close="firstStartModal">閉じてやる</button>
+  </div>
+</div></div>
 
 <!-- 過ぎたタスクの仕分けモーダル -->
 <div class="modal" id="triageModal"><div class="sheet">
@@ -2051,20 +2063,6 @@ document.addEventListener("click",function(e){
     <button class="act danger" data-close="goalModal">やめる</button>
   </div>
 </div></div>
-<!-- 今日の予定モーダル -->
-<div class="modal" id="sendModal"><div class="sheet">
-  <h2>今日の予定を送る</h2>
-  <p class="hint">予定文は直してから送れます。共有が使えない環境ではコピーになります。</p>
-  <label>予定文（編集できます）</label>
-  <textarea id="sendText"></textarea>
-  <p class="meta send-status" id="sendStatus" role="status"></p>
-  <div class="row">
-    <button class="act primary" id="btnSendShare">共有して送る</button>
-    <button class="act" id="btnSendCopy">コピーする</button>
-    <button class="act danger" data-close="sendModal">閉じる</button>
-  </div>
-</div></div>
-
 <!-- ログインボーナス -->
 <div class="modal" id="loginModal"><div class="sheet login-sheet">
   <span class="login-badge">ログインボーナス</span>
@@ -2244,7 +2242,7 @@ function goalForTask(t){
 }
 function colorForTask(t){ const g=goalForTask(t); return g?colorForGoal(g):GOAL_COLORS.gray; }
 function colorStyle(c){ return "--pc:"+c.main+";--pc-soft:"+c.soft+";--pc-deep:"+c.deep; }
-function goalTagHtml(t){
+function goalNameHtml(t){
   const g=goalForTask(t);
   return g?'<span class="tag goal"><i></i>'+esc(g.title)+'</span>':"";
 }
@@ -2310,7 +2308,7 @@ function createMilestoneTask(goalId,milestoneId,actionIdx){
   const exists=db.tasks.find(t=>t.status==="todo"&&t.goalId===g.id&&t.milestoneId===m.id&&t.title===a.title);
   if(exists) return {task:exists,created:false};
   const task={id:uid(),title:a.title,due:endOfWeekIso(),
-    priority:"normal",status:"todo",mode:"online",links:[],tags:[],repeat:"",
+    priority:"normal",status:"todo",mode:"online",links:[],repeat:"",
     estimate:a.estimate||15,subtasks:[],remindAt:"",completedAt:"",
     goalId:g.id,milestoneId:m.id,sortOrder:db.tasks.length,
     original:"目標「"+g.title+"」／段階「"+m.title+"」の実行タスク",
@@ -2402,7 +2400,7 @@ function seed(){
       {id:uid(),title:"大学卒業",unit:"単位・課題",weekTarget:3,total:0,note:"まず在籍状況と残り単位の確認から。",milestones:defaultMilestones("大学卒業"),milestonesSeeded:true},
       {id:uid(),title:"哲学の大学院試験合格",unit:"ページ・答案",weekTarget:50,total:0,note:"文献と答案練習を週単位で。",milestones:defaultMilestones("哲学の大学院試験合格"),milestonesSeeded:true}
     ],
-    records:[], settings:{theme:"night",booklogUserId:"",booklogGoalId:"",morningPreview:false,morningPreviewShown:""},
+    records:[], settings:{theme:"night",booklogUserId:"",booklogGoalId:""},
     todayId:"", rests:[], deepLinkMigrated:true, history:[{at:new Date().toISOString(),text:"初期データを登録しました"}]
   };
 }
@@ -2416,6 +2414,62 @@ try{
   try{ const rawDb=localStorage.getItem(KEY); if(rawDb) localStorage.setItem(KEY+"-corrupt-backup",rawDb); }catch(_){}
   db=seed(); dbLoadWarning="保存データを読めなかったため初期状態で開きました。元のデータはバックアップキーに残しています。";
 }
+
+/* ===== v116: 完了・アーカイブは3日で自動削除 =====
+   完了日（手動アーカイブはアーカイブ日）から3日経ったら消す。
+   「今週できたことだけ」は週の間は別に保持するので、消えても週表示は残る。 */
+const ARCHIVE_KEEP_DAYS=3;
+function archiveBaseDate(t){ return t.status==="done"?t.completedAt:t.status==="archived"?t.archivedAt:""; }
+function archiveAgeDays(t){
+  const d=parseDue(archiveBaseDate(t)); if(!d) return null;
+  const n=new Date(); n.setHours(0,0,0,0);
+  return Math.round((n-d)/86400000);
+}
+function pruneWeekDoneLog(){
+  const limit=new Date(); limit.setHours(0,0,0,0); limit.setDate(limit.getDate()-13);
+  const limitIso=isoDate(limit), today=isoDate(new Date());
+  db.weekDoneLog=(Array.isArray(db.weekDoneLog)?db.weekDoneLog:[])
+    .filter(x=>x&&typeof x.title==="string"&&x.title&&parseDue(x.date)&&x.date>=limitIso&&x.date<=today)
+    .map(x=>({id:String(x.id||""),title:String(x.title),date:x.date}));
+}
+function normalizeWeekDoneLog(){
+  pruneWeekDoneLog();
+  /* 既存の完了タスクを週表示用に取り込む（消す前に保持する） */
+  db.tasks.forEach(t=>{
+    if(t.status==="done"&&parseDue(t.completedAt)
+       &&!db.weekDoneLog.some(x=>x.id===t.id&&x.date===t.completedAt))
+      db.weekDoneLog.push({id:t.id,title:t.title,date:t.completedAt});
+  });
+  pruneWeekDoneLog();
+  if(typeof db.doneTotal!=="number"||!Number.isFinite(db.doneTotal)||db.doneTotal<0)
+    db.doneTotal=db.tasks.filter(t=>t.status==="done").length;
+  purgeOldArchive();
+}
+function purgeOldArchive(){
+  pruneWeekDoneLog();
+  const before=db.tasks.length;
+  db.tasks=db.tasks.filter(t=>{
+    if(t.status!=="done"&&t.status!=="archived") return true;
+    const age=archiveAgeDays(t);
+    return age===null||age<ARCHIVE_KEEP_DAYS;
+  });
+  return before-db.tasks.length;
+}
+function recordWeekDone(t){
+  if(!Array.isArray(db.weekDoneLog)) db.weekDoneLog=[];
+  if(!db.weekDoneLog.some(x=>x.id===t.id&&x.date===t.completedAt))
+    db.weekDoneLog.push({id:t.id,title:t.title,date:t.completedAt});
+}
+function unrecordWeekDone(id){
+  if(Array.isArray(db.weekDoneLog)) db.weekDoneLog=db.weekDoneLog.filter(x=>x.id!==id);
+}
+function doneEntries(){
+  const map=new Map();
+  (Array.isArray(db.weekDoneLog)?db.weekDoneLog:[]).forEach(x=>map.set(x.id+"|"+x.date,{id:x.id,title:x.title,completedAt:x.date}));
+  db.tasks.forEach(t=>{ if(t.status==="done"&&parseDue(t.completedAt))
+    map.set(t.id+"|"+t.completedAt,{id:t.id,title:t.title,completedAt:t.completedAt}); });
+  return [...map.values()];
+}
 function normalize(){
   db.tasks=Array.isArray(db.tasks)?db.tasks.filter(t=>t&&typeof t==="object"&&t.title):[];
   db.goals=Array.isArray(db.goals)?db.goals.filter(g=>g&&typeof g==="object"&&g.title):[];
@@ -2427,8 +2481,6 @@ function normalize(){
   db.settings=db.settings||{theme:"night"};
   if(db.settings.booklogUserId===undefined) db.settings.booklogUserId="";
   if(db.settings.booklogGoalId===undefined) db.settings.booklogGoalId="";
-  if(db.settings.morningPreview===undefined) db.settings.morningPreview=false;
-  if(db.settings.morningPreviewShown===undefined) db.settings.morningPreviewShown="";
   if(db.settings.instantSave===undefined) db.settings.instantSave=false;
   if(db.settings.lastExportAt===undefined) db.settings.lastExportAt="";
   if(db.settings.backupNagDismissedOn===undefined) db.settings.backupNagDismissedOn="";
@@ -2437,6 +2489,7 @@ function normalize(){
   normalizeAutoSchedule();
   normalizeHabit60();
   normalizeWeeklyEvents();
+  normalizeNightNotes();
   db.goals.forEach(g=>{ g.title=String(g.title); g.unit=String(g.unit||"回"); g.note=String(g.note||""); g.colorKey=migrateGoalColorKey(g.colorKey||g.project||""); delete g.project; g.archived=!!g.archived; g.total=Math.max(0,Number.isFinite(+g.total)?+g.total:0); g.weekTarget=Math.max(0,Number.isFinite(+g.weekTarget)?+g.weekTarget:0); normalizeMilestones(g); });
   db.records=db.records.map(normalizeRecord);
   /* 2026-12-17: 勉強記録を一度だけリセット。本棚の登録（本）だけ残し、勉強分は消す。
@@ -2466,13 +2519,14 @@ function normalize(){
     if(!t.planDate) t.planTime="";
     t.angryNotifiedFor=typeof t.angryNotifiedFor==="string"?t.angryNotifiedFor:"";
     t.angryScheduledFor=typeof t.angryScheduledFor==="string"?t.angryScheduledFor:"";
-    t.tags=Array.isArray(t.tags)?t.tags.map(String):[];
+    delete t.tags; /* タグは外したので既存分も消す（他の情報は保持） */
     t.repeat=["daily","weekly","monthly"].includes(t.repeat)?t.repeat:""; t.estimate=Math.max(0,+t.estimate||0);
-    t.subtasks=Array.isArray(t.subtasks)?t.subtasks.filter(x=>x&&x.title).map(x=>({title:String(x.title),done:!!x.done})):[]; t.remindAt=t.remindAt||""; t.completedAt=t.completedAt||""; t.links=normalizeLinks(t.links);
-    t.goalId=t.goalId||""; t.milestoneId=t.milestoneId||""; t.cue=typeof t.cue==="string"?t.cue.slice(0,60):""; t.actualMinutes=Math.max(0,+t.actualMinutes||0);
+    t.subtasks=Array.isArray(t.subtasks)?t.subtasks.filter(x=>x&&x.title).map(x=>({title:String(x.title),done:!!x.done})):[]; t.remindAt=t.remindAt||""; t.completedAt=parseDue(t.completedAt)?t.completedAt:""; t.archivedAt=parseDue(t.archivedAt)?t.archivedAt:""; /* 日付のない古い完了・アーカイブは今日を起点に3日の猶予 */ if(t.status==="done"&&!t.completedAt) t.completedAt=isoDate(new Date()); if(t.status==="archived"&&!t.archivedAt) t.archivedAt=isoDate(new Date()); t.links=normalizeLinks(t.links);
+    t.goalId=t.goalId||""; t.milestoneId=t.milestoneId||""; t.cue=typeof t.cue==="string"?t.cue.slice(0,60):""; t.firstStep=typeof t.firstStep==="string"?t.firstStep.trim().slice(0,80):""; t.actualMinutes=Math.max(0,+t.actualMinutes||0);
     if(!MODES[t.mode]) t.mode=inferMode([t.title||"",t.original||""].join(" "),t.status);
     if(t.sortOrder===undefined) t.sortOrder=i;
   });
+  normalizeWeekDoneLog();
   if(!db.deepLinkMigrated){
     const enrich=(titlePart,mode,links,guide,status)=>{
       const t=db.tasks.find(x=>(x.title||"").includes(titlePart));
@@ -2599,7 +2653,6 @@ function parseText(raw){
     due=d?iso(d):"";
   }
   const rawLinks=extractUrls(text);
-  const tags=[...text.matchAll(/#([^\s#、,]+)/g)].map(m=>m[1]);
   const repeat=/毎日/.test(text)?"daily":(/毎週/.test(text)?"weekly":(/毎月/.test(text)?"monthly":""));
   const estM=text.match(/(5|15|25|45|90)\s*分/);
   const estimate=estM?+estM[1]:0;
@@ -2614,7 +2667,7 @@ function parseText(raw){
   const finalTitle=title||text.slice(0,60);
   const mode=inferMode(text,status);
   const links=rawLinks.map(url=>({url,label:inferLinkLabel({title:finalTitle,original:text},url)}));
-  return {title:finalTitle,due,priority,status,mode,original:text,tags,repeat,estimate,links};
+  return {title:finalTitle,due,priority,status,mode,original:text,repeat,estimate,links};
 }
 
 /* 音声入力 */
@@ -2785,15 +2838,15 @@ $("#btnParse").addEventListener("click",()=>{ editingTaskId="";
     p.links=goalReference(g)==="studyplus"?[{url:"https://www.studyplus.jp/",label:"スタディプラスへ"}]
       :goalReference(g)==="booklog"?[{url:booklogReadingShelfUrl(),label:"ブクログの本棚へ"}]:p.links;
   }
-  $("#fTitle").value=p.title; $("#fDue").value=p.due; $("#fCheckDate").value="";
+  $("#fTitle").value=p.title; $("#fFirstStep").value=""; $("#fDue").value=p.due; $("#fCheckDate").value="";
   $("#fPriority").value=p.priority; $("#fStatus").value=p.status; $("#fOriginal").textContent=p.original;
-  $("#fTags").value=(p.tags||[]).join(", "); $("#fRepeat").value=p.repeat||"";
+  $("#fRepeat").value=p.repeat||"";
   $("#fEstimate").value=String(p.estimate||0); $("#fRemind").value=""; $("#fLinks").value=linksToText(p.links); $("#fMode").value=p.mode||"online";
   fillGoalSelect($("#fGoal"),study?study.goalId:"",true);
   if(db.settings&&db.settings.instantSave){
     const goalId=study?study.goalId:"";
     const task={id:uid(),title:p.title,due:p.due,checkDate:"",goalId:goalId||"",
-      priority:p.priority,status:p.status,mode:p.mode||"online",tags:p.tags||[],repeat:p.repeat||"",
+      priority:p.priority,status:p.status,mode:p.mode||"online",repeat:p.repeat||"",
       estimate:(p.estimate||(goalId?15:0)),subtasks:[],remindAt:"",links:p.links||[],
       sortOrder:db.tasks.length,original:p.original,created:isoDate(new Date())};
     db.tasks.push(task); log("登録: "+task.title); save();
@@ -2809,17 +2862,15 @@ $("#btnRegister").addEventListener("click",()=>{
   const title=$("#fTitle").value.trim(); if(!title){ toast("タイトルを入れてください"); return; }
   if(editingTaskId){
     const t=db.tasks.find(x=>x.id===editingTaskId);
-    if(t){ Object.assign(t,{title,due:$("#fDue").value,checkDate:$("#fCheckDate").value,goalId:$("#fGoal").value,
+    if(t){ Object.assign(t,{title,firstStep:$("#fFirstStep").value.trim().slice(0,80),due:$("#fDue").value,checkDate:$("#fCheckDate").value,goalId:$("#fGoal").value,
       priority:$("#fPriority").value,status:$("#fStatus").value,mode:$("#fMode").value,
-      tags:$("#fTags").value.split(/[,、]/).map(x=>x.trim()).filter(Boolean),
       repeat:$("#fRepeat").value,estimate:(+$("#fEstimate").value||($("#fGoal").value?15:0)),
       remindAt:$("#fRemind").value,links:parseLinkLines($("#fLinks").value)});
       log("編集: "+title); save(); toast("直しました、先生"); }
     editingTaskId=""; $("#confirmModal").classList.remove("open"); render(); return;
   }
-  db.tasks.push({id:uid(),title,due:$("#fDue").value,checkDate:$("#fCheckDate").value,goalId:$("#fGoal").value,
+  db.tasks.push({id:uid(),title,firstStep:$("#fFirstStep").value.trim().slice(0,80),due:$("#fDue").value,checkDate:$("#fCheckDate").value,goalId:$("#fGoal").value,
     priority:$("#fPriority").value,status:$("#fStatus").value,mode:$("#fMode").value,
-    tags:$("#fTags").value.split(/[,、]/).map(x=>x.trim()).filter(Boolean),
     repeat:$("#fRepeat").value,estimate:(+$("#fEstimate").value||($("#fGoal").value?15:0)),subtasks:[],
     remindAt:$("#fRemind").value,links:parseLinkLines($("#fLinks").value),sortOrder:db.tasks.length,
     original:$("#fOriginal").textContent,created:isoDate(new Date())});
@@ -3339,7 +3390,7 @@ document.addEventListener("click",e=>{
     editingTaskId="";
     $("#fTitle").value=""; $("#fDue").value="";
     $("#fPriority").value="normal"; $("#fStatus").value="todo"; $("#fMode").value="online";
-    $("#fTags").value="勉強"; $("#fRepeat").value=""; $("#fEstimate").value="15"; $("#fRemind").value="";
+    $("#fRepeat").value=""; $("#fEstimate").value="15"; $("#fRemind").value="";
     $("#fLinks").value=goalReference(g)==="studyplus"?"スタディプラスへ | https://www.studyplus.jp/"
       :goalReference(g)==="booklog"?"ブクログの本棚へ | "+booklogReadingShelfUrl():"";
     $("#fOriginal").textContent=g.title+"の勉強タスク";
@@ -3356,7 +3407,7 @@ document.addEventListener("click",e=>{
     const isBook=r.type==="book";
     db.tasks.push({id:uid(),title:"『"+r.title+"』を"+(isBook?(r.status==="reading"?"続きから読む":"読む"):"進める"),
       due:"",goalId:r.goalId,priority:"normal",status:"todo",mode:"online",
-      tags:[isBook?"読書":"勉強"],repeat:"",estimate:15,subtasks:[],remindAt:"",
+      repeat:"",estimate:15,subtasks:[],remindAt:"",
       links:isBook?(booklogMyPageUrl(r)?[{url:booklogMyPageUrl(r),label:"ブクログの自分の本のページへ"}]:[])
         :[{url:STUDYPLUS_URL,label:"スタディプラスへ"}],
       guide:"",booklogKey:key,bookRecordId:r.id,bookGoalId:r.goalId,sortOrder:db.tasks.length,
@@ -3707,20 +3758,15 @@ function dueText(t){
 const FILTERS=[["all","すべて"],["today","今日"],["tomorrow","明日"],["week","今週"],["later","それ以降"],["none","期限なし"],["overdue","過ぎたもの"]];
 
 /* 表示 */
-let searchQuery="", tagFilter="", sortMode="due";
+let searchQuery="";
 const PRIO={high:0,normal:1,low:2};
 function sorted(list){
-  const arr=[...list];
-  if(sortMode==="priority") arr.sort((a,b)=>((PRIO[a.priority]??1)-(PRIO[b.priority]??1))||(a.due||"9999").localeCompare(b.due||"9999"));
-  else if(sortMode==="manual") arr.sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
-  else if(sortMode==="estimate") arr.sort((a,b)=>((a.estimate||999)-(b.estimate||999))||(a.due||"9999").localeCompare(b.due||"9999"));
-  else arr.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||((PRIO[a.priority]??1)-(PRIO[b.priority]??1)));
-  return arr;
+  /* 並び替えは外したので、締切が近い順→優先度の順で固定 */
+  return [...list].sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||((PRIO[a.priority]??1)-(PRIO[b.priority]??1)));
 }
 function matches(t){
-  if(tagFilter&&!(t.tags||[]).includes(tagFilter)) return false;
   if(searchQuery){
-    const hay=(t.title+" "+(t.original||"")+" "+(t.tags||[]).join(" ")+" "+normalizeLinks(t.links).map(x=>x.url+" "+(x.label||"")).join(" ")+" "+(MODES[t.mode]||"")+" "+(t.guide||"")+" "+((goalForTask(t)||{}).title||"")).toLowerCase();
+    const hay=(t.title+" "+(t.original||"")+" "+normalizeLinks(t.links).map(x=>x.url+" "+(x.label||"")).join(" ")+" "+(MODES[t.mode]||"")+" "+(t.guide||"")+" "+((goalForTask(t)||{}).title||"")).toLowerCase();
     const norm=x=>x.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
     if(!norm(searchQuery).split(/\s+/).filter(Boolean).every(w=>norm(hay).includes(w))) return false;
   }
@@ -3751,13 +3797,12 @@ function completeButtonHtml(t,cls){
 function taskCard(t){
   const repeatLabel={daily:"毎日",weekly:"毎週",monthly:"毎月"}[t.repeat]||"";
   const pc=colorForTask(t);
-  const tags=goalTagHtml(t)+
+  const chips=goalNameHtml(t)+
     (t.priority==="high"?'<span class="tag high">急ぎ</span>':"")+
     (t.status==="waiting"?'<span class="tag wait">待ち</span>':"")+
     (MODES[t.mode]?`<span class="tag mode-${t.mode}">${MODES[t.mode]}</span>`:"")+
     (repeatLabel?`<span class="tag repeat">↻ ${repeatLabel}</span>`:"")+
-    (t.estimate?`<span class="tag est">約${t.estimate}分</span>`:"")+(t.actualMinutes?`<span class="tag est">実際${t.actualMinutes}分</span>`:"")+
-    (t.tags||[]).map(x=>`<span class="tag label">#${esc(x)}</span>`).join("");
+    (t.estimate?`<span class="tag est">約${t.estimate}分</span>`:"")+(t.actualMinutes?`<span class="tag est">実際${t.actualMinutes}分</span>`:"");
   const subs=(t.subtasks||[]).length||t.status!=="done" ? `<div class="subtasks">
       ${(t.subtasks||[]).map((st,i)=>`<label><input type="checkbox" data-sub="${t.id}:${i}" ${st.done?"checked":""}><span class="${st.done?"done-sub":""}">${esc(st.title)}</span></label>`).join("")}
       ${t.status!=="done"?`<div class="sub-add"><input type="text" class="subin" data-preserve="sub-${t.id}" aria-label="小さな一歩" placeholder="小さな一歩を追加"><button class="act" data-subadd="${t.id}">追加</button></div>`:""}
@@ -3768,13 +3813,14 @@ function taskCard(t){
       ${completeButtonHtml(t,"stack")}
       <div class="task-body"><h3>${esc(t.title)}</h3>
       <div class="task-due-line">${dueText(t)}${t.dueTime?`<span class="due-pill time">${esc(t.dueTime)}まで</span>`:""}</div>
-      <div class="task-tags">${tags}</div>
+      <div class="task-chips">${chips}</div>
       ${t.status==="waiting"&&t.checkDate?`<div class="task-sub">確認する日: ${fmt(t.checkDate)}${diffDays(t.checkDate)<=0?"（確認の時期です）":""}</div>`:""}
       ${t.remindAt?`<div class="task-sub">リマインダー: ${esc(t.remindAt.replace("T"," "))}</div>`:""}
       ${t.original?`<div class="task-sub">${esc(t.original)}</div>`:""}
       </div>
     </div>
     ${subs}
+    ${firstStepHtml(t)}
     ${taskLinksHtml(t)}
     <div class="row">
       ${t.status==="todo"?`<button class="act primary" data-today="${t.id}">今日やる1つにする</button>`:""}
@@ -3783,7 +3829,6 @@ function taskCard(t){
     <details class="more" data-details="${t.id}"><summary>その他の操作</summary><div class="row">
       <button class="act" data-snooze="${t.id}:tomorrow">明日へ</button>
       <button class="act" data-snooze="${t.id}:nextweek">来週へ</button>
-      ${t.status==="todo"?`<button class="act" data-move="${t.id}:-1">↑ 上へ</button><button class="act" data-move="${t.id}:1">↓ 下へ</button>`:""}
       ${t.due?`<button class="act" data-gcal="${t.id}">カレンダーに追加</button>`:""}
       <div class="link-edit"><textarea class="linkin" data-preserve="link-${t.id}" aria-label="作業先リンク" placeholder="作業先リンク（1行に1つ。「ラベル | URL」可・最大3つ）">${esc(linksToText(t.links))}</textarea><button class="act" data-linksave="${t.id}">リンク保存</button></div>
       <button class="act" data-edit="${t.id}">編集</button><button class="act danger" data-archive="${t.id}">アーカイブ</button>
@@ -3822,14 +3867,14 @@ function todayTaskCard(t){
     ? '<span class="today-when over">'+(diff===-1?"昨日から残ってる":(-diff)+"日前から残ってる")+'</span>'
     : '<span class="today-when today">今日が期限</span>';
   const time=t.dueTime?'<span class="today-when time">'+esc(t.dueTime)+'まで</span>':"";
-  const tags=goalTagHtml(t)
+  const chips=goalNameHtml(t)
     +(t.priority==="high"?'<span class="tag high">急ぎ</span>':"")
-    +(t.estimate?'<span class="tag est">約'+t.estimate+'分</span>':"")
-    +(t.tags||[]).map(x=>'<span class="tag label">#'+esc(x)+'</span>').join("");
+    +(t.estimate?'<span class="tag est">約'+t.estimate+'分</span>':"");
   return '<div class="card colored today-card" style="'+colorStyle(pc)+'">'
     +completeButtonHtml(t,"stack")
     +'<div class="today-body"><h3>'+esc(t.title)+'</h3>'
-    +'<div class="meta">'+when+time+'<br>'+tags+'</div>'
+    +'<div class="meta">'+when+time+'<br>'+chips+'</div>'
+    +firstStepHtml(t)
     +taskLinksHtml(t)
     +'</div></div>';
 }
@@ -3846,6 +3891,7 @@ function renderTodayScreen(){
     +(s.dueToday.length?'／今日が期限 '+s.dueToday.length+'件':'')
     +'</div>'
     +'<div class="today-bar" role="progressbar" aria-label="今日の進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div></div>';
+  html+=tomorrowStepHtml();
   html+=weeklyTodayHtml();
   if(s.open.length){
     html+='<div class="today-sec">今日やる分（'+s.open.length+'件）</div>'+s.open.map(todayTaskCard).join("");
@@ -5080,6 +5126,7 @@ document.addEventListener("click",e=>{
 
 /* Round 12: 再描画で入力中状態を消さない */
 let composing=false, renderQueued=false, composingSince=0;
+let lastChatScrollKey="", chatWasActive=false; /* v118: チャット自動スクロール用（初期renderより前に定義） */
 const preserveCleared=new Set();
 function clearPreserve(key){ preserveCleared.add(key); }
 function cssEsc(v){ return window.CSS&&CSS.escape?CSS.escape(v):String(v).replace(/[^A-Za-z0-9_-]/g,"\\$&"); }
@@ -5651,6 +5698,7 @@ function applyTheme(now){
 }
 
 function render(){
+  if(purgeOldArchive()) save();
   if(composing&&Date.now()-composingSince>10000){ composing=false; composingSince=0; }
   if(composing){ renderQueued=true; return; }
   const uiState=captureUiState();
@@ -5672,7 +5720,7 @@ function render(){
   todayBtnEl.innerHTML=rested
     ? `<small>今日やる1つ</small><strong>今日は正式にお休みです</strong><span>休むのも計画のうちですよ、先生。</span>`
     : today
-      ? `<small>今日やる1つ（押すと一覧へ）</small><strong>${esc(today.title)}</strong><span>${todayGoal?esc(todayGoal.title)+"・":""}締切 ${dueLabel(today).text}${today.due?"（"+fmt(today.due)+"）":""}／5分だけでも完了にできます</span>`+
+      ? `<small>今日やる1つ（押すと一覧へ）</small><strong>${esc(today.title)}</strong><span>${todayGoal?esc(todayGoal.title)+"・":""}締切 ${dueLabel(today).text}${today.due?"（"+fmt(today.due)+"）":""}／5分だけでも完了にできます</span><span>最初の一手: ${esc(firstStepText(today))}</span>`+
         (todayPr?`<span>${esc(todayGoal.title)}: ${todayPr.done}/${todayPr.total}段階（残り${todayPr.left}段階）</span><span class="today-progress"><i style="width:${todayPr.pct}%"></i></span>`:"")
       : `<small>今日やる1つ</small><strong>今は空っぽです、先生</strong><span>「タスク追加」から1つだけ入れてみましょう、先生。</span>`;
   const todayAction=$("#todayAction");
@@ -5686,10 +5734,11 @@ function render(){
   }
   else if(today.guide){ todayAction.innerHTML=`<div class="guide">${esc(today.guide)}</div><div class="row"><button type="button" class="complete-btn" data-done="${today.id}" data-complete-btn="${today.id}" aria-label="「${esc(today.title)}」を完了にする"><span class="cb-mark" aria-hidden="true">✓</span><span>完了</span></button></div>`; }
   else todayAction.innerHTML=`<div class="row"><button type="button" class="complete-btn" data-done="${today.id}" data-complete-btn="${today.id}" aria-label="「${esc(today.title)}」を完了にする"><span class="cb-mark" aria-hidden="true">✓</span><span>完了</span></button></div>`;
+  if(today&&!rested) todayAction.innerHTML+=firstStepHtml(today);
+  try{ renderTomorrowStepHome(); }catch(e){ console.error(e); }
   $("#btnRest").textContent=rested?"休みを取り消す":"今日は無理（正式に休み）";
   /* v98: 1つのパネルが壊れても、ほかの描画（ゲージ・チャット等）を止めない */
   try{ drawAronaSpeech(now,todos,waits,rested,today); }catch(e){ console.error(e); }
-  try{ renderAdhdPanel(today,todos,rested); }catch(e){ console.error(e); }
   try{ renderHomeNotices(todos,waits); }catch(e){ console.error(e); }
   try{ renderTodayHome(); }catch(e){ console.error(e); }
   try{ renderScheduleHome(); }catch(e){ console.error(e); }
@@ -5700,6 +5749,8 @@ function render(){
   if(activeScreen==="screen-habit"){ try{ renderHabitScreen(); }catch(e){ console.error(e); } }
   try{ renderChatHome(); }catch(e){ console.error(e); }
   if(activeScreen==="screen-chat"){ try{ renderChatScreen(); }catch(e){ console.error(e); } }
+  if(activeScreen==="screen-night"){ try{ renderNightScreen(); }catch(e){ console.error(e); } }
+  if(activeScreen==="screen-records"){ try{ renderWeekDone(); }catch(e){ console.error(e); } }
   const bt=$("#badgeTasks"), bs=$("#badgeSchedule");
   bt.textContent=todos.length; bt.style.display=todos.length?"flex":"none";
   if(bs){ const schedToday=db.tasks.filter(t=>t.status!=="done"&&t.due===isoDate(now)).length;
@@ -5709,7 +5760,7 @@ function render(){
       sb.setAttribute("aria-label",label); sb.title=label; } }
   const wl=$("#schedWaitsLink");
   if(wl) wl.textContent="待ち状態を見る"+(waits.length?"（"+waits.length+"件）":"");
-  const doneCount=db.tasks.filter(t=>t.status==="done").length;
+  const doneCount=(typeof db.doneTotal==="number"&&db.doneTotal>=0)?db.doneTotal:db.tasks.filter(t=>t.status==="done").length;
   const todayDone=db.tasks.filter(t=>t.completedAt===isoDate(now)).length;
   const todayOpen=todos.filter(t=>{const d=diffDays(t.due);return t.id===db.todayId||(d!==null&&d<=0);}).length;
   const pct=rested?100:(todayDone+todayOpen?Math.round(todayDone/(todayDone+todayOpen)*100):0);
@@ -5720,8 +5771,6 @@ function render(){
   for(const [k] of FILTERS.slice(1)) counts[k]=todos.filter(t=>dueGroup(t)===k).length;
   $("#dateTabs").innerHTML=FILTERS.map(([k,label])=>
     `<button class="date-tab ${k==="overdue"?"overdue":""} ${taskFilter===k?"on":""}" data-filter="${k}" aria-pressed="${taskFilter===k}">${label}<span class="cnt">${counts[k]||0}</span></button>`).join("");
-  const allTags=[...new Set(db.tasks.flatMap(t=>t.tags||[]))];
-  $("#tagFilter").innerHTML='<option value="">タグ: すべて</option>'+allTags.map(x=>`<option value="${esc(x)}" ${x===tagFilter?"selected":""}>#${esc(x)}</option>`).join("");
   $("#colorLegend").innerHTML=activeGoals().map(g=>'<span class="tag goal" style="'+colorStyle(colorForGoal(g))+'"><i></i>'+esc(g.title)+"</span>").join("")+
     '<span class="tag" style="background:#fde3e3;color:#c62828">期限過ぎ</span>'+
     '<span class="tag" style="background:#fdeeda;color:#9c5c0c">今日が期限</span>';
@@ -5737,7 +5786,7 @@ function render(){
   }
   const groupHeads={overdue:"過ぎてる",today:"今日",tomorrow:"明日",week:"今週",later:"それ以降",none:"期限なし"};
   let listHtml="";
-  if(shown.length&&taskFilter==="all"&&sortMode==="due"){
+  if(shown.length&&taskFilter==="all"){
     let budget=100;
     for(const gk of ["overdue","today","tomorrow","week","later","none"]){
       const items=shown.filter(t=>dueGroup(t)===gk);
@@ -5752,10 +5801,10 @@ function render(){
       +(shown.length>100?'<div class="empty"><p>ほか'+(shown.length-100)+'件あります。検索や絞り込みで狭められます。</p></div>':"");
   }
   $("#taskList").innerHTML=shown.length?listHtml
-    :'<div class="empty"><p>'+((searchQuery||tagFilter||taskFilter!=="all")
+    :'<div class="empty"><p>'+((searchQuery||taskFilter!=="all")
       ?"条件に合うタスクはありません。絞り込みを外すと全部見えます。"
       :"やることは空っぽです。思いついたら1つだけ入れてみましょう。")+'</p><div class="row">'+
-      ((searchQuery||tagFilter||taskFilter!=="all")
+      ((searchQuery||taskFilter!=="all")
         ?'<button class="act primary" data-clear-filters>絞り込みを解除</button>'
         :'<button class="act primary" data-open-input>音声・テキストで追加</button>')+"</div></div>";
   $("#listView").hidden=taskView!=="list";
@@ -5769,8 +5818,6 @@ function render(){
   const leNote=$("#lastExportNote"); if(leNote) leNote.textContent=(db.settings&&db.settings.lastExportAt)?"最後に書き出した日: "+fmt(db.settings.lastExportAt):"まだ書き出していません。";
   if(activeScreen==="screen-goals"||activeScreen==="screen-records"){
     renderGoalTodaySummary(); renderBooklogSettings(); renderNotifyStatus();
-    const mpToggle=$("#morningPreviewToggle");
-    if(mpToggle) mpToggle.checked=!!(db.settings&&db.settings.morningPreview);
   }
   if(activeScreen==="screen-goals"){
     const act=activeGoals(), arc=db.goals.filter(g=>g.archived);
@@ -5792,12 +5839,12 @@ function render(){
   }
   const arch=db.tasks.filter(t=>t.status==="done"||t.status==="archived");
   if(activeScreen==="screen-records"){
-    $("#archiveList").innerHTML=arch.length?arch.slice(0,100).map(t=>`<div class="meta">・${esc(t.title)}（${t.status==="done"?"完了":"アーカイブ"}） <button type="button" class="complete-btn small restore" data-restore="${t.id}" data-restore-btn="${t.id}" aria-label="「${esc(t.title)}」を未完了に戻す"><span class="cb-mark" aria-hidden="true">↩</span><span>戻す</span></button></div>`).join("")+(arch.length>100?'<div class="meta">ほか'+(arch.length-100)+'件</div>':""):'<div class="meta">まだありません。</div>';
+    $("#archiveList").innerHTML=arch.length?arch.slice().sort((a,b)=>String(archiveBaseDate(b)).localeCompare(String(archiveBaseDate(a)))).slice(0,100).map(t=>{const age=archiveAgeDays(t);const left=age===null?ARCHIVE_KEEP_DAYS:Math.max(0,ARCHIVE_KEEP_DAYS-age);return `<div class="meta">・${esc(t.title)}（${t.status==="done"?"完了":"アーカイブ"} ${esc(fmt(archiveBaseDate(t)))}・あと${left}日で消えます） <button type="button" class="complete-btn small restore" data-restore="${t.id}" data-restore-btn="${t.id}" aria-label="「${esc(t.title)}」を未完了に戻す"><span class="cb-mark" aria-hidden="true">↩</span><span>戻す</span></button></div>`;}).join("")+(arch.length>100?'<div class="meta">ほか'+(arch.length-100)+'件</div>':""):'<div class="meta">まだありません。</div>';
     $("#historyList").innerHTML=db.history.length?db.history.slice(0,20).map(h=>`<div>${esc(String(h.at).slice(0,10))} ${esc(h.text)}</div>`).join(""):'<div class="meta">まだ履歴はありません。</div>';
   }
   applyTheme(now);
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));return d;});
-  const perDay=days.map(d=>db.tasks.filter(t=>t.completedAt===isoDate(d)).length);
+  const perDay=days.map(d=>doneEntries().filter(t=>t.completedAt===isoDate(d)).length);
   const weekDone=perDay.reduce((a,b)=>a+b,0), maxBar=Math.max(1,...perDay);
   if(activeScreen==="screen-records") $("#statsBox").innerHTML=`<div class="meta">今週完了: <b>${weekDone}件</b>／これまでの完了: <b>${doneCount}件</b>。積み上がった分だけ見ます。</div>
     <div class="stats-bars">${days.map((d,i)=>`<div class="stats-bar ${i===6?"today":""}"><span>${perDay[i]||""}</span><i style="height:${Math.max(4,perDay[i]/maxBar*62)}px"></i><span>${"日月火水木金土"[d.getDay()]}</span></div>`).join("")}</div>`;
@@ -5862,22 +5909,22 @@ document.addEventListener("click",e=>{
         arch=e.target.closest("[data-archive]"), arr=e.target.closest("[data-arrived]");
   if(done){ completeTask(done.dataset.done); }
   if(today){ db.todayId=today.dataset.today; save(); toast("今日やる1つにしました"); go("home"); }
-  if(arch){ const t=db.tasks.find(x=>x.id===arch.dataset.archive); if(!t) return; const prev=t.status; t.status="archived"; log("アーカイブ: "+t.title); save(); render();
-    toast("アーカイブしました",()=>{ t.status=prev; save(); render(); }); }
+  if(arch){ const t=db.tasks.find(x=>x.id===arch.dataset.archive); if(!t) return; const prev=t.status; t.status="archived"; t.archivedAt=isoDate(new Date()); log("アーカイブ: "+t.title); save(); render();
+    toast("アーカイブしました（3日で消えます）",()=>{ t.status=prev; t.archivedAt=""; save(); render(); }); }
   if(arr){ const t=db.tasks.find(x=>x.id===arr.dataset.arrived); if(!t) return; t.status="todo"; log("待ち解除: "+t.title); save(); toast("やることに移しました"); render(); }
 });
 
 
-/* 完了・繰り返し・スヌーズ・並び替え・サブタスク */
+/* 完了・繰り返し・スヌーズ・サブタスク */
 function completeTask(id){
   const t=db.tasks.find(x=>x.id===id); if(!t||t.status==="done") return;
-  const prev=t.status; t.status="done"; t.completedAt=isoDate(new Date());
+  const prev=t.status; t.status="done"; t.completedAt=isoDate(new Date()); t.archivedAt=""; recordWeekDone(t); db.doneTotal=(+db.doneTotal||0)+1;
   let spawned=null;
   if(t.repeat){
     let nd=nextDue(t.due||isoDate(new Date()),t.repeat);
     while(diffDays(nd)<=0) nd=nextDue(nd,t.repeat);
     spawned={...t,id:uid(),status:"todo",due:nd,icsUid:"",notified:false,angryNotifiedFor:"",angryScheduledFor:"",booklogKey:"",bookRecordId:"",bookGoalId:"",
-      completedAt:"",remindAt:"",sortOrder:db.tasks.length,
+      completedAt:"",archivedAt:"",remindAt:"",sortOrder:db.tasks.length,
       links:normalizeLinks(t.links),subtasks:(t.subtasks||[]).map(st=>({title:st.title,done:false}))};
     db.tasks.push(spawned);
   }
@@ -5910,7 +5957,7 @@ function completeTask(id){
   toast(doneGoal?("やりましたね、先生！ "+doneGoal.title+"は残り"+goalProgress(doneGoal).left+"段階です")
     :pickAronaLine(["やりましたね、先生！ 1つ終わりましたよ。",
       "完了です、先生！ お疲れ様でした。","さすが先生です！ ごほうびに水を一口どうぞ。","お疲れ様でした、先生。少し伸びをして休んでくださいね。"],new Date()),()=>{
-    aronaCelebrateUntil=0; t.status=prev; t.completedAt="";
+    aronaCelebrateUntil=0; t.status=prev; t.completedAt=""; unrecordWeekDone(t.id); db.doneTotal=Math.max(0,(+db.doneTotal||0)-1);
     if(spawned) db.tasks=db.tasks.filter(x=>x.id!==spawned.id);
     if(autoRecord) db.records=db.records.filter(x=>x.id!==autoRecord.id);
     if(milestoneAdvanced) milestoneAdvanced.m.done=false;
@@ -5918,19 +5965,12 @@ function completeTask(id){
   },"done",completedBook?{label:"ブクログで読み終わったに変える",href:completedBook.url}:null);
 }
 document.addEventListener("click",e=>{
-  const sn=e.target.closest("[data-snooze]"), mv=e.target.closest("[data-move]"),
+  const sn=e.target.closest("[data-snooze]"),
         sa=e.target.closest("[data-subadd]"),
         tp=e.target.closest("[data-timepick]"), ls=e.target.closest("[data-linksave]");
   if(sn){ const [id,kind]=sn.dataset.snooze.split(":"); const t=db.tasks.find(x=>x.id===id); if(!t) return;
     const prev=t.due; const target=snoozeDate(kind); t.due=prev&&prev>target?prev:target; if(t.remindAt&&t.remindAt.slice(0,10)<t.due)t.remindAt=""; t.notified=false; log("延期: "+t.title+" → "+fmt(t.due)); save(); render();
     toast(fmt(t.due)+"へ移しました",()=>{ t.due=prev; save(); render(); }); }
-  if(mv){ const [id,dir]=mv.dataset.move.split(":"); const list=sorted(db.tasks.filter(t=>t.status==="todo"));
-    const i=list.findIndex(t=>t.id===id), j=i+ +dir;
-    if(i<0){ toast("待ち状態では並び替えできません"); return; }
-    if(j>=0&&j<list.length){ const a=list[i],b=list[j];
-      const tmp=a.sortOrder; a.sortOrder=b.sortOrder; b.sortOrder=tmp;
-      if(a.sortOrder===b.sortOrder){ a.sortOrder=j; b.sortOrder=i; }
-      sortMode="manual"; $("#sortSelect").value="manual"; save(); render(); } }
   if(sa){ const t=db.tasks.find(x=>x.id===sa.dataset.subadd); if(!t) return;
     const input=sa.closest(".card").querySelector(".subin"), v=input.value.trim();
     if(v){ clearPreserve("sub-"+t.id); t.subtasks=t.subtasks||[]; t.subtasks.push({title:v,done:false}); save(); render(); } }
@@ -5955,8 +5995,6 @@ $("#searchBox").addEventListener("input",e=>{
   clearTimeout(searchTimer);
   searchTimer=setTimeout(()=>{ searchQuery=v.trim(); render(); },120);
 });
-$("#tagFilter").addEventListener("change",e=>{ tagFilter=e.target.value; render(); });
-$("#sortSelect").addEventListener("change",e=>{ sortMode=e.target.value; render(); });
 
 /* 通知・テーマ・ショートカット */
 function notifyDiagnosis(env){
@@ -5966,13 +6004,13 @@ function notifyDiagnosis(env){
   const protocol=e.protocol!==undefined?e.protocol:location.protocol;
   const permission=e.permission!==undefined?e.permission:(hasApi?Notification.permission:"");
   if(!hasApi) return {state:"no-api",canAsk:false,
-    message:"このブラウザでは通知機能（Notification API）が使えません。アプリ内ブラウザでは使えないことが多いです。\n対処: Chromeでこのページを開き直してください。開けない場合は、下の「Googleカレンダーに追加（通知付き）」か「今日の予定を送る」を使ってください。"};
+    message:"このブラウザでは通知機能（Notification API）が使えません。アプリ内ブラウザでは使えないことが多いです。\n対処: Chromeでこのページを開き直してください。開けない場合は、下の「Googleカレンダーに追加（通知付き）」を使ってください。"};
   if(!secure) return {state:"insecure",canAsk:false,
-    message:"通知はHTTPSかlocalhostで開いた時だけ使えます（今の開き方: "+protocol+"）。\n対処: Tailscaleや静的ホスティングでHTTPS化するか、下の代替（Googleカレンダー追加・今日の予定の共有）を使ってください。詳しくはREADMEの「通知が使えない時」を見てください。"};
+    message:"通知はHTTPSかlocalhostで開いた時だけ使えます（今の開き方: "+protocol+"）。\n対処: Tailscaleや静的ホスティングでHTTPS化するか、下のGoogleカレンダー追加を使ってください。詳しくはREADMEの「通知が使えない時」を見てください。"};
   if(permission==="granted") return {state:"granted",canAsk:false,
     message:"通知は許可されています。期限の3時間前に入ったタスクとリマインダーを、このページを開いている間に通知します。閉じている間は、対応ブラウザでは予約通知を試みますが確実ではありません。確実にしたい時はGoogleカレンダー追加も使ってください。"};
   if(permission==="denied") return {state:"denied",canAsk:false,
-    message:"通知の許可が拒否されています。この状態では許可ダイアログを出し直せません。\n対処: Chromeのアドレスバー横の鍵アイコン→サイト設定→通知を「許可」に変えて、ページを開き直してください。面倒な場合は、下の代替（Googleカレンダー追加・今日の予定の共有）で大丈夫です。"};
+    message:"通知の許可が拒否されています。この状態では許可ダイアログを出し直せません。\n対処: Chromeのアドレスバー横の鍵アイコン→サイト設定→通知を「許可」に変えて、ページを開き直してください。面倒な場合は、下のGoogleカレンダー追加で大丈夫です。"};
   return {state:"default",canAsk:true,
     message:"通知はまだ許可されていません。期限3時間前にアロナが怒って通知するには、「通知を許可する」を押して、許可ダイアログで「許可」を選んでください。"};
 }
@@ -5985,7 +6023,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=113",badge:"icons/icon-192.png?v=113",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=118",badge:"icons/icon-192.png?v=118",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6050,7 +6088,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=113",badge:"icons/icon-192.png?v=113",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=118",badge:"icons/icon-192.png?v=118",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6512,7 +6550,7 @@ $("#icsFile").addEventListener("change",e=>{
       const existing=ev.uid?byUid.get(ev.uid):null;
       if(ev.cancelled){
         if(existing&&existing.status!=="done"&&existing.status!=="archived"){
-          existing.status="archived"; cancelled++;
+          existing.status="archived"; existing.archivedAt=isoDate(new Date()); cancelled++;
         }else skipped++;
         continue;
       }
@@ -6546,151 +6584,6 @@ function gcalUrl(t){
     +"&text="+encodeURIComponent(t.title)
     +"&dates="+start+"/"+end
     +"&details="+encodeURIComponent(details);
-}
-
-
-/* 今日の予定を送る */
-function diffDaysFrom(due,base){
-  const d=parseDue(due); if(!d) return null;
-  const t=new Date(base); t.setHours(0,0,0,0);
-  return Math.round((d-t)/86400000);
-}
-function duePhrase(diff){
-  if(diff===null||diff===undefined) return "期限なし";
-  if(diff<0) return (-diff)+"日過ぎてる";
-  if(diff===0) return "今日が期限";
-  if(diff===1) return "明日が期限";
-  if(diff===2) return "明後日が期限";
-  return "あと"+diff+"日";
-}
-function buildTodayMessage(base){
-  const now=base?new Date(base):new Date();
-  const todayStr=isoDate(now);
-  const head="先生、今日（"+(now.getMonth()+1)+"月"+now.getDate()+"日・"+"日月火水木金土"[now.getDay()]+"）の予定です。";
-  const todos=sorted(db.tasks.filter(t=>t.status==="todo"));
-  const waits=sorted(db.tasks.filter(t=>t.status==="waiting"));
-  const todayOne=db.tasks.find(t=>t.id===db.todayId&&t.status==="todo")||todos[0]||null;
-  const rested=(db.rests||[]).includes(todayStr);
-  const rest=todos.filter(t=>!todayOne||t.id!==todayOne.id);
-  const overdue=rest.filter(t=>{const d=diffDaysFrom(t.due,now);return d!==null&&d<0;});
-  const dueToday=rest.filter(t=>diffDaysFrom(t.due,now)===0);
-  const near=rest.filter(t=>{const d=diffDaysFrom(t.due,now);return d!==null&&d>=1&&d<=3;});
-  const study=(db.records||[]).filter(r=>r.date===todayStr&&!((r.source==="booklog"||r.source==="shelf")&&!r.minutes&&!r.memo))
-    .sort(recordSort);
-  const lines=[head,""];
-  let has=false;
-  if(rested){
-    lines.push("今日は正式にお休みです。無理に進めなくて大丈夫ですよ。");
-    has=true;
-  }else if(todayOne){
-    lines.push("【今日やる1つ】");
-    lines.push("・"+todayOne.title+"（"+duePhrase(diffDaysFrom(todayOne.due,now))+"）");
-    lines.push("");
-    has=true;
-  }
-  if(!rested&&dueToday.length){
-    lines.push("【今日が期限】");
-    for(const t of dueToday) lines.push("・"+t.title);
-    lines.push("");
-    has=true;
-  }
-  if(!rested&&overdue.length){
-    lines.push("【過ぎてるもの】");
-    for(const t of overdue) lines.push("・"+t.title+"（"+duePhrase(diffDaysFrom(t.due,now))+"）");
-    lines.push("");
-    has=true;
-  }
-  if(near.length){
-    lines.push("【直近の締切】");
-    for(const t of near) lines.push("・"+t.title+"（"+duePhrase(diffDaysFrom(t.due,now))+"）");
-    lines.push("");
-    has=true;
-  }
-  if(waits.length){
-    lines.push("【待ちもの】");
-    for(const t of waits.slice(0,5)) lines.push("・"+t.title);
-    if(waits.length>5) lines.push("・ほか"+(waits.length-5)+"件");
-    lines.push("");
-    has=true;
-  }
-  if(study.length){
-    const totalMin=study.reduce((a,r)=>a+(+r.minutes||0),0);
-    lines.push("【今日の勉強記録】"+(totalMin?" 合計"+formatMinutes(totalMin):""));
-    for(const r of study.slice(0,5)){
-      const bits=[];
-      if(r.minutes) bits.push(formatMinutes(r.minutes));
-      if(r.progress) bits.push(r.progress);
-      lines.push("・"+r.title+(bits.length?"（"+bits.join("／")+"）":""));
-    }
-    if(study.length>5) lines.push("・ほか"+(study.length-5)+"件");
-    lines.push("");
-    has=true;
-  }
-  if(!has){
-    return head+"\n\n今日は予定なしです。ゆっくり過ごしてくださいね、先生。";
-  }
-  while(lines.length&&lines[lines.length-1]==="") lines.pop();
-  if(!rested&&todayOne) lines.push("","まずは今日やる1つだけで大丈夫です。");
-  return lines.join("\n");
-}
-function setSendStatus(msg){ const el=$("#sendStatus"); if(el) el.textContent=msg||""; }
-function openSendToday(){
-  $("#sendText").value=buildTodayMessage();
-  setSendStatus(navigator.share
-    ? "「共有して送る」でスマホの共有シートが開きます。"
-    : "この環境では共有が使えないため、「コピーする」でコピーして貼り付けてください。");
-  $("#sendModal").classList.add("open");
-}
-async function copySendText(){
-  const text=$("#sendText").value.trim();
-  if(!text){ setSendStatus("予定文が空です。"); return false; }
-  try{
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      await navigator.clipboard.writeText(text);
-    }else{
-      const ta=$("#sendText"); ta.focus(); ta.select();
-      if(!document.execCommand("copy")) throw new Error("copy failed");
-    }
-    setSendStatus("コピーしました。送りたい場所に貼り付けてください。");
-    toast("予定文をコピーしました");
-    log("今日の予定文をコピーしました"); save();
-    return true;
-  }catch(e){
-    setSendStatus("コピーできませんでした。文面を長押し（PCでは選択してコピー）してください。");
-    return false;
-  }
-}
-async function shareSendText(){
-  const text=$("#sendText").value.trim();
-  if(!text){ setSendStatus("予定文が空です。"); return; }
-  if(!navigator.share){ await copySendText(); return; }
-  try{
-    await navigator.share({title:"今日の予定",text});
-    setSendStatus("共有シートを開きました。送り先を選んでください。");
-    log("今日の予定文を共有しました"); save();
-  }catch(e){
-    if(e&&e.name==="AbortError"){ setSendStatus("共有をキャンセルしました。文面はそのまま残っています。"); return; }
-    setSendStatus("共有できなかったので、コピーに切り替えます。");
-    await copySendText();
-  }
-}
-document.addEventListener("click",e=>{
-  if(e.target.closest("[data-send-today]")) openSendToday();
-});
-$("#btnSendShare").addEventListener("click",shareSendText);
-$("#btnSendCopy").addEventListener("click",copySendText);
-$("#morningPreviewToggle").addEventListener("change",e=>{
-  db.settings.morningPreview=!!e.target.checked; save();
-  toast(db.settings.morningPreview?"朝のプレビューをオンにしました":"朝のプレビューをオフにしました");
-});
-function maybeMorningPreview(){
-  if(!db.settings||!db.settings.morningPreview) return;
-  const now=new Date(), h=now.getHours();
-  if(h<5||h>=12) return;
-  const todayStr=isoDate(now);
-  if(db.settings.morningPreviewShown===todayStr) return;
-  db.settings.morningPreviewShown=todayStr; save();
-  openSendToday();
 }
 
 
@@ -6981,8 +6874,135 @@ $("#importFile").addEventListener("change",e=>{
   }).catch(err=>toast("読み込めませんでした: "+err.message)).finally(()=>{ e.target.value=""; });
 });
 
-/* ADHD支援: 外部化・開始の小ささ・選択肢削減・if-then・寄り道の受け皿 */
-const CUES=["朝ごはんのあと","帰宅したら","お風呂のあと","寝る前"];
+
+/* v114: ADHD案3件（最初の一手 / 夜の終了儀式 / できたことだけの週表示）。
+   状態変数は初期化 render() より前に定義する（v98 TDZ 再発防止）。
+   normalize() はこの定義より前に走るため、normalizeNightNotes は
+   後段の const / let を参照せず、リテラルだけで持つ。 */
+let firstStartTaskId="";
+function normalizeNightNotes(){
+  const raw=Array.isArray(db.nightNotes)?db.nightNotes:[];
+  const seen=new Set(), out=[];
+  for(const x of raw){
+    if(!x||typeof x!=="object"||Array.isArray(x)) continue;
+    const date=/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")?x.date:"";
+    if(!date||seen.has(date)) continue;
+    seen.add(date);
+    out.push({date,
+      doneText:String(x.doneText||"").slice(0,1000),
+      openText:String(x.openText||"").slice(0,1000),
+      nextStep:String(x.nextStep||"").slice(0,200),
+      tomorrowStep:String(x.tomorrowStep||"").slice(0,200),
+      forDate:/^\d{4}-\d{2}-\d{2}$/.test(x.forDate||"")?x.forDate:"",
+      savedAt:String(x.savedAt||"")});
+  }
+  out.sort((a,b)=>b.date.localeCompare(a.date));
+  db.nightNotes=out.slice(0,180);
+}
+function firstStepText(t){
+  const own=t&&typeof t.firstStep==="string"?t.firstStep.trim():"";
+  return own||firstStepFor(t);
+}
+function firstStepHtml(t){
+  if(!t||t.status==="done"||t.status==="archived") return "";
+  const own=typeof t.firstStep==="string"&&t.firstStep.trim();
+  return '<div class="first-step"><span class="fs-label">最初の一手'+(own?"":"（おすすめ）")+'</span>'
+    +'<span class="fs-text">'+esc(firstStepText(t))+'</span>'
+    +'<button type="button" class="act primary fs-btn" data-first-start="'+esc(t.id)+'">2分だけ始める</button></div>';
+}
+function tomorrowStepNote(){
+  const today=isoDate(new Date());
+  return (db.nightNotes||[]).find(n=>n.forDate===today&&n.tomorrowStep)||null;
+}
+function tomorrowStepHtml(){
+  const n=tomorrowStepNote(); if(!n) return "";
+  return '<div class="tomorrow-step"><span class="fs-label">昨日の夜に決めた、今日の最初の一手</span>'
+    +'<strong>'+esc(n.tomorrowStep)+'</strong>'
+    +'<span class="meta">これだけやれば、今日は始まってますよ、先生。</span></div>';
+}
+function renderTomorrowStepHome(){
+  const el=$("#tomorrowStepHome"); if(el) el.innerHTML=tomorrowStepHtml();
+}
+function weekDoneList(){
+  const ws=weekStartIso(), today=isoDate(new Date());
+  return doneEntries().filter(t=>t.completedAt>=ws&&t.completedAt<=today)
+    .sort((a,b)=>String(b.completedAt).localeCompare(String(a.completedAt)));
+}
+function renderWeekDone(){
+  const el=$("#weekDoneBox"); if(!el) return;
+  const list=weekDoneList();
+  if(!list.length){
+    el.innerHTML='<p class="meta">今週できたことは、ここに並びます。まだ空っぽでも大丈夫ですよ、先生。1つ終わったら、ここに出ます。</p>';
+    return;
+  }
+  /* 件数が少ない週は数字を大きく見せない（3件未満は件数自体を出さない） */
+  const head=list.length>=3?'<p class="meta">今週できたこと '+list.length+'件です、先生。よく積み上がってますね。</p>'
+    :'<p class="meta">今週できたことです、先生。1つでも、ちゃんと前に進んでますよ。</p>';
+  el.innerHTML=head+list.map(t=>'<div class="week-done-item"><span class="wd-check" aria-hidden="true">✓</span>'
+    +'<span class="wd-title">'+esc(t.title)+'</span>'
+    +'<span class="wd-date">'+esc(fmt(t.completedAt))+'</span></div>').join("");
+}
+function renderNightScreen(){
+  const el=$("#nightBody"); if(!el) return;
+  const today=isoDate(new Date());
+  const note=(db.nightNotes||[]).find(n=>n.date===today)||null;
+  const doneToday=db.tasks.filter(t=>t.status==="done"&&t.completedAt===today);
+  const donePrefill=note?note.doneText:doneToday.map(t=>t.title).join("\n");
+  const past=(db.nightNotes||[]).filter(n=>n.date!==today).slice(0,7);
+  el.innerHTML='<div class="card">'
+    +'<label class="night-field">1. 今日できたこと<small>小さくて大丈夫です。今日完了したタスクは最初から入れてあります。直しても、足しても大丈夫です。</small>'
+    +'<textarea id="nightDone" data-preserve="nightDone" placeholder="例: 問題集を5問解いた／買い物に行った">'+esc(donePrefill)+'</textarea></label>'
+    +'<label class="night-field">2. 頭に残ってる未完了<small>気になってるものを書き出すと、頭から離せます。全部書かなくて大丈夫です。</small>'
+    +'<textarea id="nightOpen" data-preserve="nightOpen" placeholder="例: レポートの続き／返事を待ってる件">'+esc(note?note.openText:"")+'</textarea></label>'
+    +'<label class="night-field">3. その次の一手（1つだけ）<small>未完了の中で、次にやる物理的な動きを1つだけ。例: ファイルを開く、靴を履く。</small>'
+    +'<input type="text" id="nightNext" data-preserve="nightNext" placeholder="例: ファイルを開く" value="'+esc(note?note.nextStep:"")+'"></label>'
+    +'<label class="night-field">4. 明日の最初の一手<small>明日、最初にやる小さな動きを1つだけ決めます。保存すると、明日のホームと「今日のタスク」に出ます。</small>'
+    +'<input type="text" id="nightTomorrow" data-preserve="nightTomorrow" placeholder="例: 机に座って問題集を開く" value="'+esc(note?note.tomorrowStep:"")+'"></label>'
+    +'<div class="row"><button type="button" class="act primary" data-night-save>保存して、今日を終わる</button></div>'
+    +(note?'<p class="meta" style="margin-top:10px">今日の分は保存済みです。直して、もう一度保存しても大丈夫ですよ、先生。</p>':"")
+    +'</div>'
+    +(past.length?'<div class="card"><h3>前に書いた夜の記録</h3>'+past.map(n=>'<div class="night-past"><b>'+esc(fmt(n.date))+'</b>'
+      +(n.doneText?'<br>できたこと: '+esc(n.doneText):"")
+      +(n.tomorrowStep?'<br>次の日の最初の一手: '+esc(n.tomorrowStep):"")+'</div>').join("")+'</div>':"");
+}
+document.addEventListener("click",e=>{
+  const fs=e.target.closest("[data-first-start]");
+  if(fs){
+    const t=db.tasks.find(x=>x.id===fs.dataset.firstStart); if(!t) return;
+    firstStartTaskId=t.id;
+    $("#firstStartTask").textContent=t.title;
+    $("#firstStartStep").textContent=firstStepText(t);
+    const m=$("#firstStartModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
+    return;
+  }
+  if(e.target.closest("#firstStartDone")){
+    const id=firstStartTaskId; firstStartTaskId="";
+    $("#firstStartModal").classList.remove("open");
+    if(id) completeTask(id);
+    return;
+  }
+  if(e.target.closest("[data-night-save]")){
+    const today=isoDate(new Date());
+    const d=new Date(); d.setDate(d.getDate()+1);
+    const note={date:today,
+      doneText:($("#nightDone")||{}).value?$("#nightDone").value.trim().slice(0,1000):"",
+      openText:($("#nightOpen")||{}).value?$("#nightOpen").value.trim().slice(0,1000):"",
+      nextStep:($("#nightNext")||{}).value?$("#nightNext").value.trim().slice(0,200):"",
+      tomorrowStep:($("#nightTomorrow")||{}).value?$("#nightTomorrow").value.trim().slice(0,200):"",
+      forDate:isoDate(d), savedAt:new Date().toISOString()};
+    if(!note.doneText&&!note.openText&&!note.nextStep&&!note.tomorrowStep){
+      toast("書けるところを1つだけ入れてください、先生"); return;
+    }
+    db.nightNotes=(db.nightNotes||[]).filter(n=>n.date!==today);
+    db.nightNotes.unshift(note);
+    log("夜の終了儀式を保存しました");
+    save(); render();
+    toast(note.tomorrowStep?"保存しました、先生。明日の最初の一手は「"+note.tomorrowStep+"」です。おやすみなさい"
+      :"保存しました、先生。今日はここまでで大丈夫です。おやすみなさい");
+  }
+});
+
+/* 最初の一手のおすすめ（未登録タスク用） */
 function firstStepFor(t){
   const links=normalizeLinks(t.links);
   if(links.length||t.mode==="online") return "作業先を開くだけ";
@@ -6991,67 +7011,8 @@ function firstStepFor(t){
   if(t.mode==="onsite") return "持ち物を1つ出す";
   return "道具を目の前に出す";
 }
-function renderAdhdPanel(today,todos,rested){
-  const el=$("#adhdPanel"); if(!el) return;
-  const overdue=todos.filter(t=>{const d=diffDays(t.due);return d!==null&&d<0;});
-  const parking=(db.parking||[]).slice(0,20);
-  const dueD=today?diffDays(today.due):null;
-  const dueHtml=today&&!rested&&dueD!==null&&dueD<=7?'<div class="cue-line">締切まで '+(dueD<0?'過ぎています（今日に置き直せます）':dueD===0?'今日です':'あと'+dueD+'日')+' '+'●'.repeat(Math.max(0,7-Math.max(0,dueD)))+'○'.repeat(Math.min(7,Math.max(0,dueD)))+'</div>':"";
-  const cueHtml=today&&!rested?'<div class="cue-line">'+(today.cue
-    ?esc(today.cue)+'、<b>'+esc(today.title)+'</b>を2分だけ。決めてあるので、考え直さなくて大丈夫です。'
-    :'いつやるかを先に決めると、始める判断が減ります。')+
-    '<div class="cue-row" aria-label="やるきっかけ">'+CUES.map(c=>'<button type="button" class="chip" data-cue="'+esc(c)+'" aria-pressed="'+(today.cue===c)+'">'+esc(c)+'</button>').join("")+'</div></div>':"";
-  el.innerHTML='<section class="adhd-panel" aria-label="始めやすくする工夫"><h3>始めやすくする</h3>'+
-    '<p class="meta">全部やらなくて大丈夫ですよ、先生。入口を小さくして、頭の中のものは外へ置きましょう。</p>'+
-    '<div class="adhd-actions">'+
-    (today&&!rested?'<button type="button" class="act primary" data-adhd-stuck="'+esc(today.id)+'">止まってる</button>':"")+
-    (todos.length>1&&!rested?'<button type="button" class="act" data-adhd-pick>決められないので1つ選ぶ</button>':"")+
-    (todos.length&&!rested?'<button type="button" class="act" data-adhd-low>疲れてるので一番小さく</button>':"")+
-    (overdue.length?'<button type="button" class="act" data-triage-open>期限過ぎ'+overdue.length+'件を仕分けする</button>':"")+
-    '</div>'+dueHtml+cueHtml+
-    '<details class="parking" data-details="parking"><summary>思いつきを置く（寄り道の受け皿）'+(parking.length?'・'+parking.length+'件':"")+'</summary>'+
-    '<p class="meta">今やらなくてよい思いつきは、ここへ置いて頭から離してください。後でタスクにもできます。</p>'+
-    '<div class="parking-form"><input type="text" id="parkingInput" data-preserve="parking" placeholder="思いついたことをそのまま" aria-label="思いつき"><button type="button" class="act primary" data-parking-add>置く</button></div>'+
-    parking.map(x=>'<div class="parking-item"><span>'+esc(x.text)+'</span><button type="button" class="act small" data-parking-task="'+esc(x.id)+'">タスクにする</button><button type="button" class="act small" data-parking-del="'+esc(x.id)+'" aria-label="思いつきを消す">消す</button></div>').join("")+
-    '</details></section>';
-}
-document.addEventListener("click",e=>{
-  const stuck=e.target.closest("[data-adhd-stuck]"),
-        pick=e.target.closest("[data-adhd-pick]"), reset=e.target.closest("[data-adhd-reset]"),
-        cue=e.target.closest("[data-cue]"), padd=e.target.closest("[data-parking-add]"), low=e.target.closest("[data-adhd-low]"),
-        ptask=e.target.closest("[data-parking-task]"), pdel=e.target.closest("[data-parking-del]");
-  if(stuck){ const t=db.tasks.find(x=>x.id===stuck.dataset.adhdStuck); if(!t) return;
-    const step=firstStepFor(t); t.subtasks=t.subtasks||[];
-    if(!t.subtasks.some(x=>x.title===step)) t.subtasks.unshift({title:step,done:false});
-    db.todayId=t.id; save(); render(); toast("最初の一歩を「"+step+"」にしました、先生。それだけやれば開始ですよ"); }
-  if(pick){ const cand=sorted(db.tasks.filter(t=>t.status==="todo"&&t.id!==db.todayId));
-    const small=cand.filter(t=>(t.estimate||15)<=15), pool=small.length?small:cand;
-    if(!pool.length){ toast("選べるタスクがありません"); return; }
-    const chosen=pool[Math.floor(Math.random()*pool.length)];
-    db.todayId=chosen.id; save(); render(); toast("今日やる1つは「"+chosen.title+"」に決めました、先生。考え直さなくて大丈夫ですよ"); }
-  if(low){ const cand=sorted(db.tasks.filter(t=>t.status==="todo")).sort((a,b)=>((a.estimate||15)-(b.estimate||15)));
-    if(!cand.length){ toast("選べるタスクがありません"); return; }
-    db.todayId=cand[0].id; save(); render();
-    toast("一番小さい「"+cand[0].title+"」にしました、先生。2分だけでも、休むでも大丈夫ですよ"); }
-  if(reset){ const todayStr=isoDate(new Date()); let n=0;
-    db.tasks.forEach(t=>{ const d=diffDays(t.due); if(t.status==="todo"&&d!==null&&d<0){ t.due=todayStr; t.notified=false; n++; } });
-    log("期限過ぎ"+n+"件を今日に置き直しました"); save(); render();
-    toast(n+"件を今日に置き直しました、先生。遅れた分は責めませんからね"); }
-  if(cue){ const todos=sorted(db.tasks.filter(t=>t.status==="todo"));
-    const today=db.tasks.find(t=>t.id===db.todayId&&t.status==="todo")||pickToday(todos); if(!today) return;
-    today.cue=today.cue===cue.dataset.cue?"":cue.dataset.cue; save(); render();
-    toast(today.cue?today.cue+"にやる、と決めました":"きっかけを外しました"); }
-  if(padd){ const input=$("#parkingInput"), v=input?input.value.trim():""; if(!v){ toast("思いつきを入れてください"); return; }
-    db.parking=db.parking||[]; db.parking.unshift({id:uid(),text:v.slice(0,300),at:new Date().toISOString()});
-    clearPreserve("parking"); save(); render(); toast("置きました。頭から離して大丈夫です"); }
-  if(ptask){ const x=(db.parking||[]).find(y=>y.id===ptask.dataset.parkingTask); if(!x) return;
-    db.tasks.push({id:uid(),title:x.text,due:"",priority:"normal",status:"todo",mode:inferMode(x.text,"todo"),links:[],original:"思いつき置き場から",created:isoDate(new Date()),tags:[],repeat:"",estimate:5,subtasks:[],remindAt:"",completedAt:"",goalId:"",milestoneId:"",cue:"",actualMinutes:0,sortOrder:db.tasks.length});
-    db.parking=db.parking.filter(y=>y.id!==x.id); log("思いつきをタスクにしました: "+x.text); save(); render(); toast("タスクにしました。見積もりは5分にしています"); }
-  if(pdel){ db.parking=(db.parking||[]).filter(y=>y.id!==pdel.dataset.parkingDel); save(); render(); toast("消しました"); }
-});
 document.addEventListener("keydown",e=>{
   if(e.key!=="Enter"||e.isComposing) return;
-  if(e.target&&e.target.id==="parkingInput"){ e.preventDefault(); const b=document.querySelector("[data-parking-add]"); if(b)b.click(); }
   const subIn=e.target&&e.target.closest?e.target.closest(".subin"):null;
   if(subIn){ e.preventDefault(); const card=subIn.closest(".card"), b=card&&card.querySelector("[data-subadd]"); if(b)b.click(); }
 });
@@ -7072,7 +7033,6 @@ if(outfitMode()==="random") rerollRandomOutfit();
 /* v98: 初期化で例外が出ても後段（チャットのハンドラ登録等）を止めない */
 try{ save(); }catch(e){ console.error(e); }
 try{ render(); }catch(e){ console.error(e); }
-try{ maybeMorningPreview(); }catch(e){ console.error(e); }
 try{ autoImportBooklogOnOpen(); }catch(e){ console.error(e); }
 
 
@@ -7082,10 +7042,10 @@ document.addEventListener("click",e=>{
   if(ed){
     const t=db.tasks.find(x=>x.id===ed.dataset.edit); if(!t) return;
     editingTaskId=t.id;
-    $("#fTitle").value=t.title; $("#fDue").value=t.due||""; $("#fCheckDate").value=t.checkDate||"";
+    $("#fTitle").value=t.title; $("#fFirstStep").value=t.firstStep||""; $("#fDue").value=t.due||""; $("#fCheckDate").value=t.checkDate||"";
     $("#fPriority").value=t.priority||"normal";
     $("#fStatus").value=t.status==="waiting"?"waiting":"todo"; $("#fMode").value=t.mode||"online";
-    $("#fTags").value=(t.tags||[]).join(", "); $("#fRepeat").value=t.repeat||"";
+    $("#fRepeat").value=t.repeat||"";
     $("#fEstimate").value=String(t.estimate||0); $("#fRemind").value=t.remindAt||"";
     $("#fLinks").value=linksToText(t.links); $("#fOriginal").textContent=t.original||"";
     fillGoalSelect($("#fGoal"),t.goalId||"",true);
@@ -7093,7 +7053,7 @@ document.addEventListener("click",e=>{
   }
   if(rs){
     const t=db.tasks.find(x=>x.id===rs.dataset.restore); if(!t) return;
-    t.status="todo"; t.completedAt=""; log("復元: "+t.title); save(); toast("やることに戻しました"); render();
+    if(t.status==="done"){ unrecordWeekDone(t.id); db.doneTotal=Math.max(0,(+db.doneTotal||0)-1); } t.status="todo"; t.completedAt=""; t.archivedAt=""; log("復元: "+t.title); save(); toast("やることに戻しました"); render();
   }
 });
 
@@ -7166,7 +7126,7 @@ document.addEventListener("click",e=>{
     const t=db.tasks.find(x=>x.id===triageQueue[triageIndex]); if(!t){ drawTriage(); return; }
     if(tr.dataset.triage==="today"){ t.due=isoDate(new Date()); t.notified=false; log("仕分け: 今日やる「"+t.title+"」"); }
     else if(tr.dataset.triage==="tomorrow"){ t.due=snoozeDate("tomorrow"); t.notified=false; log("仕分け: 明日に回す「"+t.title+"」"); }
-    else { t.status="archived"; log("仕分け: 消す「"+t.title+"」"); }
+    else { t.status="archived"; t.archivedAt=isoDate(new Date()); log("仕分け: 消す「"+t.title+"」"); }
     triageIndex++; save(); render(); drawTriage();
   }
 });
@@ -7304,9 +7264,13 @@ document.addEventListener("click",e=>{
 function normalizeChat(){
   const c=(db.chat&&typeof db.chat==="object"&&!Array.isArray(db.chat))?db.chat:{};
   const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!!parseDue(s);
+  /* v118: 履歴は24時間で消す。日時のない古い履歴も消す（ミッション等の状態は消さない） */
+  const chatCutoff=Date.now()-24*60*60*1000;
   c.messages=Array.isArray(c.messages)
     ? c.messages.filter(m=>m&&typeof m==="object"&&(m.who==="arona"||m.who==="teacher")&&typeof m.text==="string"&&m.text.trim())
-        .map(m=>({who:m.who,text:String(m.text).slice(0,500),at:String(m.at||"")})).slice(-200)
+        .map(m=>({who:m.who,text:String(m.text).slice(0,500),at:String(m.at||"")}))
+        .filter(m=>{ const t=Date.parse(m.at); return Number.isFinite(t)&&t>=chatCutoff; })
+        .slice(-200)
     : [];
   c.askedOn=validDate(c.askedOn)?c.askedOn:"";
   c.outOn=validDate(c.outOn)?c.outOn:"";
@@ -7437,7 +7401,20 @@ function chatAnswerQuestion(t){
   const now=new Date(), today=isoDate(now);
   /* 集中タイマーは外したので、使えるふりをしない */
   if(/集中タイマー|タイマー|ポモドーロ/.test(t)){
-    return "集中タイマーは、今のアプリには入っていないんです、先生。使わないので外しました。\n代わりに、今日のタスクを1つ選んで、最初の一歩だけ小さく始めるのがおすすめです。ホームの「止まってる」を押すと、最初の一歩をタスクに足せますよ。";
+    return "集中タイマーは、今のアプリには入っていないんです、先生。使わないので外しました。\n代わりに、今日のタスクを1つ選んで、最初の一歩だけ小さく始めるのがおすすめです。タスクの「2分だけ始める」ボタンで、最初の一手だけ大きく出せますよ。";
+  }
+  /* 外した機能は、使えるふりをしない */
+  if(/始めやすくする|止まってる|決められないので|思いつきを置く|寄り道の受け皿/.test(t)){
+    return "「始めやすくする」は、今のアプリには入っていないんです、先生。何に使うか分かりにくかったので外しました。\n代わりに、タスクの「最初の一手」と「2分だけ始める」ボタンがありますよ。";
+  }
+  if(/今日の予定を送る|予定を送る|予定文|朝のプレビュー/.test(t)){
+    return "「今日の予定を送る」は、今のアプリには入っていないんです、先生。使わないので外しました。\n今日の分は「今日」画面で見られますよ。";
+  }
+  if(/タグ/.test(t)){
+    return "タスクのタグは、今のアプリには入っていないんです、先生。使わないので外しました。\n目標に紐付けたタスクは、目標の名前で見分けられますよ。";
+  }
+  if(/並び替え|並べ替え|手動の順番|締切順|優先度順|短い順|順番を変え|順番.*並/.test(t)){
+    return "並び替えは、今のアプリには入っていないんです、先生。使わないので外しました。\nタスクは締切が近い順に並ぶように固定してありますよ。";
   }
   const wd="日月火水木金土"[now.getDay()];
   /* 日付・時刻 */
@@ -7790,6 +7767,7 @@ function chatQuickButtons(){
   return [missionLabel,"今日のタスク何件？","次に何すればいい？","やる気出ない"];
 }
 function renderChatHome(){
+  if(!document.querySelector("#screen-chat.active")) chatWasActive=false;
   const el=$("#chatHome"); if(!el) return;
   ensureChatMorning();
   const c=normalizeChat(), ms=c.mission;
@@ -7825,7 +7803,23 @@ function renderChatScreen(){
   const quick=$("#chatQuick");
   if(quick) quick.innerHTML=chatQuickButtons().map(q=>
     '<button type="button" data-chat-quick="'+esc(q)+'">'+esc(q)+'</button>').join("");
-  body.scrollTop=body.scrollHeight;
+  /* v118: 開いた時と新しいメッセージが来た時に一番下まで自動スクロール。
+     chatBody自体はスクロール枠ではないので、ページ全体を下へ寄せる。 */
+  const lastMsg=c.messages[c.messages.length-1];
+  const scrollKey=c.messages.length+"|"+(lastMsg?lastMsg.at+"|"+lastMsg.text:"")+"|"+(ms.active?ms.step:"");
+  const chatActive=!!document.querySelector("#screen-chat.active");
+  if(chatActive&&(!chatWasActive||scrollKey!==lastChatScrollKey)){
+    lastChatScrollKey=scrollKey;
+    const toBottom=()=>{
+      try{ body.scrollTop=body.scrollHeight; }catch(e){}
+      try{ window.scrollTo(0,Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0)); }catch(e){}
+      const row=document.querySelector(".chat-input-row");
+      if(row&&row.scrollIntoView){ try{ row.scrollIntoView({block:"end"}); }catch(e){} }
+    };
+    if(window.requestAnimationFrame) requestAnimationFrame(()=>requestAnimationFrame(toBottom));
+    setTimeout(toBottom,60);
+  }
+  chatWasActive=chatActive;
 }
 document.addEventListener("click",e=>{
   const q=e.target.closest("[data-chat-quick]");
@@ -7930,7 +7924,7 @@ checkLoginBonus();
   });
   document.addEventListener("click",e=>{
     if(e.target.closest("[data-clear-filters]")){
-      searchQuery=""; tagFilter=""; taskFilter="all";
+      searchQuery=""; taskFilter="all";
       const s=$("#searchBox"); if(s)s.value=""; render(); toast("絞り込みを解除しました");
     }
     if(e.target.closest("[data-open-input]")){ const b=$("#btnVoice"); if(b)b.click(); }
@@ -7944,7 +7938,7 @@ if(dbLoadWarning) setTimeout(()=>toast(dbLoadWarning),300);
 /* Round 6: records quick jump */
 (function(){
   const sec=document.querySelector("#screen-records"); if(!sec||sec.querySelector(".record-jump")) return;
-  const targets=[["積み上がり","積み上がり"],["今日の予定を送る","予定を送る"],["データの書き出し・読み込み","書き出し"],["ブクログ連携","ブクログ"],["通知と見た目","通知・見た目"]];
+  const targets=[["積み上がり","積み上がり"],["データの書き出し・読み込み","書き出し"],["ブクログ連携","ブクログ"],["通知と見た目","通知・見た目"]];
   const nav=document.createElement("div"); nav.className="chip-row record-jump";
   nav.setAttribute("aria-label","記録画面の近道");
   nav.innerHTML=targets.map(([t,l])=>'<button class="chip" data-record-jump="'+t+'">'+l+'</button>').join("");
