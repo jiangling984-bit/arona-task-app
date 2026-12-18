@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=105">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=105">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=106">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=106">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4452,6 +4452,20 @@ function bakeAronaSync(base,headSrc,offset,expr){
   const pc=document.createElement("canvas"); pc.width=h.img.naturalWidth; pc.height=h.img.naturalHeight;
   pc.getContext("2d").drawImage(h.img,0,0);
   const pd=pc.getContext("2d").getImageData(0,0,pc.width,pc.height).data;
+  /* v106: 差分側（目・口パーツ）の色を明るくする。パーツに残るピンク／茶色の陰影が
+     肌との差で目元・口元の影に見えるため、肌色系の陰だけ明るく寄せる。
+     暗い線・瞳・髪（青系）は変えないので、目・口の線は消えない */
+  for(let i=0;i<pd.length;i+=4){
+    const r=pd[i],g=pd[i+1],b=pd[i+2];
+    if(r<170||b>r+12) continue;
+    if(r>=g&&r-b>14){
+      pd[i]=Math.min(255,r+10);
+      pd[i+1]=g+(r-g)*0.58;
+      pd[i+2]=b+(r-b)*0.68;
+    }else if(r>200&&g>180&&b>170){
+      pd[i]=Math.min(255,r+6); pd[i+1]=Math.min(255,g+8); pd[i+2]=Math.min(255,b+10);
+    }
+  }
   const img=x.getImageData(0,0,480,820), d=img.data;
   const boxes=[[186,118,234,168],[246,118,284,168],[222,158,258,188]];
   let py=0;
@@ -4471,7 +4485,8 @@ function bakeAronaSync(base,headSrc,offset,expr){
       }
       for(let ch=0;ch<3;ch++){pm[ch]+=pd[pi+ch];bm[ch]+=d[bi+ch];} n++;
     }
-    const off=[0,1,2].map(ch=>n?bm[ch]/n-pm[ch]/n:0);
+    /* v106: 色合わせで差分を暗く寄せない（縁の平均に髪等が混ざると楕円状の陰になるため下限-4） */
+    const off=[0,1,2].map(ch=>Math.max(-4,n?bm[ch]/n-pm[ch]/n:0));
     for(let yy=0;yy<hh;yy++)for(let px=0;px<w;px++){
       const {a}=alphaAt(px,yy); if(a<=0) continue;
       const pi=(py+yy)*pc.width*4+px*4, bi=((by0+dy+yy)*480+(bx0+dx+px))*4;
@@ -5292,7 +5307,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=105",badge:"icons/icon-192.png?v=105",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=106",badge:"icons/icon-192.png?v=106",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -5357,7 +5372,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=105",badge:"icons/icon-192.png?v=105",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=106",badge:"icons/icon-192.png?v=106",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
