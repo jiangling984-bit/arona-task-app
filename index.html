@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=134">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=134">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=135">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=135">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2069,7 +2069,7 @@ document.addEventListener("click",function(e){
 
 
 
-<!-- v133/v134: 2分ミッション集中画面（画面いっぱい・タイマー付き・やめる時は30秒長押し・戻るでも閉じない） -->
+<!-- v133〜v135: 2分ミッション集中画面（画面いっぱい・タイマー付き・やめる時は30秒長押し・戻るでも閉じない） -->
 <div class="modal" id="firstStartModal" aria-hidden="true"><div class="focus-sheet">
   <h2 class="sr-only">2分ミッション</h2>
   <div class="focus-top"><span class="focus-badge">2分ミッション</span><span class="focus-state" id="focusState">集中中</span></div>
@@ -2717,26 +2717,45 @@ function goBack(){
   navIndex--; applyNavState(navStack[navIndex]);
 }
 try{
-  history.replaceState({aronaIdx:0},"");
+  /* v135: 集中画面の履歴の上で再読み込みされた場合は、その履歴を上書きしない。
+     戻るを押した時に下の受け止め履歴をたどって元の画面まで戻れるようにする。 */
+  const initState=history.state;
+  if(!(initState&&initState.aronaFocus)) history.replaceState({aronaIdx:0},"");
   history.pushState({aronaIdx:0,aronaGuard:true},"");
 }catch(e){ navHistoryOk=false; }
 window.addEventListener("popstate",e=>{
-  const openModal=[...document.querySelectorAll(".modal.open")].pop();
-  if(openModal){
-    if(openModal.id==="firstStartModal"&&document.body.classList.contains("focus-locked")){
-      /* v134: 集中中は戻るボタンで閉じない。履歴を積み直して受け止め、残り時間を知らせる */
-      navPushHistory(navIndex);
-      if(typeof focusBackGuard==="function") focusBackGuard();
-      return;
-    }
-    openModal.classList.remove("open"); navPushHistory(navIndex); return;
+  /* v135: 集中画面を閉じる時の履歴片付けで起きる popstate は1回だけ素通しする */
+  if(typeof focusGuardSuppress!=="undefined"&&focusGuardSuppress>0){ focusGuardSuppress--; return; }
+  /* v135: 集中中はモーダルの重なり具合によらず最優先で受け止める。
+     受け止めた履歴は補充し、残り時間を知らせる。連打でも閉じない。 */
+  if(document.body.classList.contains("focus-locked")){
+    if(typeof replenishFocusGuard==="function") replenishFocusGuard(e.state);
+    if(typeof focusBackGuard==="function") focusBackGuard();
+    return;
   }
   const st=e.state;
+  /* v135: 再読み込み等で残った集中画面の履歴に着いたら、元の画面まで自動でたどる */
+  if(st&&st.aronaFocus){ try{ history.back(); }catch(err){} return; }
+  const openModal=[...document.querySelectorAll(".modal.open")].pop();
+  if(openModal){ openModal.classList.remove("open"); navPushHistory(navIndex); return; }
   if(!st||typeof st.aronaIdx!=="number"){ navPushHistory(navIndex); return; }
   if(st.aronaIdx===navIndex){ if(navIndex===0) navPushHistory(0); return; }
   navIndex=Math.max(0,Math.min(st.aronaIdx,navStack.length-1));
   applyNavState(navStack[navIndex]);
 });
+/* v135: Navigation API が使える環境では、集中中の戻る遷移自体を止める。
+   使えない・止められない環境では上の履歴の受け止めが働く。 */
+try{
+  if(window.navigation&&window.navigation.addEventListener){
+    window.navigation.addEventListener("navigate",e=>{
+      if(!document.body.classList.contains("focus-locked")) return;
+      if(typeof focusGuardSuppress!=="undefined"&&focusGuardSuppress>0) return;
+      if(e.navigationType!=="traverse") return;
+      try{ e.preventDefault(); }catch(err){ return; }
+      if(typeof focusBackGuard==="function") focusBackGuard();
+    });
+  }
+}catch(e){}
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g) go(g.dataset.go);
   if(e.target.closest("[data-navback]")) goBack();
@@ -6132,7 +6151,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=134",badge:"icons/icon-192.png?v=134",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=135",badge:"icons/icon-192.png?v=135",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6197,7 +6216,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=134",badge:"icons/icon-192.png?v=134",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=135",badge:"icons/icon-192.png?v=135",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -6992,9 +7011,11 @@ let firstStartTaskId="";
 /* v133: 2分ミッション集中画面の状態。初期化 render() より前に定義する（v98 TDZ防止）。 */
 const FOCUS_SECONDS=120;
 const FOCUS_HOLD_MS=30000; /* v134: やめる長押しは30秒 */
+const FOCUS_GUARD_DEPTH=24; /* v135: 戻る受け止め履歴の件数 */
 let focusTimerId=null, focusEndsAt=0, focusRemainMs=FOCUS_SECONDS*1000;
 let focusPaused=false, focusFinished=false, focusAudioCtx=null;
 let focusHoldTimer=null, focusHoldTick=null;
+let focusGuardDepth=0, focusGuardSeq=0, focusGuardBaseSeq=0, focusGuardSuppress=0;
 function normalizeNightNotes(){
   const raw=Array.isArray(db.nightNotes)?db.nightNotes:[];
   const seen=new Set(), out=[];
@@ -7083,6 +7104,47 @@ function runFocusTimer(){
   focusTimerId=setInterval(tickFocusMission,200);
   drawFocusTimer();
 }
+/* v135: 戻る受け止め履歴。
+   実機では、操作なしで入れた履歴は戻る時に飛ばされてアプリが閉じることがある。
+   そのため開始タップの時点で複数積み、戻るのたびに現在位置（seq）を測って
+   同じ件数まで補充する。閉じる時は積んだ分をまとめて戻って片付ける。 */
+function pushFocusGuardEntry(){
+  try{
+    focusGuardSeq++;
+    history.pushState({aronaIdx:navIndex,aronaFocus:true,aronaFocusSeq:focusGuardSeq},"","#arona-focus-"+focusGuardSeq);
+    return true;
+  }catch(e){ return false; }
+}
+function armFocusGuard(){
+  if(focusGuardDepth>0) return;
+  focusGuardBaseSeq=focusGuardSeq;
+  let pushed=0;
+  for(let i=0;i<FOCUS_GUARD_DEPTH;i++){ if(pushFocusGuardEntry()) pushed++; else break; }
+  focusGuardDepth=pushed;
+}
+function replenishFocusGuard(landedState){
+  /* 着いた履歴が集中画面のものなら、そこから元の画面までの件数が分かる */
+  if(landedState&&landedState.aronaFocus&&typeof landedState.aronaFocusSeq==="number"){
+    focusGuardDepth=Math.max(0,Math.min(FOCUS_GUARD_DEPTH,landedState.aronaFocusSeq-focusGuardBaseSeq));
+  }else{
+    /* 全部飛ばされて元の画面（かそれ以前）に着いた場合は、ここを新しい起点にする */
+    focusGuardDepth=0; focusGuardBaseSeq=focusGuardSeq;
+  }
+  while(focusGuardDepth<FOCUS_GUARD_DEPTH){
+    if(!pushFocusGuardEntry()) break;
+    focusGuardDepth++;
+  }
+}
+function disarmFocusGuard(){
+  const depth=focusGuardDepth;
+  focusGuardDepth=0;
+  if(depth<=0) return;
+  /* 積んだ分をまとめて戻り、元の画面の履歴位置に戻す。
+     その popstate は1回だけ素通しし、通常の戻る動作に戻す。 */
+  focusGuardSuppress=1;
+  setTimeout(()=>{ focusGuardSuppress=0; },1500);
+  try{ history.go(-depth); }catch(e){ focusGuardSuppress=0; }
+}
 function startFocusMission(t){
   firstStartTaskId=t.id;
   focusRemainMs=FOCUS_SECONDS*1000; focusPaused=false; focusFinished=false;
@@ -7097,6 +7159,8 @@ function startFocusMission(t){
   const quit=$("#focusQuit"); if(quit) quit.style.setProperty("--hold","0%");
   document.body.classList.add("focus-locked");
   const m=$("#firstStartModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
+  /* v135: 戻る受け止め履歴を開始タップの時点で複数積む */
+  armFocusGuard();
   /* v134: 全画面表示を試みる。対応していない・断られた場合はそのまま続ける */
   try{
     const root=document.documentElement;
@@ -7140,6 +7204,8 @@ function closeFocusMission(){
   stopFocusInterval(); cancelFocusHold();
   focusPaused=false; focusFinished=false; firstStartTaskId="";
   document.body.classList.remove("focus-locked");
+  /* v135: 積んだ受け止め履歴を片付けて、通常の戻る動作に戻す */
+  disarmFocusGuard();
   try{ if(document.fullscreenElement&&document.exitFullscreen){ const p=document.exitFullscreen(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){}
   const m=$("#firstStartModal");
   if(m){ m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
@@ -7152,15 +7218,32 @@ function focusRemainText(){
   return Math.floor(s/60)+"分"+String(s%60).padStart(2,"0")+"秒";
 }
 function focusBackGuard(){
-  if(focusFinished) return;
   const hint=$("#focusHoldHint");
-  if(hint) hint.textContent="あと"+focusRemainText()+"ですよ、先生。戻るボタンでは閉じません。やめる時は「やめる」を30秒長押ししてくださいね。";
+  if(hint) hint.textContent=focusFinished
+    ? "2分できましたよ、先生。戻るボタンでは閉じないので、下の「完了にする」か「閉じる」を押してくださいね。"
+    : "あと"+focusRemainText()+"ですよ、先生。戻るボタンでは閉じません。やめる時は「やめる」を30秒長押ししてくださいね。";
   try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
 }
 document.addEventListener("fullscreenchange",()=>{
   if(document.fullscreenElement) return;
-  if(!document.body.classList.contains("focus-locked")||focusFinished) return;
+  if(!document.body.classList.contains("focus-locked")) return;
+  /* v135: 全画面だけ解除されても集中画面は閉じない。案内を出し、全画面を再試行する。
+     再試行が断られても集中画面と戻る受け止めはそのまま続く。 */
   focusBackGuard();
+  try{
+    const root=document.documentElement;
+    if(root&&root.requestFullscreen){
+      const p=root.requestFullscreen({navigationUI:"hide"});
+      if(p&&p.catch) p.catch(()=>{});
+    }
+  }catch(e){}
+});
+/* v135: 作業先から戻ってきた時など、集中中なのに履歴位置がずれていたら補充する */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible") return;
+  if(!document.body.classList.contains("focus-locked")) return;
+  const st=history.state;
+  if(!st||!st.aronaFocus) replenishFocusGuard(st);
 });
 /* やめるボタンは30秒長押し。短く押しただけでは出られない。途中で離したら最初から。 */
 function bindFocusQuit(){
