@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=137">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=137">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=138">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=138">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6178,7 +6178,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=137",badge:"icons/icon-192.png?v=137",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=138",badge:"icons/icon-192.png?v=138",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6243,7 +6243,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=137",badge:"icons/icon-192.png?v=137",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=138",badge:"icons/icon-192.png?v=138",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
@@ -7038,7 +7038,7 @@ let firstStartTaskId="";
 /* v133: 2分ミッション集中画面の状態。初期化 render() より前に定義する（v98 TDZ防止）。 */
 const FOCUS_SECONDS=120;
 const FOCUS_HOLD_MS=30000; /* v134: やめる長押しは30秒 */
-const FOCUS_GUARD_DEPTH=24; /* v135: 戻る受け止め履歴の件数 */
+const FOCUS_GUARD_DEPTH=48; /* v138: 戻る受け止め履歴の件数（v135の24件から約2倍） */
 let focusTimerId=null, focusEndsAt=0, focusRemainMs=FOCUS_SECONDS*1000;
 let focusPaused=false, focusFinished=false, focusAudioCtx=null;
 let focusHoldTimer=null, focusHoldTick=null;
