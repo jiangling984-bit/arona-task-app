@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#1e9be0">
 <meta name="description" content="秘書アロナのタスク管理・勉強記録アプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=138">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=138">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=139">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=139">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1816,6 +1816,46 @@
     background:rgba(242,78,131,.35);pointer-events:none}
   #focusQuit span{position:relative}
   #focusHoldHint{color:#ffd3e2;font-size:12.5px;font-weight:800;min-height:1.35em;margin:5px 0 0;line-height:1.45}
+
+  /* v139: 労働時間は日付ごとにカレンダーで入れる */
+  .work-panel{background:linear-gradient(180deg,#ffffff,#fff8ec);border:2px solid #f3d9ae;
+    border-radius:20px;padding:14px 14px 12px;margin:0 0 14px;box-shadow:0 8px 20px rgba(18,64,105,.10)}
+  .work-panel h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+  .work-panel .as-note{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.65;margin:0 0 8px}
+  .work-panel .as-summary{font-size:13px;font-weight:800;color:#8a5a08;background:#fff3d9;
+    border-radius:12px;padding:8px 11px;line-height:1.65;margin:0 0 10px;overflow-wrap:anywhere}
+  .work-panel .as-row{display:flex;flex-wrap:wrap;gap:8px}
+  .work-panel .as-row .act{flex:1 1 auto;min-height:46px}
+  .work-editor{margin-top:12px;border-top:2px dashed #f3d9ae;padding-top:12px}
+  .work-editor h4{margin:0 0 4px;font-size:16px;color:var(--navy)}
+  .work-list{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+  .work-row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #f3d9ae;
+    border-left:7px solid #e08a1e;border-radius:16px;padding:9px 12px;box-shadow:0 5px 14px rgba(18,64,105,.08)}
+  .work-mark{flex:none;border-radius:999px;padding:4px 10px;background:#e08a1e;color:#fff;
+    font-size:11.5px;font-weight:900;line-height:1.3;white-space:nowrap}
+  .work-main{flex:1;min-width:0}
+  .work-title{display:block;font-size:16px;font-weight:900;color:var(--navy);line-height:1.4}
+  .work-meta{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+  .work-actions{display:flex;flex:none;gap:6px}
+  .work-actions .act{min-height:42px;padding:7px 11px}
+  .work-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .work-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:var(--navy)}
+  .work-field small{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5}
+  .work-field input{min-height:50px;border:2px solid #f3d9ae;border-radius:12px;padding:8px 10px;
+    font-size:17px;font-weight:800;color:var(--ink);background:#fff;width:100%}
+  .cal-cell.has-work{border-color:#e08a1e;background:#fff8ec}
+  .cal-cell .cal-work{display:block;margin-top:2px;border-radius:999px;padding:1px 4px;
+    background:#e08a1e;color:#fff;font-size:10px;font-weight:900;line-height:1.35;white-space:nowrap;overflow:hidden}
+  .cal-cell.selected .cal-work{background:#fff;color:#9c5c0c}
+  .sched-wday .wwork{display:block;border-radius:999px;padding:0 5px;background:#e08a1e;color:#fff;
+    font-size:9.5px;font-weight:900;line-height:1.5;white-space:nowrap}
+  .sched-wday.selected .wwork{background:#fff;color:#9c5c0c}
+  .sched-badge.work{background:#e08a1e;color:#fff}
+  .tl-block.work{z-index:2;background:repeating-linear-gradient(135deg,#fff3d9 0,#fff3d9 12px,#fff 12px,#fff 14px);
+    border-color:#e08a1e;border-left:7px solid #e08a1e}
+  @media(max-width:420px){.work-row{align-items:flex-start;flex-wrap:wrap}
+    .work-actions{width:100%}.work-actions .act{flex:1}}
+
 </style>
 </head>
 <body>
@@ -2627,6 +2667,7 @@ function normalize(){
   normalizeLoginBonus();
   normalizeChat();
   normalizeAutoSchedule();
+  normalizeWorkShifts();
   normalizeHabit60();
   normalizeWeeklyEvents();
   normalizeNightNotes();
@@ -4084,6 +4125,7 @@ function renderTodayScreen(){
    表示するのはアプリ内のタスクのみ。Googleカレンダーとは自動同期していない。
    状態変数は初期 render() より前に定義する（TDZで初期化を止めないため）。 */
 let schedDate=isoDate(new Date()), schedMode="day", schedScrollPending=false;
+let workEditingId="", workDeleteArmId="", workDraftStart="09:00", workDraftEnd="17:00";
 let weeklyFormOpen=false, weeklyEditingId="", weeklyDeleteArmId="";
 let weeklyFormWeekday=new Date().getDay(), weeklyFormAllDay=false;
 let lastKnownDate=isoDate(new Date()), lastKnownMinute=new Date().getHours()*60+new Date().getMinutes();
@@ -4255,7 +4297,7 @@ function weeklyEventsPanelHtml(){
     +'自動作成でも、その時間を避けてタスクを入れます。</p>'
     +'<p class="as-summary">'
     +(events.length
-      ? "いま "+events.length+"件入っています。平日／土日の労働時間と重なる日は、どちらも避けて自動作成します。"
+      ? "いま "+events.length+"件入っています。日付ごとの労働時間と重なる日は、どちらも避けて自動作成します。"
       : "まだ入っていません。授業やバイトなど、曜日で決まっているものを入れてみてください、先生。")
     +'</p>'
     +'<div class="as-row"><button type="button" class="act primary" data-weekly-add aria-expanded="'
@@ -4366,19 +4408,158 @@ document.addEventListener("change",e=>{
   }
 });
 
+
+/* v139: 労働時間は曜日パターンではなく、日付ごとにカレンダーで入れる。
+   db.workShifts=[{id,date,start,end}]。end<=start は翌日までの夜勤として扱う。
+   normalize() は後段より前に走るため、ここでは後段 const を参照しない。 */
+function normalizeWorkShifts(){
+  const raw=Array.isArray(db.workShifts)?db.workShifts:[];
+  const okTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"");
+  const seen=new Set(), out=[];
+  for(const x of raw){
+    if(!x||typeof x!=="object"||Array.isArray(x)) continue;
+    const date=typeof x.date==="string"?x.date:"";
+    if(!parseDue(date)||isoDate(parseDue(date))!==date) continue;
+    if(!okTime(x.start)||!okTime(x.end)||x.start===x.end) continue;
+    let id=String(x.id||"");
+    if(!/^[A-Za-z0-9_-]+$/.test(id)||seen.has(id)) id=uid();
+    seen.add(id);
+    out.push({id,date,start:x.start,end:x.end});
+    if(out.length>=1000) break;
+  }
+  out.sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
+  db.workShifts=out;
+  return out;
+}
+function workShiftsOn(iso){ return normalizeWorkShifts().filter(x=>x.date===iso); }
+function workShiftLabel(x){
+  const overnight=autoMin(x.end)<=autoMin(x.start);
+  return x.start+"〜"+(overnight?"翌":"")+x.end;
+}
+function workBlocksFor(iso){
+  const blocks=[];
+  for(const x of workShiftsOn(iso)){
+    const st=autoMin(x.start), en=autoMin(x.end);
+    blocks.push({shift:x,start:st,end:en<=st?1440:en,label:"労働 "+workShiftLabel(x)});
+  }
+  const prev=workShiftsOn(schedAddDays(iso,-1));
+  for(const x of prev){
+    const st=autoMin(x.start), en=autoMin(x.end);
+    if(en<=st&&en>0) blocks.push({shift:x,start:0,end:en,label:"労働 "+workShiftLabel(x)+"（前日から）"});
+  }
+  return blocks.sort((a,b)=>a.start-b.start||a.end-b.end);
+}
+function workMonthCount(y,m){
+  const prefix=y+"-"+String(m+1).padStart(2,"0")+"-";
+  return normalizeWorkShifts().filter(x=>x.date.startsWith(prefix)).length;
+}
+function workEditorHtml(iso){
+  const d=parseDue(iso)||new Date();
+  const list=workShiftsOn(iso);
+  const editing=workEditingId?list.find(x=>x.id===workEditingId)||null:null;
+  const start=editing?editing.start:workDraftStart;
+  const end=editing?editing.end:workDraftEnd;
+  let html='<div class="work-editor" id="workEditor"><h4>'
+    +(d.getMonth()+1)+'月'+d.getDate()+'日（'+"日月火水木金土"[d.getDay()]+'）の労働時間</h4>'
+    +'<p class="as-note">この日に働く時間を入れてください。1日に何回でも入れられます。'
+    +'終わりが翌日になる夜勤は、終わりの時刻だけ入れてください（例：22:00〜翌6:00）。</p>';
+  if(list.length){
+    html+='<div class="work-list">'+list.map(x=>{
+      const armed=workDeleteArmId===x.id;
+      return '<div class="work-row" data-work-row="'+esc(x.id)+'">'
+        +'<span class="work-mark">仕事</span><span class="work-main">'
+        +'<span class="work-title">'+esc(workShiftLabel(x))+'</span>'
+        +'<span class="work-meta">自動作成ではこの時間を避けます</span></span>'
+        +'<span class="work-actions">'
+        +'<button type="button" class="act" data-work-edit="'+esc(x.id)+'">直す</button>'
+        +'<button type="button" class="act danger" data-work-delete="'+esc(x.id)+'">'
+        +(armed?"本当に消す？":"消す")+'</button></span></div>';
+    }).join("")+'</div>';
+  }else{
+    html+='<p class="as-note">この日はまだ入っていません。</p>';
+  }
+  html+='<div class="work-form">'
+    +'<label class="work-field">何時から<small>例：9:00</small>'
+    +'<input type="time" id="workStart" data-preserve="workStart" value="'+esc(start)+'"></label>'
+    +'<label class="work-field">何時まで<small>例：17:00</small>'
+    +'<input type="time" id="workEnd" data-preserve="workEnd" value="'+esc(end)+'"></label></div>'
+    +'<div class="as-row" style="margin-top:10px">'
+    +'<button type="button" class="act primary" data-work-save>'
+    +(editing?"この労働時間を直す":"この日の労働時間を追加する")+'</button>'
+    +(editing?'<button type="button" class="act" data-work-cancel>直すのをやめる</button>':"")
+    +'<button type="button" class="act" data-work-next>次の日へ ›</button></div></div>';
+  return html;
+}
+function workPanelHtml(){
+  const total=normalizeWorkShifts().length;
+  const monthCount=workMonthCount(schedCursor.y,schedCursor.m);
+  return '<div class="work-panel" id="workPanel"><h3>労働時間を日付ごとに入れる</h3>'
+    +'<p class="as-note">不定期の仕事用です。下の月カレンダーの日付を押して、その日の何時から何時まで働くかを入れてください。'
+    +'1ヶ月分を日付を次々押してまとめて入れられます。</p>'
+    +'<p class="as-summary">'
+    +(total?("いま労働時間は全部で"+total+"件、"+schedCursor.y+"年"+(schedCursor.m+1)+"月は"+monthCount+"件入っています。自動作成ではその日ごとに避けます。")
+      :"まだ入っていません。月カレンダーの日付を押して入れてみてください、先生。")
+    +'</p><div class="as-row"><button type="button" class="act primary" data-work-calendar>'
+    +'月カレンダーで労働時間を入れる</button></div></div>';
+}
+function workClearFormPreserve(){ clearPreserve("workStart"); clearPreserve("workEnd"); }
+function workSelectDate(iso,keepMode){
+  schedDate=iso;
+  const d=parseDue(iso); if(d) schedCursor={y:d.getFullYear(),m:d.getMonth()};
+  workEditingId=""; workDeleteArmId=""; workClearFormPreserve();
+  if(!keepMode) schedMode="month";
+  render();
+  const ed=document.getElementById("workEditor");
+  if(ed&&ed.scrollIntoView) ed.scrollIntoView({block:"nearest"});
+}
+function workSaveFromForm(){
+  const start=(document.getElementById("workStart")||{}).value||"";
+  const end=(document.getElementById("workEnd")||{}).value||"";
+  if(!autoTimeOk(start)||!autoTimeOk(end)){ toast("何時から何時までか、両方入れてください、先生"); return false; }
+  if(start===end){ toast("はじまりとおわりが同じ時刻です、先生"); return false; }
+  const list=normalizeWorkShifts();
+  if(workEditingId){
+    const x=list.find(v=>v.id===workEditingId&&v.date===schedDate);
+    if(!x){ toast("その労働時間はもうありませんでした、先生"); return false; }
+    x.start=start; x.end=end;
+  }else{
+    if(list.some(x=>x.date===schedDate&&x.start===start&&x.end===end)){
+      toast("同じ労働時間がもう入っています、先生"); return false;
+    }
+    list.push({id:uid(),date:schedDate,start,end});
+  }
+  db.workShifts=list; normalizeWorkShifts();
+  workDraftStart=start; workDraftEnd=end;
+  workEditingId=""; workDeleteArmId=""; workClearFormPreserve(); autoPlanPreview=null;
+  log("労働時間を保存しました: "+schedDate+" "+start+"〜"+end);
+  save(); render();
+  const d=parseDue(schedDate);
+  toast((d?(d.getMonth()+1)+"月"+d.getDate()+"日":"")+"の労働時間を保存しました、先生。次の日付を押して続けて入れられます");
+  return true;
+}
+function workDelete(id){
+  if(workDeleteArmId!==id){ workDeleteArmId=id; render(); return; }
+  db.workShifts=normalizeWorkShifts().filter(x=>x.id!==id);
+  if(workEditingId===id) workEditingId="";
+  workDeleteArmId=""; workClearFormPreserve(); autoPlanPreview=null;
+  save(); render(); toast("労働時間を消しました、先生");
+}
+
 function renderScheduleHome(){
   const el=$("#scheduleHome"); if(!el) return;
   const todayIso=isoDate(new Date());
   const open=schedOpenOn(todayIso), timed=open.filter(t=>schedTimeMin(t)!==null);
   const over=db.tasks.filter(t=>t.status==="todo"&&diffDays(t.due)!==null&&diffDays(t.due)<0).length;
   const dayEvents=weeklyEventsOn(todayIso);
+  const todayWork=workShiftsOn(todayIso);
+  const workText=todayWork.length?"今日の仕事："+todayWork.map(workShiftLabel).join("、"):"";
   const eventText=dayEvents.length
     ? "今日の曜日予定："+dayEvents.map(ev=>weeklyTimeLabel(ev)+" "+ev.title).join("、") : "";
   const baseSub=open.length
     ? ("今日は"+open.length+"件"+(timed.length?"（時刻付き"+timed.length+"件）":"")+(over?"・過ぎてる分"+over+"件":""))
     : (over?"今日の分はありません・過ぎてる分"+over+"件"
       :dayEvents.length?"今日が期限のタスクはありません":"今日の予定は入ってませんよ");
-  const sub=[baseSub,eventText].filter(Boolean).join("／");
+  const sub=[baseSub,workText,eventText].filter(Boolean).join("／");
   el.innerHTML='<button type="button" class="sched-home" data-go="schedule" aria-label="スケジュール画面を開く">'
     +'<span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>'
     +'<span class="sh-main">スケジュール<small>'+esc(sub)+'</small></span>'
@@ -4391,24 +4572,27 @@ function schedWeekStrip(selectedIso,todayIso){
   let html='<div class="sched-week" role="group" aria-label="1週間の日付">';
   for(let i=0;i<7;i++){
     const d=new Date(sunday); d.setDate(sunday.getDate()+i);
-    const iso=isoDate(d), list=schedOpenOn(iso), events=weeklyEventsOn(iso);
+    const iso=isoDate(d), list=schedOpenOn(iso), events=weeklyEventsOn(iso), shifts=workShiftsOn(iso);
     const dots=[...events.map(ev=>weeklyColor(ev.color).main),
       ...list.map(t=>colorForTask(t).main)];
-    const total=list.length+events.length;
+    const total=list.length+events.length+shifts.length;
     html+='<button type="button" class="sched-wday '+(i===0?"sun":i===6?"sat":"")
       +(iso===todayIso?" today":"")+(iso===selectedIso?" selected":"")+'" data-sched-day="'+iso+'"'
       +' aria-pressed="'+(iso===selectedIso)+'" aria-label="'+(d.getMonth()+1)+'月'+d.getDate()+'日（'
-      +"日月火水木金土"[i]+'）タスク'+list.length+'件、曜日予定'+events.length+'件">'
+      +"日月火水木金土"[i]+'）タスク'+list.length+'件、曜日予定'+events.length+'件、労働'+shifts.length+'件">'
       +'<span class="wd">'+"日月火水木金土"[i]+'</span><span class="dd">'+d.getDate()+'</span>'
+      +(shifts.length?'<span class="wwork">仕事</span>':"")
       +'<span class="wdots">'+dots.slice(0,3).map(c=>'<i style="background:'+c+'"></i>').join("")
       +(total>3?'<span class="cal-count">'+total+'</span>':"")+'</span></button>';
   }
   return html+'</div>';
 }
-function schedTimeline(dayTasks,selectedIso,todayIso,now,dayEvents){
+function schedTimeline(dayTasks,selectedIso,todayIso,now,dayEvents,dayWork){
   const timedTasks=dayTasks.filter(t=>schedTimeMin(t)!==null);
   const timedEvents=(dayEvents||[]).filter(ev=>!ev.allDay);
   const entries=[
+    ...(dayWork||[]).map(b=>({kind:"work",shift:b.shift,start:b.start,end:b.end,label:b.label,
+        height:Math.max(46,(b.end-b.start)/60*SCHED_HOUR_PX)})),
     ...timedEvents.map(ev=>{
       const start=autoMin(ev.start), end=autoMin(ev.end);
       return {kind:"weekly",ev,start,end,
@@ -4419,7 +4603,7 @@ function schedTimeline(dayTasks,selectedIso,todayIso,now,dayEvents){
       return {kind:"task",t,start,end:start+Math.max(5,t.estimate||45),
         height:Math.max(46,Math.min(120,(t.estimate||45)/60*SCHED_HOUR_PX))};
     })
-  ].sort((a,b)=>a.start-b.start||(a.kind===b.kind?0:a.kind==="weekly"?-1:1));
+  ].sort((a,b)=>a.start-b.start||((a.kind==="work"?0:a.kind==="weekly"?1:2)-(b.kind==="work"?0:b.kind==="weekly"?1:2)));
   /* 重なるブロックは横に並べる（レーン割り当て） */
   const laneEnds=[], placed=entries.map(entry=>{
     const top=entry.start/60*SCHED_HOUR_PX;
@@ -4443,6 +4627,15 @@ function schedTimeline(dayTasks,selectedIso,todayIso,now,dayEvents){
   for(const p of placed){
     const pos=';top:'+p.top+'px;height:'+p.height+'px;'
       +'left:calc(58px + (100% - 66px) * '+(p.lane/lanes)+');width:calc((100% - 66px) / '+lanes+' - 6px)';
+    if(p.kind==="work"){
+      html+='<div class="tl-block work" data-work-block="'+esc(p.shift.id)+'" style="'+pos+'">'
+        +'<button type="button" class="tb-main" data-work-edit="'+esc(p.shift.id)+'" '
+        +'aria-label="労働時間「'+esc(p.label)+'」を直す">'
+        +'<span class="tb-title">仕事<span class="sched-badge work">労働</span></span>'
+        +'<span class="tb-meta">'+esc(p.label)+'</span>'
+        +'</button></div>';
+      continue;
+    }
     if(p.kind==="weekly"){
       const ev=p.ev, pc=weeklyColor(ev.color);
       html+='<div class="tl-block weekly" data-weekly-block="'+esc(ev.id)+'" style="'+colorStyle(pc)+pos+'">'
@@ -4463,8 +4656,8 @@ function schedTimeline(dayTasks,selectedIso,todayIso,now,dayEvents){
       +'</button>'+workLinkIconHtml(t)+'</div>';
   }
   html+='</div></div>';
-  if(!timedTasks.length&&!timedEvents.length)
-    html+='<p class="sched-note" style="margin-top:10px">この日は時刻付きのタスクも曜日予定もありません。時刻を付けると、ここに時間の流れで並びますよ、先生。</p>';
+  if(!timedTasks.length&&!timedEvents.length&&!(dayWork||[]).length)
+    html+='<p class="sched-note" style="margin-top:10px">この日は時刻付きのタスクも曜日予定も労働時間もありません。時刻を付けると、ここに時間の流れで並びますよ、先生。</p>';
   else if(!timedTasks.length)
     html+='<p class="sched-note" style="margin-top:10px">この日は時刻付きのタスクはありません。斜め模様が曜日予定ですよ、先生。</p>';
   return html;
@@ -4479,20 +4672,24 @@ function schedMonthView(todayIso){
     +"日月火水木金土".split("").map((d,i)=>'<div class="cal-dow '+(i===0?"sun":i===6?"sat":"")+'">'+d+'</div>').join("");
   for(let i=0;i<first.getDay();i++) html+='<div class="cal-cell blank"></div>';
   for(let d=1;d<=days;d++){
-    const iso=isoDate(new Date(y,m,d)), list=schedOpenOn(iso), events=weeklyEventsOn(iso);
+    const iso=isoDate(new Date(y,m,d)), list=schedOpenOn(iso), events=weeklyEventsOn(iso), shifts=workShiftsOn(iso);
     const dow=new Date(y,m,d).getDay();
     const dots=[...events.map(ev=>weeklyColor(ev.color).main),
       ...list.map(t=>colorForTask(t).main)];
-    const total=list.length+events.length;
-    html+='<button type="button" class="cal-cell '+(dow===0?"sun":dow===6?"sat":"")
+    const total=list.length+events.length+shifts.length;
+    html+='<button type="button" class="cal-cell '+(shifts.length?"has-work ":"")+(dow===0?"sun":dow===6?"sat":"")
       +(iso===todayIso?" today":"")+(iso===schedDate?" selected":"")+'" data-schedday="'+iso+'"'
-      +' aria-pressed="'+(iso===schedDate)+'" aria-label="'+(m+1)+'月'+d+'日'+(iso===todayIso?"、今日":"")+'、タスク'+list.length+'件、曜日予定'+events.length+'件">'
-      +'<span>'+d+'</span><span class="cal-dots">'
+      +' aria-pressed="'+(iso===schedDate)+'" aria-label="'+(m+1)+'月'+d+'日'+(iso===todayIso?"、今日":"")+'、タスク'+list.length+'件、曜日予定'+events.length+'件、労働'+shifts.map(workShiftLabel).join("、")+'">'
+      +'<span>'+d+'</span>'
+      +(shifts.length?'<span class="cal-work">仕事 '+esc(shifts.length>1?shifts.length+"回":workShiftLabel(shifts[0]))+'</span>':"")
+      +'<span class="cal-dots">'
       +dots.slice(0,3).map(c=>'<i style="background:'+c+'"></i>').join("")
       +(total>3?'<span class="cal-count">'+total+'件</span>':"")+'</span></button>';
   }
-  html+='</div><p class="sched-note" style="margin-top:12px">日付をタップすると、その日のタイムスケジュールへ移動します。</p>'
-    +'<div class="row"><button type="button" class="act" data-sched-today>今日に戻る</button></div>';
+  html+='</div><p class="sched-note" style="margin-top:12px">日付を押すと、その日の労働時間を下に入れられます。次の日付を押せば続けて入れられますよ、先生。</p>'
+    +workEditorHtml(schedDate)
+    +'<div class="row" style="margin-top:10px"><button type="button" class="act" data-work-day>この日のスケジュールを見る</button>'
+    +'<button type="button" class="act" data-sched-today>今日に戻る</button></div>';
   return html;
 }
 function renderScheduleScreen(){
@@ -4502,14 +4699,14 @@ function renderScheduleScreen(){
   const now=new Date(), todayIso=isoDate(now);
   if(!parseDue(schedDate)) schedDate=todayIso;
   const sel=parseDue(schedDate);
-  const dayTasks=schedTasksOn(schedDate), dayEvents=weeklyEventsOn(schedDate);
+  const dayTasks=schedTasksOn(schedDate), dayEvents=weeklyEventsOn(schedDate), dayWork=workBlocksFor(schedDate);
   const open=dayTasks.filter(t=>t.status!=="done");
   const untimed=dayTasks.filter(t=>schedTimeMin(t)===null);
   const overdue=schedDate===todayIso
     ? db.tasks.filter(t=>t.status==="todo"&&diffDays(t.due)!==null&&diffDays(t.due)<0)
         .sort((a,b)=>(a.due||"").localeCompare(b.due||"")||((a.dueTime||"99:99").localeCompare(b.dueTime||"99:99")))
     : [];
-  let html=weeklyEventsPanelHtml()+autoSchedPanelHtml()+'<div class="sched-switch" role="group" aria-label="スケジュールの表示切り替え">'
+  let html=workPanelHtml()+weeklyEventsPanelHtml()+autoSchedPanelHtml()+'<div class="sched-switch" role="group" aria-label="スケジュールの表示切り替え">'
     +'<button type="button" data-sched-mode="day" class="'+(schedMode==="day"?"on":"")+'" aria-pressed="'+(schedMode==="day")+'">日（タイムスケジュール）</button>'
     +'<button type="button" data-sched-mode="month" class="'+(schedMode==="month"?"on":"")+'" aria-pressed="'+(schedMode==="month")+'">月（カレンダー）</button></div>';
   if(schedMode==="month"){
@@ -4522,7 +4719,8 @@ function renderScheduleScreen(){
       +(rel?'<small>'+rel+'</small>':"")+'</div>'
       +(schedDate!==todayIso?'<button type="button" class="act sched-today-btn" data-sched-today>今日に戻る</button>':"")
       +'<button type="button" class="cal-nav" data-sched-nav="1" aria-label="翌日">›</button></div>'
-      +schedWeekStrip(schedDate,todayIso);
+      +schedWeekStrip(schedDate,todayIso)
+      +'<div class="work-panel" style="margin-top:12px">'+workEditorHtml(schedDate)+'</div>';
     if(dayEvents.length){
       html+='<div class="sched-sec">'+"日月火水木金土"[sel.getDay()]+'曜日の予定'
         +'<span class="sched-sec-sub">'+dayEvents.length+'件・毎週くり返し、タップで編集</span></div>'
@@ -4546,9 +4744,9 @@ function renderScheduleScreen(){
         +'<div class="sched-daylist">'+daySorted.map(t=>schedChip(t,now,
             schedTimeLabel(t))).join("")+'</div>';
     }
-    html+='<div class="sched-sec">タイムスケジュール<span class="sched-sec-sub">タスク残り'+open.length+'件・曜日予定'+dayEvents.length+'件（斜め模様）</span></div>'
-      +schedTimeline(dayTasks,schedDate,todayIso,now,dayEvents);
-    if(!dayTasks.length&&!dayEvents.length&&!overdue.length){
+    html+='<div class="sched-sec">タイムスケジュール<span class="sched-sec-sub">タスク残り'+open.length+'件・曜日予定'+dayEvents.length+'件・労働'+dayWork.length+'件</span></div>'
+      +schedTimeline(dayTasks,schedDate,todayIso,now,dayEvents,dayWork);
+    if(!dayTasks.length&&!dayEvents.length&&!dayWork.length&&!overdue.length){
       html+='<div class="sched-empty" style="margin-top:12px">この日のタスクはありません、先生。<br>えへへ、平和な日ですね。</div>';
     }
   }
@@ -4592,7 +4790,33 @@ document.addEventListener("click",e=>{
     if(schedCursor.m>11){ schedCursor.m=0; schedCursor.y++; }
     render(); return; }
   const mday=e.target.closest("[data-schedday]");
-  if(mday){ schedDate=mday.dataset.schedday; schedMode="day"; schedScrollPending=true; render(); return; }
+  if(mday){ workSelectDate(mday.dataset.schedday,true); return; }
+  if(e.target.closest("[data-work-calendar]")){
+    schedMode="month"; const d=parseDue(schedDate); if(d) schedCursor={y:d.getFullYear(),m:d.getMonth()};
+    render();
+    const cal=document.querySelector("#scheduleBody .cal-grid");
+    if(cal&&cal.scrollIntoView) cal.scrollIntoView({block:"start"});
+    return;
+  }
+  if(e.target.closest("[data-work-save]")){ workSaveFromForm(); return; }
+  if(e.target.closest("[data-work-cancel]")){
+    workEditingId=""; workDeleteArmId=""; workClearFormPreserve(); render(); return;
+  }
+  if(e.target.closest("[data-work-next]")){ workSelectDate(schedAddDays(schedDate,1),true); return; }
+  if(e.target.closest("[data-work-day]")){
+    schedMode="day"; schedScrollPending=true; render(); return;
+  }
+  const wedit=e.target.closest("[data-work-edit]");
+  if(wedit){
+    const x=normalizeWorkShifts().find(v=>v.id===wedit.dataset.workEdit);
+    if(x){ schedDate=x.date; const d=parseDue(x.date); if(d) schedCursor={y:d.getFullYear(),m:d.getMonth()};
+      workEditingId=x.id; workDeleteArmId=""; workClearFormPreserve(); render();
+      const ed=document.getElementById("workEditor");
+      if(ed&&ed.scrollIntoView) ed.scrollIntoView({block:"nearest"}); }
+    return;
+  }
+  const wdel=e.target.closest("[data-work-delete]");
+  if(wdel){ workDelete(wdel.dataset.workDelete); return; }
 });
 
 
@@ -4955,17 +5179,12 @@ function autoFmtMin(min){ min=Math.max(0,Math.min(1440,Math.round(min)));
   return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0"); }
 function normalizeAutoSchedule(){
   const d={wake:"",sleep:"",
-    workWeekday:{enabled:false,start:"",end:""},
-    workWeekend:{enabled:false,start:"",end:""},
     focusStart:"",focusEnd:"",dailyCapMin:180,blockCapMin:50,breakMin:10,horizonDays:7,
     lastApplied:null};
   const a=(db.autoSchedule&&typeof db.autoSchedule==="object"&&!Array.isArray(db.autoSchedule))?db.autoSchedule:{};
-  const work=w=>{ w=(w&&typeof w==="object"&&!Array.isArray(w))?w:{};
-    return {enabled:!!w.enabled,start:autoTimeOk(w.start),end:autoTimeOk(w.end)}; };
   const clamp=(v,lo,hi,def)=>{ v=+v; return Number.isFinite(v)&&v>0?Math.max(lo,Math.min(hi,Math.round(v))):def; };
   db.autoSchedule={
     wake:autoTimeOk(a.wake), sleep:autoTimeOk(a.sleep),
-    workWeekday:work(a.workWeekday), workWeekend:work(a.workWeekend),
     focusStart:autoTimeOk(a.focusStart), focusEnd:autoTimeOk(a.focusEnd),
     dailyCapMin:clamp(a.dailyCapMin,15,720,d.dailyCapMin),
     blockCapMin:clamp(a.blockCapMin,5,240,d.blockCapMin),
@@ -4980,14 +5199,7 @@ function normalizeAutoSchedule(){
   };
   return db.autoSchedule;
 }
-function autoWorkFor(iso){
-  const s=normalizeAutoSchedule(), d=parseDue(iso); if(!d) return null;
-  const w=(d.getDay()===0||d.getDay()===6)?s.workWeekend:s.workWeekday;
-  if(!w.enabled) return null;
-  const st=autoMin(w.start), en=autoMin(w.end);
-  if(st===null||en===null||st===en) return null;
-  return {start:st,end:en<=st?1440:en,label:(d.getDay()===0||d.getDay()===6)?"休日の労働":"平日の労働"};
-}
+function autoWorkBlocksFor(iso){ return workBlocksFor(iso); }
 function autoAwakeRange(iso){
   const s=normalizeAutoSchedule();
   const wake=autoMin(s.wake), sleep=autoMin(s.sleep);
@@ -5016,22 +5228,23 @@ function autoExistingBlocks(iso){
 function buildAutoPlan(){
   const s=normalizeAutoSchedule(), now=new Date(), todayIso=isoDate(now);
   const warnings=[], items=[], unplaced=[];
-  if(!s.wake||!s.sleep) warnings.push("起きる時間・寝る時間が入っていないので、朝8時〜夜11時の間で作りました。「1. 労働時間などを入れる」で入れると、その時間に合わせて作り直せます。");
-  const anyWork=[s.workWeekday,s.workWeekend].some(w=>w.enabled&&w.start&&w.end);
+  if(!s.wake||!s.sleep) warnings.push("起きる時間・寝る時間が入っていないので、朝8時〜夜11時の間で作りました。「1. 起きる・寝る時間を入れる」で入れると、その時間に合わせて作り直せます。");
+  const anyWork=Array.from({length:s.horizonDays},(_,i)=>schedAddDays(todayIso,i))
+    .some(iso=>workBlocksFor(iso).length);
   const weeklyCount=normalizeWeeklyEvents().length;
-  if(!anyWork&&weeklyCount) warnings.push("平日／土日の労働時間は入っていませんが、曜日ごとの予定は避けて作りました。労働時間も入れると、両方避けます。");
-  else if(!anyWork) warnings.push("働いている時間が入っていないので、仕事の時間を避けずに作りました。労働時間や曜日予定を入れてから作り直すと、その時間を避けます。");
+  if(!anyWork&&weeklyCount) warnings.push("この期間の労働時間は入っていませんが、曜日ごとの予定は避けて作りました。月カレンダーで労働時間も入れると、両方避けます。");
+  else if(!anyWork) warnings.push("働いている時間が入っていないので、仕事の時間を避けずに作りました。月カレンダーで労働時間や曜日予定を入れてから作り直すと、その時間を避けます。");
   const focusSt=autoMin(s.focusStart), focusEn=autoMin(s.focusEnd);
   const useFocus=focusSt!==null&&focusEn!==null&&focusEn>focusSt;
   if((s.focusStart||s.focusEnd)&&!useFocus) warnings.push("「タスクを入れたい時間帯」が片方だけ入っていたので、その指定は使わずに作りました。");
   /* 既に時刻が入っていて労働・曜日予定・睡眠と重なるものは動かさず警告する */
   for(let i=0;i<s.horizonDays;i++){
-    const iso=schedAddDays(todayIso,i), work=autoWorkFor(iso), awake=autoAwakeRange(iso);
+    const iso=schedAddDays(todayIso,i), works=autoWorkBlocksFor(iso), awake=autoAwakeRange(iso);
     for(const b of autoExistingBlocks(iso)){
       const weeklyHit=autoWeeklyBlocks(iso).find(w=>b.start<w.end&&b.end>w.start);
       if(weeklyHit)
         warnings.push("『"+b.t.title+"』は"+fmt(iso)+" "+autoFmtMin(b.start)+"からで、曜日予定『"+weeklyHit.ev.title+"』（"+weeklyTimeLabel(weeklyHit.ev)+"）と重なっています。勝手に動かしていません。");
-      if(work&&b.start<work.end&&b.end>work.start)
+      if(works.some(work=>b.start<work.end&&b.end>work.start))
         warnings.push("『"+b.t.title+"』は"+fmt(iso)+" "+autoFmtMin(b.start)+"からで、働いている時間と重なっています。勝手に動かしていません。");
       else if(b.start<awake.start||b.end>awake.end)
         warnings.push("『"+b.t.title+"』は"+fmt(iso)+" "+autoFmtMin(b.start)+"からで、起きている時間の外です。勝手に動かしていません。");
@@ -5052,8 +5265,8 @@ function buildAutoPlan(){
         intervals=[{start:Math.max(awake.start,focusSt),end:Math.min(awake.end,focusEn)}]
           .filter(iv=>iv.end-iv.start>=5);
       }
-      const work=autoWorkFor(iso);
-      if(work) intervals=autoSubtract(intervals,work);
+      for(const work of autoWorkBlocksFor(iso))
+        intervals=autoSubtract(intervals,work);
       for(const w of autoWeeklyBlocks(iso))
         intervals=autoSubtract(intervals,{start:w.start,end:w.end});
       let used=0;
@@ -5104,9 +5317,9 @@ function buildAutoPlan(){
 }
 function autoSchedSummary(){
   const s=normalizeAutoSchedule();
-  const work=(label,w)=>w.enabled&&w.start&&w.end?label+" "+w.start+"〜"+w.end:label+" 未設定";
   const weeklyCount=normalizeWeeklyEvents().length;
-  return "いまの設定：仕事は "+work("平日",s.workWeekday)+"／"+work("休日",s.workWeekend)
+  const workCount=normalizeWorkShifts().length;
+  return "いまの設定：仕事は日付ごとに "+(workCount?workCount+"件（月カレンダーで入れます）":"未設定")
     +"　起きる "+(s.wake||"未設定")+"／寝る "+(s.sleep||"未設定")
     +(weeklyCount?"　曜日予定 "+weeklyCount+"件（その時間を避けます）":"　曜日予定 なし")
     +(s.focusStart&&s.focusEnd?"　タスクを入れる時間帯 "+s.focusStart+"〜"+s.focusEnd:"");
@@ -5120,7 +5333,7 @@ function autoSchedStep(s){
   return 2;
 }
 function autoStepsHtml(step){
-  const labels=["労働時間などを入れる","自動で作るを押す","案を見て確定する"];
+  const labels=["起きる・寝る時間を入れる","自動で作るを押す","案を見て確定する"];
   return '<ol class="as-steps" aria-label="自動作成の手順">'+labels.map((label,i)=>{
     const n=i+1, cls=n===step?"current":(n<step?"done":"");
     const mark=n<step?"✓":String(n);
@@ -5133,10 +5346,10 @@ function autoGuideHtml(s,step){
   if(step===3) text="案ができました、先生。よければ下の「この案で確定する」を押してください。"
     +"気に入らなければ「案を作り直す」か「やめる（何も変えない）」で大丈夫です。";
   else if(step===1&&autoSchedSettingsOpen)
-    text="まず、起きる時間・寝る時間と、働いている時間を入れて「設定を保存する」を押してください。"
+    text="まず、起きる時間・寝る時間を入れて「設定を保存する」を押してください。労働時間は上の月カレンダーで日付ごとに別に入れます。"
       +"分からないところは空のままでも大丈夫です。";
   else if(step===1)
-    text="まずは下の「1. 労働時間などを入れる」を押して、起きる時間・寝る時間と働いている時間を入れてください。"
+    text="まずは下の「1. 起きる・寝る時間を入れる」を押してください。労働時間は上の月カレンダーで日付ごとに別に入れます。"
       +"入れなくても作れますが、その場合は朝8時〜夜11時の間で、仕事の時間を避けずに作ります。";
   else text="準備できました、先生。「2. 自動で作る（案を見る）」を押すと、"
     +"仕事・曜日予定・寝ている時間を避けてタスクを入れた案が出ます。まだ確定しません。";
@@ -5163,23 +5376,17 @@ function autoSchedPanelHtml(){
     +autoGuideHtml(s,step)
     +'<p class="as-summary">'+esc(autoSchedSummary())+'</p>'
     +'<div class="as-row"><button type="button" class="act" data-auto-settings aria-expanded="'+autoSchedSettingsOpen+'">'
-    +(autoSchedSettingsOpen?"設定を閉じる":"1. 労働時間などを入れる")+'</button>'
+    +(autoSchedSettingsOpen?"設定を閉じる":"1. 起きる・寝る時間を入れる")+'</button>'
     +'<button type="button" class="act primary" data-auto-generate>2. 自動で作る（案を見る）</button>'
     +(s.lastApplied?'<button type="button" class="act" data-auto-undo>前回の自動作成を取り消す（元に戻す）</button>':"")
     +'</div>';
   if(autoSchedSettingsOpen){
     html+='<div class="as-form">'
       +'<p class="as-section">まず入れるもの</p>'
-      +'<p class="as-section-note">ここだけ入れれば作れます。働いていない日は、チェックを外してください。</p>'
+      +'<p class="as-section-note">ここだけ入れれば作れます。労働時間は月カレンダーで日付ごとに入れてください。</p>'
       +'<div class="as-grid">'
       +autoTimeField("asWake","起きる時間",s.wake,"例：7:00。これより前にはタスクを入れません")
       +autoTimeField("asSleep","寝る時間",s.sleep,"例：23:00。これより後にはタスクを入れません")
-      +'<label class="as-check"><input type="checkbox" id="asWorkWeekdayOn" '+(s.workWeekday.enabled?"checked":"")+'>平日に働く</label>'
-      +'<label class="as-check"><input type="checkbox" id="asWorkWeekendOn" '+(s.workWeekend.enabled?"checked":"")+'>土日に働く</label>'
-      +autoTimeField("asWorkWeekdayStart","平日の仕事のはじまり",s.workWeekday.start,"働いている時間は避けてタスクを入れます")
-      +autoTimeField("asWorkWeekdayEnd","平日の仕事のおわり",s.workWeekday.end,"例：9:00〜17:00")
-      +autoTimeField("asWorkWeekendStart","土日の仕事のはじまり",s.workWeekend.start,"土日に働く時だけ入れてください")
-      +autoTimeField("asWorkWeekendEnd","土日の仕事のおわり",s.workWeekend.end,"例：10:00〜15:00")
       +'</div>'
       +'<details class="as-detail" data-details="autoSchedDetail"><summary>くわしい設定（入れなくても大丈夫）</summary>'
       +'<p class="as-section-note" style="margin-top:8px">そのままでも作れます。変えたい時だけ開いてください。</p>'
@@ -5191,7 +5398,7 @@ function autoSchedPanelHtml(){
       +autoNumField("asBlockCap","続けてやる上限（分）",s.blockCapMin,5,240,5,"これを超えたら休憩を入れます")
       +autoNumField("asBreak","休憩の長さ（分）",s.breakMin,0,120,5,"タスクとタスクのあいだに空けます")
       +'</div></details>'
-      +'<p class="as-note" style="margin-top:10px">労働時間は後から入れても大丈夫です。入れたら「2. 自動で作る」を押し直してください。</p>'
+      +'<p class="as-note" style="margin-top:10px">労働時間は月カレンダーで日付ごとに入れます。入れたら「2. 自動で作る」を押し直してください。</p>'
       +'<div class="as-row"><button type="button" class="act primary" data-auto-save-settings>設定を保存する</button></div></div>';
   }
   if(autoPlanPreview){
@@ -5237,15 +5444,10 @@ function autoSaveSettingsFromForm(){
   const val=id=>{ const el=document.getElementById(id); return el?el.value:""; };
   const chk=id=>{ const el=document.getElementById(id); return !!(el&&el.checked); };
   const next={wake:autoTimeOk(val("asWake")),sleep:autoTimeOk(val("asSleep")),
-    workWeekday:{enabled:chk("asWorkWeekdayOn"),start:autoTimeOk(val("asWorkWeekdayStart")),end:autoTimeOk(val("asWorkWeekdayEnd"))},
-    workWeekend:{enabled:chk("asWorkWeekendOn"),start:autoTimeOk(val("asWorkWeekendStart")),end:autoTimeOk(val("asWorkWeekendEnd"))},
     focusStart:autoTimeOk(val("asFocusStart")),focusEnd:autoTimeOk(val("asFocusEnd")),
     dailyCapMin:+val("asDailyCap")||s.dailyCapMin,blockCapMin:+val("asBlockCap")||s.blockCapMin,
     breakMin:val("asBreak")===""?s.breakMin:+val("asBreak"),
     horizonDays:+val("asHorizon")||s.horizonDays,lastApplied:s.lastApplied};
-  for(const [label,w] of [["平日の仕事",next.workWeekday],["土日の仕事",next.workWeekend]]){
-    if(w.enabled&&(!w.start||!w.end)){ toast(label+"のはじまりとおわりを入れてください、先生"); return false; }
-  }
   if((next.focusStart&&!next.focusEnd)||(!next.focusStart&&next.focusEnd)){
     toast("「タスクを入れたい時間帯」は、はじまりとおわりを両方入れるか、両方空にしてください"); return false;
   }
@@ -6178,7 +6380,7 @@ function renderNotifyStatus(){
 /* v85: 怒り通知。同じタスク・同じ期限では1回だけ。期限が変われば改めて通知する */
 async function showAngryNotification(body,tag,title){
   const _title=title||"先生、期限が近づいていますよ";
-  const opts={body,tag,icon:"icons/icon-192.png?v=138",badge:"icons/icon-192.png?v=138",data:{url:"./"}};
+  const opts={body,tag,icon:"icons/icon-192.png?v=139",badge:"icons/icon-192.png?v=139",data:{url:"./"}};
   if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
     try{
       const reg=await navigator.serviceWorker.getRegistration();
@@ -6243,7 +6445,7 @@ async function scheduleAngryTriggerNotifications(now){
       if(angryKeyHas(x.t.angryScheduledFor,x.deadline,x.level)||angryKeyHas(x.t.angryNotifiedFor,x.deadline,x.level)) continue;
       await reg.showNotification(angryNotificationTitle(x.level),{
         body:angryNoticeText([{t:x.t,deadline:x.deadline}],new Date(x.fireAt)),
-        tag,icon:"icons/icon-192.png?v=138",badge:"icons/icon-192.png?v=138",data:{url:"./"},
+        tag,icon:"icons/icon-192.png?v=139",badge:"icons/icon-192.png?v=139",data:{url:"./"},
         showTrigger:new TimestampTrigger(x.fireAt)
       });
       x.t.angryScheduledFor=angryKeyAdd(x.t.angryScheduledFor,x.deadline,x.level); scheduled++;
