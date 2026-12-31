@@ -1,10 +1,10 @@
 /* アロナのタスク service worker
    版を上げると古いキャッシュを捨てて新しい版に切り替わります。
    アプリを更新したら CACHE_VERSION を上げてください。 */
-const CACHE_VERSION = "v148";
+const CACHE_VERSION = "v150";
 // 全衣装アニメーション動画の保存先。アプリ版キャッシュと分けてあり、アプリ更新でも消えない。
 // 動画ファイル自体を差し替える時は、この版番号とindex.html側のARONA_ANIM_CACHEを両方上げること。
-const ANIM_CACHE = "arona-anim-v1";
+const ANIM_CACHE = "arona-anim-v2";
 const CACHE_NAME = "arona-task-" + CACHE_VERSION;
 const PRECACHE = [
   "./",

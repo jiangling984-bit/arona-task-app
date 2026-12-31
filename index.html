@@ -1874,6 +1874,21 @@
     filter:drop-shadow(0 5px 7px rgba(20,24,48,.26)) brightness(.98) saturate(.96)}
   body:not(.day) #aronaAnimVideo,body:not(.day) #aronaAnimVideo2{filter:drop-shadow(0 5px 7px rgba(10,14,34,.34)) brightness(.88) saturate(.90)}
 
+
+  /* v150: 動き出せない時カード（ADHDカスライフハック） */
+  .move-card{background:linear-gradient(180deg,#fff7e8,#ffedd0);border:2px solid #ffd98a;border-radius:18px;
+    padding:12px 14px;margin:0 0 12px;box-shadow:0 6px 14px rgba(150,100,10,.14)}
+  .move-card h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
+  .move-card p{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.6}
+  .move-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .move-btns .act{min-height:48px;font-size:14.5px;padding:10px 8px}
+  #moveModal .sheet{text-align:center}
+  #moveBig{font-size:84px;font-weight:800;color:var(--navy);line-height:1.1;margin:10px 0}
+  #moveLine{font-size:15.5px;font-weight:700;line-height:1.7;color:var(--ink);margin:8px 0}
+  .move-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .move-choices .act{min-height:50px;font-size:15px}
+  .move-low{display:flex;flex-direction:column;gap:8px;margin:12px 0;text-align:left}
+  .move-low .act{min-height:50px;font-size:15px;text-align:left}
 </style>
 </head>
 <body>
@@ -2178,6 +2193,18 @@ document.addEventListener("click",function(e){
     <button type="button" class="act primary" id="firstStartDone">完了にする</button>
     <button type="button" class="act" id="focusContinue">続ける（もう2分）</button>
     <button type="button" class="act" id="focusClose">閉じる</button>
+  </div>
+</div></div>
+
+
+<!-- v150: 動き出せない時（5秒カウント／終わる時刻／ダサくてOK／低負荷代替） -->
+<div class="modal" id="moveModal" aria-hidden="true"><div class="sheet">
+  <h2 id="moveTitle">動き出す</h2>
+  <div id="moveBig" hidden></div>
+  <p id="moveLine"></p>
+  <div id="moveBody"></div>
+  <div class="row" style="justify-content:center">
+    <button type="button" class="act" id="moveClose">閉じる</button>
   </div>
 </div></div>
 
@@ -4122,7 +4149,7 @@ function renderTodayScreen(){
     +(s.dueToday.length?'／今日が期限 '+s.dueToday.length+'件':'')
     +'</div>'
     +'<div class="today-bar" role="progressbar" aria-label="今日の進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div></div>';
-  html+=tomorrowStepHtml();
+  html+=tomorrowStepHtml()+continueMemoHtml()+moveStartCardHtml();
   html+=weeklyTodayHtml();
   if(s.open.length){
     html+='<div class="today-sec">今日やる分（'+s.open.length+'件）</div>'+s.open.map(todayTaskCard).join("");
@@ -5752,13 +5779,13 @@ const ARONA_ANIM_ASSETS={};
    猫耳白・黒と風船は静止画のまま、冬服・アイドル2は従来canvasアニメーション。
    動画が読めない時は従来の静止画/canvas表示へ戻す(保存データは変更しない)。
    v147: 動画を端末のCache Storageへ保存し、公開を閉じた後(404/オフライン)でも再生できるようにした。
-   - 保存先はアプリ版キャッシュと分けた arona-anim-v1。アプリ更新でも消えない(sw.jsのactivateで保持)。
+   - 保存先はアプリ版キャッシュと分けた arona-anim-v2。アプリ更新でも消えない(sw.jsのactivateで保持)。
      動画ファイル自体を差し替える時は、この版番号とsw.js側のANIM_CACHEを両方上げること。
    - 表示中の衣装を最優先に、残り全衣装を裏で少しずつ先読みして保存する(進捗表示なし)。
    - 再生は通常URLのまま、sw.jsがキャッシュからRange応答する。SWが効かない環境で読み込みに
      失敗したら、キャッシュのBlob URLで1回だけ再試行し、それもだめなら静止画へ戻す。 */
 const ARONA_ANIM_VIDEOS={normal:"standard",pajama:"pajama",yukata:"yukata-uchiwa",santa:"santa",ghost:"ghost",idol:"idol",summer:"summer",raincoat:"raincoat",atsugi:"atsugi",cardigan:"cardigan",tanktop:"tanktop",shorts:"shorts-tshirt",cardigan_black:"cardigan-black",tanktop_black:"tanktop-black",parka:"parka",shorts_black:"shorts-tshirt-black",parka_tank6:"parka-tank6",tshirt:"tshirt",tshirt_black:"tshirt-black",tshirt_black_shorter:"tshirt-black-shorter",shorts_tshirt_short_sleeve:"shorts-tshirt-short-sleeve",shorts_tanktop:"shorts-tanktop",shorts_tanktop_black:"shorts-tanktop-black"};
-const ARONA_ANIM_CACHE="arona-anim-v1";
+const ARONA_ANIM_CACHE="arona-anim-v2";
 const aronaVideoFailed=new Set();
 let aronaVideoBound=false;
 let aronaVideoBlobUrl="";
@@ -5767,35 +5794,16 @@ const aronaAnimQueued=new Set();
 let aronaAnimActive=0;
 let aronaAnimPrefetchStarted=false;
 function aronaAnimUrl(name){ return "anim/"+name+".webm"; }
-/* v148: 表情は勝手に変わらない。動画1本(通常→喜び→照れ→眠い→ジト目→悲しみ→通常の
-   13.2秒/792f)の中から、現在の表情の区間だけをループ再生する。区間の継ぎ目は
-   同じ動画を2枚重ねて短くクロスフェードし、跳ねを見せない。動画ファイルは従来のままで
-   再エンコードなし(arona-anim-v1キャッシュもそのまま使える)。
-   区間は実フレーム目視で確定(60fps換算、遷移・瞬き遷移フレームを含めない)。 */
-const ARONA_EXPR_SEGMENTS={normal:[655,740],joy:[142,202],shy:[248,312],sleepy:[400,455],jito:[482,527],sad:[548,612]};
-const ARONA_MOOD_SEGMENT={normal:"normal",joy:"joy",shy:"shy",night:"sleepy",rest:"sleepy",scold:"jito",furious:"jito",cheer:"jito",sad:"sad"};
-let aronaSegKey="",aronaSegActive=0,aronaSegFading=false,aronaSegTimer=0;
-function aronaSegVideos(){ return [document.querySelector("#aronaAnimVideo"),document.querySelector("#aronaAnimVideo2")].filter(Boolean); }
-function aronaSegSeek(v,t){ try{ if(Math.abs(v.currentTime-t)>0.05) v.currentTime=t; }catch(_){} }
-function aronaSegPlay(v){ const p=v.play(); if(p&&p.catch)p.catch(()=>{}); }
-function aronaSegTick(){
-  const seg=ARONA_EXPR_SEGMENTS[aronaSegKey.split(":")[1]]; if(!seg) return;
-  const vids=aronaSegVideos(); if(vids.length<2) return;
-  const act=vids[aronaSegActive], stb=vids[1-aronaSegActive];
-  if(act.style.display!=="block"||act.paused||aronaSegFading) return;
-  const end=seg[1]/60;
-  if(act.currentTime>=end-0.28){
-    aronaSegFading=true;
-    stb.style.display="block"; stb.style.transition="opacity .28s ease"; act.style.transition="opacity .28s ease";
-    aronaSegSeek(stb,seg[0]/60); aronaSegPlay(stb);
-    requestAnimationFrame(()=>{ stb.style.opacity="1"; act.style.opacity="0"; });
-    setTimeout(()=>{
-      const old=act; aronaSegActive=1-aronaSegActive; aronaSegFading=false;
-      try{old.pause();}catch(_){}
-      aronaSegSeek(old,seg[0]/60);
-    },320);
-  }
-}
+/* v149: 表情ごとに専用のアイドルループ動画(6.6秒、呼吸・髪揺れ・まばたき入り)を用意し、
+   表情が変わる時だけ動画を切り替える。放置しても表情は変わらない。
+   ファイルは anim/<衣装>-<表情>.webm(23衣装x6表情)。切替時は2枚の動画を重ね、
+   読み込めたら短くフェードして入れ替える(同じアイドル位相に合わせて跳ねを出さない)。
+   表情動画が読めない時は同じ衣装の通常表情、それもだめなら静止画/canvasへ戻す。 */
+const ARONA_EXPRS=["normal","joy","shy","sleepy","jito","sad"];
+const ARONA_MOOD_EXPR={normal:"normal",joy:"joy",shy:"shy",night:"sleepy",rest:"sleepy",scold:"jito",furious:"jito",cheer:"jito",sad:"sad"};
+let aronaExprKey="",aronaExprActive=0,aronaExprSwitching=false;
+function aronaExprVideos(){ return [document.querySelector("#aronaAnimVideo"),document.querySelector("#aronaAnimVideo2")].filter(Boolean); }
+function aronaExprPlay(v){ const p=v.play(); if(p&&p.catch)p.catch(()=>{}); }
 function aronaAnimReduced(){ return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 async function aronaAnimFetchAndStore(name){
   const url=aronaAnimUrl(name);
@@ -5815,7 +5823,7 @@ async function aronaAnimFetchAndStore(name){
   return false;
 }
 function aronaAnimPump(){
-  while(aronaAnimActive<3&&aronaAnimQueue.length){
+  while(aronaAnimActive<2&&aronaAnimQueue.length){
     const name=aronaAnimQueue.shift();
     aronaAnimActive++;
     aronaAnimFetchAndStore(name).catch(()=>false).then(()=>{
@@ -5833,98 +5841,133 @@ function aronaAnimEnqueue(name,front){
   if(front) aronaAnimQueue.unshift(name); else aronaAnimQueue.push(name);
   aronaAnimPump();
 }
-function aronaAnimPrefetchAll(priorityName){
+/* 先読み順: 表示中の表情 -> 表示中衣装の全表情 -> 全衣装の通常表情 -> 残り全部。
+   公開を閉じた後でも、通常表情は全衣装、表示中衣装は全表情が端末に残る。 */
+function aronaAnimPrefetchAll(priorityName,outfitBase){
   if(!("caches" in window)||aronaAnimReduced()) return;
   if(priorityName) aronaAnimEnqueue(priorityName,true);
-  if(navigator.connection&&navigator.connection.saveData) return; /* データセーバー時は表示中の衣装だけ保存 */
+  if(navigator.connection&&navigator.connection.saveData) return; /* データセーバー時は表示中だけ保存 */
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(_){}
+  if(outfitBase) ARONA_EXPRS.forEach(e=>aronaAnimEnqueue(outfitBase+"-"+e,false));
+  Object.values(ARONA_ANIM_VIDEOS).forEach(n=>aronaAnimEnqueue(n+"-normal",false));
   if(aronaAnimPrefetchStarted) return;
   aronaAnimPrefetchStarted=true;
-  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(_){}
-  Object.values(ARONA_ANIM_VIDEOS).forEach(n=>aronaAnimEnqueue(n,false));
+  Object.values(ARONA_ANIM_VIDEOS).forEach(n=>ARONA_EXPRS.forEach(e=>aronaAnimEnqueue(n+"-"+e,false)));
 }
-function aronaVideoFail(video,key){
-  if(key) aronaVideoFailed.add(key);
-  aronaSegVideos().forEach(v=>{ v.style.display="none"; v.style.opacity="0"; v.dataset.outfit=""; try{v.pause();}catch(_){} });
-  aronaSegKey="";
+function aronaVideoHideAll(){
+  aronaExprVideos().forEach(v=>{ v.style.display="none"; v.style.opacity="0"; v.dataset.outfit=""; v.dataset.key=""; try{v.pause();}catch(_){} });
+  aronaExprKey=""; aronaExprSwitching=false;
   const img=document.querySelector("#aronaImg"); if(img) img.style.opacity="1";
+}
+function aronaVideoFail(key,outfitKey,expr){
+  if(key) aronaVideoFailed.add(key);
+  /* 表情動画が読めなければ、同じ衣装の通常表情で続ける(静止画へ落とさない) */
+  if(expr&&expr!=="normal"&&outfitKey&&!aronaVideoFailed.has(outfitKey+":normal")){
+    aronaExprKey="";
+    if(updateAronaVideo(outfitKey,"normal")) return;
+  }
+  aronaVideoHideAll();
   if(typeof render==="function") render();
 }
-function bindAronaVideo(video){
+function bindAronaVideo(){
   if(aronaVideoBound) return; aronaVideoBound=true;
-  const show=()=>{ const img=document.querySelector("#aronaImg");
-    if(video.dataset.outfit&&ARONA_ANIM_VIDEOS[video.dataset.outfit]){ video.style.opacity="1"; if(img) img.style.opacity="0"; } };
-  video.addEventListener("canplay",show);
-  video.addEventListener("playing",show);
-  video.addEventListener("error",()=>{
-    const key=video.dataset.outfit;
-    const name=key&&ARONA_ANIM_VIDEOS[key];
-    /* SW経由で読めなくても、端末に保存済みならBlob URLで再生を試す(衣装ごとに1回) */
-    if(name&&video.dataset.blobTried!==key&&"caches" in window){
-      video.dataset.blobTried=key;
-      caches.open(ARONA_ANIM_CACHE)
-        .then(c=>c.match(aronaAnimUrl(name)))
-        .then(res=>res?res.blob():null)
-        .then(blob=>{
-          if(video.dataset.outfit!==key) return; /* 衣装が変わっていたら新しい表示に任せる */
-          if(!blob||blob.size<=50000){ aronaVideoFail(video,key); return; }
-          if(aronaVideoBlobUrl) URL.revokeObjectURL(aronaVideoBlobUrl);
-          aronaVideoBlobUrl=URL.createObjectURL(blob);
-          video.style.display="block"; video.style.opacity="0";
-          video.setAttribute("src",aronaVideoBlobUrl); video.load();
-          const p=video.play(); if(p&&p.catch)p.catch(()=>{});
-        })
-        .catch(()=>{ if(video.dataset.outfit===key) aronaVideoFail(video,key); });
-      return;
-    }
-    aronaVideoFail(video,key);
-  },true);
+  aronaExprVideos().forEach(video=>{
+    const show=()=>{
+      if(!video.dataset.key||video.dataset.key!==aronaExprKey) return;
+      const img=document.querySelector("#aronaImg");
+      if(video===aronaExprVideos()[aronaExprActive]){ video.style.opacity="1"; if(img) img.style.opacity="0"; }
+    };
+    video.addEventListener("canplay",show);
+    video.addEventListener("playing",show);
+    video.addEventListener("error",()=>{
+      const key=video.dataset.key, outfitKey=video.dataset.outfit, expr=video.dataset.expr;
+      const name=video.dataset.name;
+      if(!key||key!==aronaExprKey) return; /* 切替済みの古い動画のエラーは無視 */
+      /* SW経由で読めなくても、端末に保存済みならBlob URLで再生を試す(ファイルごとに1回) */
+      if(name&&video.dataset.blobTried!==key&&"caches" in window){
+        video.dataset.blobTried=key;
+        caches.open(ARONA_ANIM_CACHE)
+          .then(c=>c.match(aronaAnimUrl(name)))
+          .then(res=>res?res.blob():null)
+          .then(blob=>{
+            if(video.dataset.key!==key||aronaExprKey!==key) return;
+            if(!blob||blob.size<=50000){ aronaVideoFail(key,outfitKey,expr); return; }
+            if(aronaVideoBlobUrl) URL.revokeObjectURL(aronaVideoBlobUrl);
+            aronaVideoBlobUrl=URL.createObjectURL(blob);
+            video.style.display="block"; video.style.opacity="0";
+            video.setAttribute("src",aronaVideoBlobUrl); video.load();
+            aronaExprPlay(video);
+          })
+          .catch(()=>{ if(aronaExprKey===key) aronaVideoFail(key,outfitKey,expr); });
+        return;
+      }
+      aronaVideoFail(key,outfitKey,expr);
+    },true);
+  });
   document.addEventListener("visibilitychange",()=>{
-    const vids=aronaSegVideos();
+    const vids=aronaExprVideos();
     if(document.hidden){ vids.forEach(v=>{ try{v.pause();}catch(_){} }); }
-    else { const act=vids[aronaSegActive]; if(act&&act.style.display==="block") aronaSegPlay(act); }
+    else { const act=vids[aronaExprActive]; if(act&&act.style.display==="block") aronaExprPlay(act); }
   });
   const home=document.querySelector("#screen-home");
   if(home&&window.MutationObserver){
     new MutationObserver(()=>{
-      const vids=aronaSegVideos();
+      const vids=aronaExprVideos();
       if(!home.classList.contains("active")){ vids.forEach(v=>{ try{v.pause();}catch(_){} }); }
-      else { const act=vids[aronaSegActive]; if(act&&act.style.display==="block"&&!document.hidden) aronaSegPlay(act); }
+      else { const act=vids[aronaExprActive]; if(act&&act.style.display==="block"&&!document.hidden) aronaExprPlay(act); }
     }).observe(home,{attributes:true,attributeFilter:["class"]});
   }
 }
 function updateAronaVideo(outfitKey,mood){
-  const video=document.querySelector("#aronaAnimVideo");
-  const name=ARONA_ANIM_VIDEOS[outfitKey];
-  if(!video||!name||aronaVideoFailed.has(outfitKey)){ if(video){video.style.display="none";video.style.opacity="0";video.dataset.outfit="";try{video.pause();}catch(_){}} return false; }
-  if(aronaAnimReduced()){ video.style.display="none"; video.dataset.outfit=""; return false; }
-  bindAronaVideo(video);
-  aronaAnimPrefetchAll(name);
-  const src=aronaAnimUrl(name);
-  const segName=ARONA_MOOD_SEGMENT[mood]||"normal";
-  const seg=ARONA_EXPR_SEGMENTS[segName];
-  const key=outfitKey+":"+segName;
-  const vids=aronaSegVideos();
-  if(aronaSegKey!==key){
-    aronaSegKey=key; aronaSegFading=false; aronaSegActive=0;
-    vids.forEach((v,i)=>{
-      v.dataset.outfit=outfitKey;
-      if(v.getAttribute("src")!==src&&!aronaVideoBlobUrl){ v.setAttribute("src",src); v.load(); }
-      v.style.display="block"; v.style.transition="opacity .18s ease";
-      v.style.opacity=i===0?"0":"0";
-      aronaSegSeek(v,seg[0]/60);
-      if(i!==0){ try{v.pause();}catch(_){} }
-    });
-    delete video.dataset.blobTried;
+  const vids=aronaExprVideos();
+  const base=ARONA_ANIM_VIDEOS[outfitKey];
+  const expr=ARONA_MOOD_EXPR[mood]||"normal";
+  const key=outfitKey+":"+expr;
+  if(!vids.length||!base||aronaVideoFailed.has(key)||aronaAnimReduced()){
+    if(vids.length&&aronaExprKey) aronaVideoHideAll();
+    return false;
   }
-  const act=vids[aronaSegActive]||video;
-  act.style.display="block";
-  if(act.readyState>=3){ act.style.opacity="1"; const img=document.querySelector("#aronaImg"); if(img) img.style.opacity="0"; }
-  if(!aronaSegTimer) aronaSegTimer=setInterval(aronaSegTick,90);
-  const home=document.querySelector("#screen-home");
-  if(!document.hidden&&(!home||home.classList.contains("active"))) aronaSegPlay(act);
+  bindAronaVideo();
+  const name=base+"-"+expr;
+  aronaAnimPrefetchAll(name,base);
+  if(aronaExprKey===key){
+    const act=vids[aronaExprActive];
+    if(act){ act.style.display="block";
+      const home=document.querySelector("#screen-home");
+      if(!document.hidden&&(!home||home.classList.contains("active"))) aronaExprPlay(act); }
+    return true;
+  }
+  const prevKey=aronaExprKey;
+  aronaExprKey=key;
+  const cur=vids[aronaExprActive];
+  const nxt=vids[1-aronaExprActive]||cur;
+  const sameOutfit=prevKey&&prevKey.split(":")[0]===outfitKey;
+  nxt.dataset.outfit=outfitKey; nxt.dataset.expr=expr; nxt.dataset.key=key; nxt.dataset.name=name;
+  delete nxt.dataset.blobTried;
+  nxt.loop=true; nxt.muted=true; nxt.playsInline=true;
+  nxt.style.display="block"; nxt.style.transition="opacity .18s ease"; nxt.style.opacity="0";
+  nxt.setAttribute("src",aronaAnimUrl(name)); nxt.load();
+  const swap=()=>{
+    if(aronaExprKey!==key) return;
+    /* 同じ衣装の表情切替はアイドル位相を合わせて、姿勢が跳ねないようにする */
+    if(sameOutfit&&cur&&cur!==nxt&&isFinite(cur.currentTime)){
+      try{ nxt.currentTime=cur.currentTime%6.6; }catch(_){}
+    }
+    aronaExprPlay(nxt);
+    requestAnimationFrame(()=>{
+      if(aronaExprKey!==key) return;
+      nxt.style.opacity="1";
+      const img=document.querySelector("#aronaImg"); if(img) img.style.opacity="0";
+      if(cur&&cur!==nxt){ cur.style.opacity="0";
+        setTimeout(()=>{ if(aronaExprKey===key){ try{cur.pause();}catch(_){} cur.style.display="none"; } },220); }
+      aronaExprActive=vids.indexOf(nxt);
+    });
+  };
+  if(nxt.readyState>=3) swap();
+  else nxt.addEventListener("canplay",function h(){ nxt.removeEventListener("canplay",h); swap(); });
   return true;
 }
-/* 開いて少ししたら、表示中の衣装に関わらず全衣装分を裏で保存し始める */
+/* 開いて少ししたら、全衣装の通常表情から裏で保存し始める */
 if("caches" in window) setTimeout(()=>aronaAnimPrefetchAll(),800);
 
 const ARONA_ANIM_KEYS=[[0,0,0,0],[0.8,-0.6,0.08,-0.9],[1.6,0.6,0.04,0.9],[2,0,0,0],[2.8,-0.3,0.45,-1.6],[3.6,0.3,-0.35,1.6],[4.4,0,0.15,0],[5.6,0.12,-0.25,0.6],[6.8,0,-0.2,0],[7.8,-0.4,-0.6,-2.6],[8.8,-0.25,-0.5,-1.9],[9.2,0,-0.3,-0.8],[10.2,0.08,-0.45,0.3],[11,0,-0.15,0],[12,0,0,0]];
@@ -7882,6 +7925,7 @@ function normalizeNightNotes(){
       openText:String(x.openText||"").slice(0,1000),
       nextStep:String(x.nextStep||"").slice(0,200),
       tomorrowStep:String(x.tomorrowStep||"").slice(0,200),
+      continueMemo:String(x.continueMemo||"").slice(0,200),
       forDate:/^\d{4}-\d{2}-\d{2}$/.test(x.forDate||"")?x.forDate:"",
       savedAt:String(x.savedAt||"")});
   }
@@ -8171,6 +8215,27 @@ function tomorrowStepHtml(){
     +'<strong>'+esc(n.tomorrowStep)+'</strong>'
     +'<span class="meta">これだけやれば、今日は始まってますよ、先生。</span></div>';
 }
+
+/* v150: 動き出せない時カード（今日のタスク画面の上部） */
+function moveStartCardHtml(){
+  return '<div class="move-card"><h3>動き出せない時</h3>'
+    +'<p>やる気が出るのを待たなくて大丈夫です、先生。どれか1つ押すだけで始まります。</p>'
+    +'<div class="move-btns">'
+    +'<button type="button" class="act primary" data-move="five">5秒数えて始める</button>'
+    +'<button type="button" class="act" data-move="end">終わる時刻を決める</button>'
+    +'<button type="button" class="act" data-move="dasai">ダサくてOKで始める</button>'
+    +'<button type="button" class="act" data-move="low">今日は低負荷で</button>'
+    +'</div></div>';
+}
+/* v150: 前日に途中で止めた続きメモ（終了儀式で書いて翌日に出す） */
+function continueMemoHtml(){
+  var today=isoDate(new Date());
+  var n=(db.nightNotes||[]).find(function(x){return x.forDate===today&&x.continueMemo;});
+  if(!n) return "";
+  return '<div class="tomorrow-step"><span class="tomorrow-label">昨日の夜、途中で止めた続き</span>'
+    +'<strong>'+esc(n.continueMemo)+'</strong>'
+    +'<span class="meta">途中から再開できるので、最初から考えなくて大丈夫ですよ、先生。</span></div>';
+}
 function weekDoneList(){
   const ws=weekStartIso(), today=isoDate(new Date());
   return doneEntries().filter(t=>t.completedAt>=ws&&t.completedAt<=today)
@@ -8206,6 +8271,8 @@ function renderNightScreen(){
     +'<input type="text" id="nightNext" data-preserve="nightNext" placeholder="例: ファイルを開く" value="'+esc(note?note.nextStep:"")+'"></label>'
     +'<label class="night-field">4. 明日やること<small>明日やることを1つだけ決めます。保存すると、明日の「今日のタスク」に出ます。</small>'
     +'<input type="text" id="nightTomorrow" data-preserve="nightTomorrow" placeholder="例: 机に座って問題集を開く" value="'+esc(note?note.tomorrowStep:"")+'"></label>'
+    +'<label class="night-field">5. 途中で止めた続き（任意）<small>あえて途中で止めた所を書いておくと、明日の自分が途中から再開できます。明日の「今日のタスク」に出ます。</small>'
+    +'<input type="text" id="nightContinue" data-preserve="nightContinue" placeholder="例: 3問目の途中／次は見出しから" value="'+esc(note?note.continueMemo||"":"")+'"></label>'
     +'<div class="row"><button type="button" class="act primary" data-night-save>保存して、今日を終わる</button></div>'
     +(note?'<p class="meta" style="margin-top:10px">今日の分は保存済みです。直して、もう一度保存しても大丈夫ですよ、先生。</p>':"")
     +'</div>'
@@ -8252,8 +8319,9 @@ document.addEventListener("click",e=>{
       openText:($("#nightOpen")||{}).value?$("#nightOpen").value.trim().slice(0,1000):"",
       nextStep:($("#nightNext")||{}).value?$("#nightNext").value.trim().slice(0,200):"",
       tomorrowStep:($("#nightTomorrow")||{}).value?$("#nightTomorrow").value.trim().slice(0,200):"",
+      continueMemo:($("#nightContinue")||{}).value?$("#nightContinue").value.trim().slice(0,200):"",
       forDate:isoDate(d), savedAt:new Date().toISOString()};
-    if(!note.doneText&&!note.openText&&!note.nextStep&&!note.tomorrowStep){
+    if(!note.doneText&&!note.openText&&!note.nextStep&&!note.tomorrowStep&&!note.continueMemo){
       toast("書けるところを1つだけ入れてください、先生"); return;
     }
     db.nightNotes=(db.nightNotes||[]).filter(n=>n.date!==today);
@@ -9347,6 +9415,139 @@ if(dbLoadWarning) setTimeout(()=>toast(dbLoadWarning),300);
     if(document.visibilityState==="visible") checkForUpdate();
   });
   window.addEventListener("online",checkForUpdate);
+})();
+</script>
+
+<script>
+/* v150: 動き出せない時（ADHDカスライフハック10選のうち新規分）。
+   1.5秒数えて体を先に動かす（座らず立つ文言つき） 7.終わる時刻を先に決める
+   8.最悪やめていい許可（即やめられるタイマー） 9.一番ダサいレベルでやる
+   10.低負荷の代替作業。既存の2分ミッションへつなぐ。 */
+(function(){
+try{
+  var timer=null, countTimer=null;
+  function $(s){return document.querySelector(s);}
+  function openModal(title,line){
+    $("#moveTitle").textContent=title;
+    $("#moveLine").textContent=line||"";
+    $("#moveBig").hidden=true; $("#moveBody").innerHTML="";
+    var m=$("#moveModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
+  }
+  function closeModal(){
+    if(timer){clearInterval(timer);timer=null;}
+    if(countTimer){clearInterval(countTimer);countTimer=null;}
+    var m=$("#moveModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true");
+  }
+  function todayTask(){
+    try{
+      var todos=sorted(db.tasks.filter(function(t){return t.status==="todo";}));
+      return db.tasks.find(function(x){return x.id===db.todayId&&x.status==="todo";})||pickToday(todos);
+    }catch(e){ return null; }
+  }
+  function startTwoMin(line){
+    var t=todayTask();
+    closeModal();
+    if(!t){ toast("今日のタスクは空っぽです、先生。まず「タスク追加」から1つだけ入れてみましょう"); return; }
+    startFocusMission(t);
+    if(line){ try{ focusLine(line); }catch(e){} }
+  }
+  /* 1+5: 5秒カウント。座らず立ったまま、体を先に動かす */
+  function fiveSec(){
+    openModal("5秒数えて始める","座らずに立ってください、先生。考えなくて大丈夫です。0になったら体だけ先に動かします。スマホは置いたままで。");
+    var big=$("#moveBig"); big.hidden=false;
+    var n=5; big.textContent=n;
+    try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
+    countTimer=setInterval(function(){
+      n--;
+      if(n>0){ big.textContent=n; try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){} return; }
+      clearInterval(countTimer); countTimer=null;
+      big.textContent="GO";
+      try{ if(navigator.vibrate) navigator.vibrate([120,60,120]); }catch(e){}
+      setTimeout(function(){ startTwoMin("動けましたね、先生！ あとは2分だけです。私も見ていますからね。"); },700);
+    },1000);
+  }
+  /* 7+8: 終わる時刻を先に決める。時刻が来たらやめていいし、途中でも即やめていい */
+  function endTime(){
+    openModal("終わる時刻を決めて始める","先に終わる時刻を決めます、先生。その時刻が来たら、途中でもやめていいんです。最悪、途中でやめても大丈夫ですよ。");
+    var body=$("#moveBody");
+    body.innerHTML='<div class="move-choices">'
+      +[5,10,15,25].map(function(m){return '<button type="button" class="act primary" data-move-min="'+m+'">'+m+'分だけ</button>';}).join("")
+      +'</div>';
+    body.querySelectorAll("[data-move-min]").forEach(function(b){
+      b.addEventListener("click",function(){ runEndTimer(+b.dataset.moveMin); });
+    });
+  }
+  function runEndTimer(min){
+    var end=new Date(Date.now()+min*60000);
+    var endLabel=end.getHours()+":"+String(end.getMinutes()).padStart(2,"0");
+    openModal(endLabel+"まで","終わる時刻は"+endLabel+"です、先生。その時刻になったらやめていいです。途中でも、下のボタンでいつでもやめられます。責めませんよ。");
+    var big=$("#moveBig"); big.hidden=false;
+    var body=$("#moveBody");
+    body.innerHTML='<div class="row" style="justify-content:center"><button type="button" class="act danger" id="moveQuitNow">やめる（許可済み）</button></div>';
+    function draw(){
+      var left=Math.max(0,end-Date.now());
+      var s=Math.ceil(left/1000);
+      big.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+      if(left<=0){
+        clearInterval(timer); timer=null;
+        big.textContent="おわり";
+        $("#moveLine").textContent=endLabel+"になりました、先生。約束どおり、ここでやめていいですよ。続けたくなったら、それも自由です。";
+        body.innerHTML='<div class="row" style="justify-content:center"><button type="button" class="act primary" id="moveDoneOk">終わりにする</button></div>';
+        var ok=$("#moveDoneOk"); if(ok) ok.addEventListener("click",closeModal);
+        try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+      }
+    }
+    draw(); timer=setInterval(draw,250);
+    var q=$("#moveQuitNow");
+    if(q) q.addEventListener("click",function(){
+      closeModal();
+      toast("やめました、先生。許可済みですから大丈夫ですよ。始めた分だけ前に進んでます");
+    });
+  }
+  /* 9: 一番ダサいレベルでやる */
+  function dasai(){
+    openModal("ダサくてOKで始める","一番ダサいレベルで大丈夫です、先生。開くだけ、1行だけ、名前を付けるだけ。かっこよくやろうとしなくていいんです。");
+    var body=$("#moveBody");
+    body.innerHTML='<div class="row" style="justify-content:center"><button type="button" class="act primary" id="moveDasaiGo">ダサくてOK、2分だけ始める</button></div>';
+    var g=$("#moveDasaiGo");
+    if(g) g.addEventListener("click",function(){
+      startTwoMin("ダサくてOKです、先生。開くだけでも勝ちです。2分だけ一緒にいきましょう。");
+    });
+  }
+  /* 10: やる気がない日の低負荷代替 */
+  var LOW=["水を1杯飲む","机の上のものを1つだけ片付ける","ファイルや本を開くだけ開く","カーテンを開けて光を浴びる","5分だけ横になって休む","明日の自分へ一言メモする"];
+  function lowLoad(){
+    openModal("今日は低負荷で","やる気がない日は、あるんです、先生。今日は軽いもの1つで大丈夫です。できたら押してくださいね。");
+    var body=$("#moveBody");
+    body.innerHTML='<div class="move-low">'+LOW.map(function(x,i){
+      return '<button type="button" class="act" data-move-low="'+i+'">'+x+'</button>';
+    }).join("")+'</div>';
+    body.querySelectorAll("[data-move-low]").forEach(function(b){
+      b.addEventListener("click",function(){
+        try{
+          db.settings=db.settings||{};
+          db.settings.lowLoadDoneOn=isoDate(new Date());
+          db.settings.lowLoadDoneText=LOW[+b.dataset.moveLow];
+          save();
+        }catch(e){}
+        closeModal();
+        toast("できましたね、先生。「"+LOW[+b.dataset.moveLow]+"」で今日は十分ですよ");
+      });
+    });
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-move]");
+    if(b){
+      var k=b.dataset.move;
+      if(k==="five") fiveSec();
+      else if(k==="end") endTime();
+      else if(k==="dasai") dasai();
+      else if(k==="low") lowLoad();
+      return;
+    }
+    if(e.target.closest("#moveClose")) closeModal();
+  });
+}catch(err){ console.error(err); }
 })();
 </script>
 </body>
